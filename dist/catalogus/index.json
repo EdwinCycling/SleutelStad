@@ -1,0 +1,3984 @@
+{
+ "schema": 1,
+ "release": "1.0.0",
+ "units": "m",
+ "up": "+Y",
+ "front": "+Z",
+ "bundle": "Sleutelstad-Bronnen-1.0.0.zip",
+ "items": [
+  {
+   "id": "hoekpand",
+   "name": "Hoekpand",
+   "family": "gebouwen",
+   "version": "1.0.0",
+   "preview": "catalogus/gebouwen/hoekpand.webp",
+   "variants": {
+    "lite": {
+     "path": "models/hoekpand-light.glb",
+     "sha256": "ac3a1f5d4da3ef46d9136ce76a745ad3398e0388cc0826c00c737236d75eec51",
+     "bytes": 822016,
+     "triangles": 11704,
+     "bounds": {
+      "min": [
+       -3.0145,
+       0.0,
+       -3.2145
+      ],
+      "max": [
+       3.45563,
+       9.421,
+       3.65563
+      ],
+      "size": [
+       6.47013,
+       9.421,
+       6.87013
+      ]
+     },
+     "original": "ronde2/Hoekpand-Lite.glb"
+    },
+    "full": {
+     "path": "models/hoekpand.glb",
+     "sha256": "70970b1f2ec67944e2ff5cd11bce5957fc9e34466ceaa3763dcdc5921f356c25",
+     "bytes": 1481752,
+     "triangles": 27864,
+     "bounds": {
+      "min": [
+       -3.0145,
+       0.0,
+       -3.2145
+      ],
+      "max": [
+       3.45563,
+       9.421,
+       3.65563
+      ],
+      "size": [
+       6.47013,
+       9.421,
+       6.87013
+      ]
+     },
+     "original": "ronde2/Hoekpand.glb"
+    }
+   },
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "sockets": null,
+   "collision": null,
+   "qa": "Open",
+   "origin": "ronde2",
+   "source": "ronde2/Hoekpand.blend",
+   "script": "ronde2/Hoekpand.py",
+   "bounds": {
+    "min": [
+     -3.0145,
+     0.0,
+     -3.2145
+    ],
+    "max": [
+     3.45563,
+     9.421,
+     3.65563
+    ],
+    "size": [
+     6.47013,
+     9.421,
+     6.87013
+    ]
+   }
+  },
+  {
+   "id": "portiek",
+   "name": "Portiekwoning",
+   "family": "gebouwen",
+   "version": "1.0.0",
+   "preview": "catalogus/gebouwen/portiek.webp",
+   "variants": {
+    "lite": {
+     "path": "models/portiek-light.glb",
+     "sha256": "12e0bace891245b2df65c67657235380f99aa9b19bf275063392497c3e93bc39",
+     "bytes": 551904,
+     "triangles": 7988,
+     "bounds": {
+      "min": [
+       -2.1,
+       0.0,
+       -3.409
+      ],
+      "max": [
+       2.1,
+       9.237,
+       3.791
+      ],
+      "size": [
+       4.2,
+       9.237,
+       7.2
+      ]
+     },
+     "original": "ronde2/Rijhuis-Lite.glb"
+    },
+    "full": {
+     "path": "models/portiek.glb",
+     "sha256": "982df8705791d9a8e90b9a848322e73b4053e51d31cb24e2fe9c200c372b2e0a",
+     "bytes": 901544,
+     "triangles": 16020,
+     "bounds": {
+      "min": [
+       -2.1,
+       0.0,
+       -3.409
+      ],
+      "max": [
+       2.1,
+       9.237,
+       3.791
+      ],
+      "size": [
+       4.2,
+       9.237,
+       7.2
+      ]
+     },
+     "original": "ronde2/Rijhuis.glb"
+    }
+   },
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "sockets": null,
+   "collision": null,
+   "qa": "Open",
+   "origin": "ronde2",
+   "source": "ronde2/Rijhuis.blend",
+   "script": "ronde2/Rijhuis.py",
+   "bounds": {
+    "min": [
+     -2.1,
+     0.0,
+     -3.409
+    ],
+    "max": [
+     2.1,
+     9.237,
+     3.791
+    ],
+    "size": [
+     4.2,
+     9.237,
+     7.2
+    ]
+   }
+  },
+  {
+   "id": "pui",
+   "name": "Winkelpui",
+   "family": "gevels",
+   "version": "1.0.0",
+   "preview": "catalogus/gevels/pui.webp",
+   "variants": {
+    "lite": {
+     "path": "models/bouwdoos/pui-Lite.glb",
+     "sha256": "3984af41115c38bca698b5eafa546cd6893006fde14b2ff2f835047e9d4dd740",
+     "bytes": 73476,
+     "triangles": 892,
+     "bounds": {
+      "min": [
+       -1.2,
+       0.0,
+       -0.3
+      ],
+      "max": [
+       1.2,
+       3.2,
+       0.8425
+      ],
+      "size": [
+       2.4,
+       3.2,
+       1.1425
+      ]
+     },
+     "original": "ronde3/pui-Lite.glb"
+    },
+    "full": {
+     "path": "models/bouwdoos/pui.glb",
+     "sha256": "83c9a1b7133956acafd58137a2af33030863d39c8038a543e4a4a03b8437712e",
+     "bytes": 129356,
+     "triangles": 2492,
+     "bounds": {
+      "min": [
+       -1.2,
+       0.0,
+       -0.3
+      ],
+      "max": [
+       1.2,
+       3.2,
+       0.8425
+      ],
+      "size": [
+       2.4,
+       3.2,
+       1.1425
+      ]
+     },
+     "original": "ronde3/pui.glb"
+    }
+   },
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "sockets": {
+    "base": {
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 0
+    },
+    "left": {
+     "position": [
+      -1.2,
+      0,
+      0
+     ],
+     "yaw": -90
+    },
+    "right": {
+     "position": [
+      1.2,
+      0,
+      0
+     ],
+     "yaw": 90
+    },
+    "top": {
+     "position": [
+      0,
+      3.2,
+      0
+     ],
+     "yaw": 0
+    }
+   },
+   "collision": {
+    "type": "box",
+    "min": [
+     -1.2,
+     0,
+     -0.3
+    ],
+    "max": [
+     1.2,
+     3.2,
+     0.8425
+    ]
+   },
+   "qa": "Open",
+   "origin": "ronde3",
+   "source": "ronde3/Bouwdoos.blend",
+   "script": "ronde3/bouw.py",
+   "bounds": {
+    "min": [
+     -1.2,
+     0.0,
+     -0.3
+    ],
+    "max": [
+     1.2,
+     3.2,
+     0.8425
+    ],
+    "size": [
+     2.4,
+     3.2,
+     1.1425
+    ]
+   }
+  },
+  {
+   "id": "raam",
+   "name": "Woonkamerraam",
+   "family": "gevels",
+   "version": "1.0.0",
+   "preview": "catalogus/gevels/raam.webp",
+   "variants": {
+    "lite": {
+     "path": "models/bouwdoos/raam-Lite.glb",
+     "sha256": "543678ce721243644429973bf999287c4254d81592553d56956850d905964039",
+     "bytes": 80224,
+     "triangles": 996,
+     "bounds": {
+      "min": [
+       -1.2,
+       0.0,
+       -0.3
+      ],
+      "max": [
+       1.2,
+       3.2,
+       0.35135
+      ],
+      "size": [
+       2.4,
+       3.2,
+       0.65134
+      ]
+     },
+     "original": "ronde3/raam-Lite.glb"
+    },
+    "full": {
+     "path": "models/bouwdoos/raam.glb",
+     "sha256": "52849a5f4f1074cdba0e8dc18a9dedd7eca192914bef7c4724580c9c5b7efaf3",
+     "bytes": 113068,
+     "triangles": 2032,
+     "bounds": {
+      "min": [
+       -1.2,
+       0.0,
+       -0.3
+      ],
+      "max": [
+       1.2,
+       3.2,
+       0.35135
+      ],
+      "size": [
+       2.4,
+       3.2,
+       0.65134
+      ]
+     },
+     "original": "ronde3/raam.glb"
+    }
+   },
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "sockets": {
+    "base": {
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 0
+    },
+    "left": {
+     "position": [
+      -1.2,
+      0,
+      0
+     ],
+     "yaw": -90
+    },
+    "right": {
+     "position": [
+      1.2,
+      0,
+      0
+     ],
+     "yaw": 90
+    },
+    "top": {
+     "position": [
+      0,
+      3.2,
+      0
+     ],
+     "yaw": 0
+    }
+   },
+   "collision": {
+    "type": "box",
+    "min": [
+     -1.2,
+     0,
+     -0.3
+    ],
+    "max": [
+     1.2,
+     3.2,
+     0.35135
+    ]
+   },
+   "qa": "Open",
+   "origin": "ronde3",
+   "source": "ronde3/Bouwdoos.blend",
+   "script": "ronde3/bouw.py",
+   "bounds": {
+    "min": [
+     -1.2,
+     0.0,
+     -0.3
+    ],
+    "max": [
+     1.2,
+     3.2,
+     0.35135
+    ],
+    "size": [
+     2.4,
+     3.2,
+     0.65134
+    ]
+   }
+  },
+  {
+   "id": "deur",
+   "name": "Voordeur",
+   "family": "gevels",
+   "version": "1.0.0",
+   "preview": "catalogus/gevels/deur.webp",
+   "variants": {
+    "lite": {
+     "path": "models/bouwdoos/deur-Lite.glb",
+     "sha256": "4fc375a960f033a6d51882b9d4cc04b5b3a97114bb50b7df5b988cdd7ed6dee6",
+     "bytes": 69492,
+     "triangles": 824,
+     "bounds": {
+      "min": [
+       -1.2,
+       -0.0,
+       -0.308
+      ],
+      "max": [
+       1.2,
+       3.2,
+       0.641
+      ],
+      "size": [
+       2.4,
+       3.2,
+       0.949
+      ]
+     },
+     "original": "ronde3/deur-Lite.glb"
+    },
+    "full": {
+     "path": "models/bouwdoos/deur.glb",
+     "sha256": "d7cf202330347d37915c9862003b75160055151254974cd49ac134a0aea64d54",
+     "bytes": 113020,
+     "triangles": 2104,
+     "bounds": {
+      "min": [
+       -1.2,
+       -0.0,
+       -0.308
+      ],
+      "max": [
+       1.2,
+       3.2,
+       0.641
+      ],
+      "size": [
+       2.4,
+       3.2,
+       0.949
+      ]
+     },
+     "original": "ronde3/deur.glb"
+    }
+   },
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "sockets": {
+    "base": {
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 0
+    },
+    "left": {
+     "position": [
+      -1.2,
+      0,
+      0
+     ],
+     "yaw": -90
+    },
+    "right": {
+     "position": [
+      1.2,
+      0,
+      0
+     ],
+     "yaw": 90
+    },
+    "top": {
+     "position": [
+      0,
+      3.2,
+      0
+     ],
+     "yaw": 0
+    }
+   },
+   "collision": {
+    "type": "box",
+    "min": [
+     -1.2,
+     0,
+     -0.308
+    ],
+    "max": [
+     1.2,
+     3.2,
+     0.641
+    ]
+   },
+   "qa": "Open",
+   "origin": "ronde3",
+   "source": "ronde3/Bouwdoos.blend",
+   "script": "ronde3/bouw.py",
+   "bounds": {
+    "min": [
+     -1.2,
+     -0.0,
+     -0.308
+    ],
+    "max": [
+     1.2,
+     3.2,
+     0.641
+    ],
+    "size": [
+     2.4,
+     3.2,
+     0.949
+    ]
+   }
+  },
+  {
+   "id": "boven",
+   "name": "Verdiepingsraam",
+   "family": "gevels",
+   "version": "1.0.0",
+   "preview": "catalogus/gevels/boven.webp",
+   "variants": {
+    "lite": {
+     "path": "models/bouwdoos/boven-Lite.glb",
+     "sha256": "650b295cf272a93763e54ce74563366aa0fe09e894b757eef060a1101a0a975b",
+     "bytes": 70048,
+     "triangles": 828,
+     "bounds": {
+      "min": [
+       -1.2,
+       0.0,
+       -0.3
+      ],
+      "max": [
+       1.2,
+       3.2,
+       0.2145
+      ],
+      "size": [
+       2.4,
+       3.2,
+       0.5145
+      ]
+     },
+     "original": "ronde3/boven-Lite.glb"
+    },
+    "full": {
+     "path": "models/bouwdoos/boven.glb",
+     "sha256": "1ca07d295db0da3a079b3a4d01636432d708f604fbd402d5b71790476766b47c",
+     "bytes": 126944,
+     "triangles": 2396,
+     "bounds": {
+      "min": [
+       -1.2,
+       0.0,
+       -0.3
+      ],
+      "max": [
+       1.2,
+       3.2,
+       0.2145
+      ],
+      "size": [
+       2.4,
+       3.2,
+       0.5145
+      ]
+     },
+     "original": "ronde3/boven.glb"
+    }
+   },
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "sockets": {
+    "base": {
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 0
+    },
+    "left": {
+     "position": [
+      -1.2,
+      0,
+      0
+     ],
+     "yaw": -90
+    },
+    "right": {
+     "position": [
+      1.2,
+      0,
+      0
+     ],
+     "yaw": 90
+    },
+    "top": {
+     "position": [
+      0,
+      3.2,
+      0
+     ],
+     "yaw": 0
+    }
+   },
+   "collision": {
+    "type": "box",
+    "min": [
+     -1.2,
+     0,
+     -0.3
+    ],
+    "max": [
+     1.2,
+     3.2,
+     0.2145
+    ]
+   },
+   "qa": "Open",
+   "origin": "ronde3",
+   "source": "ronde3/Bouwdoos.blend",
+   "script": "ronde3/bouw.py",
+   "bounds": {
+    "min": [
+     -1.2,
+     0.0,
+     -0.3
+    ],
+    "max": [
+     1.2,
+     3.2,
+     0.2145
+    ],
+    "size": [
+     2.4,
+     3.2,
+     0.5145
+    ]
+   }
+  },
+  {
+   "id": "balkon",
+   "name": "Balkon",
+   "family": "gevels",
+   "version": "1.0.0",
+   "preview": "catalogus/gevels/balkon.webp",
+   "variants": {
+    "lite": {
+     "path": "models/bouwdoos/balkon-Lite.glb",
+     "sha256": "fb2a6a1e657312a708a81249132fd8eee67e0d91b50546ac4ca25fd4e7d99415",
+     "bytes": 82968,
+     "triangles": 1064,
+     "bounds": {
+      "min": [
+       -1.2,
+       0.0,
+       -0.3
+      ],
+      "max": [
+       1.2,
+       3.2,
+       0.674
+      ],
+      "size": [
+       2.4,
+       3.2,
+       0.974
+      ]
+     },
+     "original": "ronde3/balkon-Lite.glb"
+    },
+    "full": {
+     "path": "models/bouwdoos/balkon.glb",
+     "sha256": "d3e63fe55593cd9d35f13cd47cf61a90f39654b512a3b8c593cd152aa49518b4",
+     "bytes": 122720,
+     "triangles": 2120,
+     "bounds": {
+      "min": [
+       -1.2,
+       0.0,
+       -0.3
+      ],
+      "max": [
+       1.2,
+       3.2,
+       0.674
+      ],
+      "size": [
+       2.4,
+       3.2,
+       0.974
+      ]
+     },
+     "original": "ronde3/balkon.glb"
+    }
+   },
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "sockets": {
+    "base": {
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 0
+    },
+    "left": {
+     "position": [
+      -1.2,
+      0,
+      0
+     ],
+     "yaw": -90
+    },
+    "right": {
+     "position": [
+      1.2,
+      0,
+      0
+     ],
+     "yaw": 90
+    },
+    "top": {
+     "position": [
+      0,
+      3.2,
+      0
+     ],
+     "yaw": 0
+    }
+   },
+   "collision": {
+    "type": "box",
+    "min": [
+     -1.2,
+     0,
+     -0.3
+    ],
+    "max": [
+     1.2,
+     3.2,
+     0.674
+    ]
+   },
+   "qa": "Open",
+   "origin": "ronde3",
+   "source": "ronde3/Bouwdoos.blend",
+   "script": "ronde3/bouw.py",
+   "bounds": {
+    "min": [
+     -1.2,
+     0.0,
+     -0.3
+    ],
+    "max": [
+     1.2,
+     3.2,
+     0.674
+    ],
+    "size": [
+     2.4,
+     3.2,
+     0.974
+    ]
+   }
+  },
+  {
+   "id": "blind",
+   "name": "Blinde gevel",
+   "family": "gevels",
+   "version": "1.0.0",
+   "preview": "catalogus/gevels/blind.webp",
+   "variants": {
+    "lite": {
+     "path": "models/bouwdoos/blind-Lite.glb",
+     "sha256": "b28b8c3b5756b6f06c3dc4be8cc945496394710b9d0fc461652e0e394b8f401e",
+     "bytes": 9164,
+     "triangles": 60,
+     "bounds": {
+      "min": [
+       -1.2,
+       0.0,
+       -0.3
+      ],
+      "max": [
+       1.2,
+       3.2,
+       0.058
+      ],
+      "size": [
+       2.4,
+       3.2,
+       0.358
+      ]
+     },
+     "original": "ronde3/blind-Lite.glb"
+    },
+    "full": {
+     "path": "models/bouwdoos/blind.glb",
+     "sha256": "87f22aaf8b3cb7ff0c16464a2955178c4112a07ef75e90d444364c6f47c2800d",
+     "bytes": 9164,
+     "triangles": 60,
+     "bounds": {
+      "min": [
+       -1.2,
+       0.0,
+       -0.3
+      ],
+      "max": [
+       1.2,
+       3.2,
+       0.058
+      ],
+      "size": [
+       2.4,
+       3.2,
+       0.358
+      ]
+     },
+     "original": "ronde3/blind.glb"
+    }
+   },
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "sockets": {
+    "base": {
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 0
+    },
+    "left": {
+     "position": [
+      -1.2,
+      0,
+      0
+     ],
+     "yaw": -90
+    },
+    "right": {
+     "position": [
+      1.2,
+      0,
+      0
+     ],
+     "yaw": 90
+    },
+    "top": {
+     "position": [
+      0,
+      3.2,
+      0
+     ],
+     "yaw": 0
+    }
+   },
+   "collision": {
+    "type": "box",
+    "min": [
+     -1.2,
+     0,
+     -0.3
+    ],
+    "max": [
+     1.2,
+     3.2,
+     0.058
+    ]
+   },
+   "qa": "Open",
+   "origin": "ronde3",
+   "source": "ronde3/Bouwdoos.blend",
+   "script": "ronde3/bouw.py",
+   "bounds": {
+    "min": [
+     -1.2,
+     0.0,
+     -0.3
+    ],
+    "max": [
+     1.2,
+     3.2,
+     0.058
+    ],
+    "size": [
+     2.4,
+     3.2,
+     0.358
+    ]
+   }
+  },
+  {
+   "id": "hoek",
+   "name": "Hoekstuk",
+   "family": "gevels",
+   "version": "1.0.0",
+   "preview": "catalogus/gevels/hoek.webp",
+   "variants": {
+    "lite": {
+     "path": "models/bouwdoos/hoek-Lite.glb",
+     "sha256": "190ad5100e141ebd74db8402c44a49af50376b281b679274544a6934e618413f",
+     "bytes": 57252,
+     "triangles": 692,
+     "bounds": {
+      "min": [
+       -2.1,
+       0.0,
+       -0.3
+      ],
+      "max": [
+       2.1,
+       3.2,
+       0.63336
+      ],
+      "size": [
+       4.2,
+       3.2,
+       0.93336
+      ]
+     },
+     "original": "ronde3/hoek-Lite.glb"
+    },
+    "full": {
+     "path": "models/bouwdoos/hoek.glb",
+     "sha256": "6fdb3ca5dfae0ef228915278dc9fd5339b94adc90ddf500b1fcb97029a58462d",
+     "bytes": 76616,
+     "triangles": 1268,
+     "bounds": {
+      "min": [
+       -2.1,
+       0.0,
+       -0.3
+      ],
+      "max": [
+       2.1,
+       3.2,
+       0.62873
+      ],
+      "size": [
+       4.2,
+       3.2,
+       0.92873
+      ]
+     },
+     "original": "ronde3/hoek.glb"
+    }
+   },
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "sockets": {
+    "base": {
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 0
+    },
+    "left": {
+     "position": [
+      -2.1,
+      0,
+      0
+     ],
+     "yaw": -90
+    },
+    "right": {
+     "position": [
+      2.1,
+      0,
+      0
+     ],
+     "yaw": 90
+    },
+    "top": {
+     "position": [
+      0,
+      3.2,
+      0
+     ],
+     "yaw": 0
+    }
+   },
+   "collision": {
+    "type": "box",
+    "min": [
+     -2.1,
+     0,
+     -0.3
+    ],
+    "max": [
+     2.1,
+     3.2,
+     0.63336
+    ]
+   },
+   "qa": "Open",
+   "origin": "ronde3",
+   "source": "ronde3/Bouwdoos.blend",
+   "script": "ronde3/bouw.py",
+   "bounds": {
+    "min": [
+     -2.1,
+     0.0,
+     -0.3
+    ],
+    "max": [
+     2.1,
+     3.2,
+     0.63336
+    ],
+    "size": [
+     4.2,
+     3.2,
+     0.93336
+    ]
+   }
+  },
+  {
+   "id": "zijmuur",
+   "name": "Zijmuur",
+   "family": "gevels",
+   "version": "1.0.0",
+   "preview": "catalogus/gevels/zijmuur.webp",
+   "variants": {
+    "lite": {
+     "path": "models/bouwdoos/zijmuur-Lite.glb",
+     "sha256": "0b8eec03416d1a63be50e938f963320c7a2ab4e640f052d2febbda3515d16e3d",
+     "bytes": 21640,
+     "triangles": 216,
+     "bounds": {
+      "min": [
+       -2.1,
+       0.0,
+       -0.3
+      ],
+      "max": [
+       2.1,
+       3.2,
+       0.088
+      ],
+      "size": [
+       4.2,
+       3.2,
+       0.388
+      ]
+     },
+     "original": "ronde3/zijmuur-Lite.glb"
+    },
+    "full": {
+     "path": "models/bouwdoos/zijmuur.glb",
+     "sha256": "e5b57af83a59a5ca218871b4d08f0ab38925f0a4373188d97c99b372d6b774fc",
+     "bytes": 29948,
+     "triangles": 468,
+     "bounds": {
+      "min": [
+       -2.1,
+       0.0,
+       -0.3
+      ],
+      "max": [
+       2.1,
+       3.2,
+       0.088
+      ],
+      "size": [
+       4.2,
+       3.2,
+       0.388
+      ]
+     },
+     "original": "ronde3/zijmuur.glb"
+    }
+   },
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "sockets": {
+    "base": {
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 0
+    },
+    "left": {
+     "position": [
+      -2.1,
+      0,
+      0
+     ],
+     "yaw": -90
+    },
+    "right": {
+     "position": [
+      2.1,
+      0,
+      0
+     ],
+     "yaw": 90
+    },
+    "top": {
+     "position": [
+      0,
+      3.2,
+      0
+     ],
+     "yaw": 0
+    }
+   },
+   "collision": {
+    "type": "box",
+    "min": [
+     -2.1,
+     0,
+     -0.3
+    ],
+    "max": [
+     2.1,
+     3.2,
+     0.088
+    ]
+   },
+   "qa": "Open",
+   "origin": "ronde3",
+   "source": "ronde3/Bouwdoos.blend",
+   "script": "ronde3/bouw.py",
+   "bounds": {
+    "min": [
+     -2.1,
+     0.0,
+     -0.3
+    ],
+    "max": [
+     2.1,
+     3.2,
+     0.088
+    ],
+    "size": [
+     4.2,
+     3.2,
+     0.388
+    ]
+   }
+  },
+  {
+   "id": "klokgevel",
+   "name": "Klokgevel",
+   "family": "gevels",
+   "version": "1.0.0",
+   "preview": "catalogus/gevels/klokgevel.webp",
+   "variants": {
+    "lite": {
+     "path": "models/stad/klokgevel-Lite.glb",
+     "sha256": "a6af51df92d12060ea83c8601ee1dcd4dc34e0aa6fa2dd0253b7845cae192bbd",
+     "bytes": 108828,
+     "triangles": 1580,
+     "bounds": {
+      "min": [
+       -3.6,
+       -0.0,
+       -0.306
+      ],
+      "max": [
+       3.6,
+       2.543,
+       0.406
+      ],
+      "size": [
+       7.2,
+       2.543,
+       0.712
+      ]
+     },
+     "original": "klok/klokgevel-Lite.glb"
+    }
+   },
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "sockets": null,
+   "collision": null,
+   "qa": "Open",
+   "origin": "klok",
+   "source": "klok/Klokgevel.blend",
+   "script": "klok/bouw.py",
+   "bounds": {
+    "min": [
+     -3.6,
+     -0.0,
+     -0.306
+    ],
+    "max": [
+     3.6,
+     2.543,
+     0.406
+    ],
+    "size": [
+     7.2,
+     2.543,
+     0.712
+    ]
+   }
+  },
+  {
+   "id": "nis",
+   "name": "Raamnis",
+   "family": "gevels",
+   "version": "1.0.0",
+   "preview": "catalogus/gevels/nis.webp",
+   "variants": {
+    "lite": {
+     "path": "models/leeshof/nis-Lite.glb",
+     "sha256": "da57211158f4d351d07ae959fec6c0a97858abad23f314b94b4624919adb28b6",
+     "bytes": 54820,
+     "triangles": 624,
+     "bounds": {
+      "min": [
+       -1.2,
+       0.0,
+       -0.476
+      ],
+      "max": [
+       1.2,
+       3.2,
+       0.158
+      ],
+      "size": [
+       2.4,
+       3.2,
+       0.634
+      ]
+     },
+     "original": "ronde4/nis-Lite.glb"
+    },
+    "full": {
+     "path": "models/leeshof/nis.glb",
+     "sha256": "ba8b3781cf348f7337fee511a03a9a1fdca168bd791463f63e2303efc3c86d90",
+     "bytes": 95600,
+     "triangles": 1968,
+     "bounds": {
+      "min": [
+       -1.2,
+       0.0,
+       -0.476
+      ],
+      "max": [
+       1.2,
+       3.2,
+       0.158
+      ],
+      "size": [
+       2.4,
+       3.2,
+       0.634
+      ]
+     },
+     "original": "ronde4/nis.glb"
+    }
+   },
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "sockets": null,
+   "collision": null,
+   "qa": "Open",
+   "origin": "ronde4",
+   "source": "ronde4/Leeshof.blend",
+   "script": "ronde4/bouw.py",
+   "bounds": {
+    "min": [
+     -1.2,
+     0.0,
+     -0.476
+    ],
+    "max": [
+     1.2,
+     3.2,
+     0.158
+    ],
+    "size": [
+     2.4,
+     3.2,
+     0.634
+    ]
+   }
+  },
+  {
+   "id": "entree",
+   "name": "Entree",
+   "family": "gevels",
+   "version": "1.0.0",
+   "preview": "catalogus/gevels/entree.webp",
+   "variants": {
+    "lite": {
+     "path": "models/leeshof/entree-Lite.glb",
+     "sha256": "a21aed706f8dbb4ebefdd5ed1104ecaab5618dbcc8a8bca97a3c119786901c08",
+     "bytes": 15036,
+     "triangles": 132,
+     "bounds": {
+      "min": [
+       -1.206,
+       0.0,
+       -0.3415
+      ],
+      "max": [
+       1.206,
+       3.2,
+       0.3355
+      ],
+      "size": [
+       2.412,
+       3.2,
+       0.677
+      ]
+     },
+     "original": "ronde4/entree-Lite.glb"
+    },
+    "full": {
+     "path": "models/leeshof/entree.glb",
+     "sha256": "220c09f05a1ee28104c1dcaa6b5ba71bbdbb25cd1abde3248765e764bf4d6924",
+     "bytes": 19352,
+     "triangles": 292,
+     "bounds": {
+      "min": [
+       -1.206,
+       0.0,
+       -0.3415
+      ],
+      "max": [
+       1.206,
+       3.2,
+       0.3355
+      ],
+      "size": [
+       2.412,
+       3.2,
+       0.677
+      ]
+     },
+     "original": "ronde4/entree.glb"
+    }
+   },
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "sockets": null,
+   "collision": null,
+   "qa": "Open",
+   "origin": "ronde4",
+   "source": "ronde4/Leeshof.blend",
+   "script": "ronde4/bouw.py",
+   "bounds": {
+    "min": [
+     -1.206,
+     0.0,
+     -0.3415
+    ],
+    "max": [
+     1.206,
+     3.2,
+     0.3355
+    ],
+    "size": [
+     2.412,
+     3.2,
+     0.677
+    ]
+   }
+  },
+  {
+   "id": "wand",
+   "name": "Binnenwand",
+   "family": "gevels",
+   "version": "1.0.0",
+   "preview": "catalogus/gevels/wand.webp",
+   "variants": {
+    "lite": {
+     "path": "models/leeshof/wand-Lite.glb",
+     "sha256": "22dd8c10fa11b758d28366e5484c48a1fba7e0672bb7e1e4e15a2f2557e6bd71",
+     "bytes": 15620,
+     "triangles": 132,
+     "bounds": {
+      "min": [
+       -1.2,
+       0.0,
+       -0.4025
+      ],
+      "max": [
+       1.2,
+       3.2,
+       -0.0
+      ],
+      "size": [
+       2.4,
+       3.2,
+       0.4025
+      ]
+     },
+     "original": "ronde4/wand-Lite.glb"
+    },
+    "full": {
+     "path": "models/leeshof/wand.glb",
+     "sha256": "732f87de61071bf410f9b26530a866c1c293223ab3a957ce055ea514a295852f",
+     "bytes": 22684,
+     "triangles": 388,
+     "bounds": {
+      "min": [
+       -1.2,
+       0.0,
+       -0.4025
+      ],
+      "max": [
+       1.2,
+       3.2,
+       -0.0
+      ],
+      "size": [
+       2.4,
+       3.2,
+       0.4025
+      ]
+     },
+     "original": "ronde4/wand.glb"
+    }
+   },
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "sockets": null,
+   "collision": null,
+   "qa": "Open",
+   "origin": "ronde4",
+   "source": "ronde4/Leeshof.blend",
+   "script": "ronde4/bouw.py",
+   "bounds": {
+    "min": [
+     -1.2,
+     0.0,
+     -0.4025
+    ],
+    "max": [
+     1.2,
+     3.2,
+     -0.0
+    ],
+    "size": [
+     2.4,
+     3.2,
+     0.4025
+    ]
+   }
+  },
+  {
+   "id": "mansarde",
+   "name": "Mansardedak",
+   "family": "daken",
+   "version": "1.0.0",
+   "preview": "catalogus/daken/mansarde.webp",
+   "variants": {
+    "lite": {
+     "path": "models/bouwdoos/mansarde-Lite.glb",
+     "sha256": "9d0a6cd49679c9c4377e29e4fbd299da2b4b35d489ad55c221c62781f7f7308d",
+     "bytes": 56536,
+     "triangles": 948,
+     "bounds": {
+      "min": [
+       -1.2,
+       0.0,
+       -2.616
+      ],
+      "max": [
+       1.2,
+       1.98142,
+       2.616
+      ],
+      "size": [
+       2.4,
+       1.98142,
+       5.232
+      ]
+     },
+     "original": "ronde3/mansarde-Lite.glb"
+    },
+    "full": {
+     "path": "models/bouwdoos/mansarde.glb",
+     "sha256": "77e95f20232e12989b565dd27c21490c4878798c9d1b616de17e714b15d0514e",
+     "bytes": 84188,
+     "triangles": 1728,
+     "bounds": {
+      "min": [
+       -1.2,
+       0.0,
+       -2.616
+      ],
+      "max": [
+       1.2,
+       1.98142,
+       2.616
+      ],
+      "size": [
+       2.4,
+       1.98142,
+       5.232
+      ]
+     },
+     "original": "ronde3/mansarde.glb"
+    }
+   },
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "sockets": {
+    "base": {
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 0
+    },
+    "left": {
+     "position": [
+      -1.2,
+      0,
+      0
+     ],
+     "yaw": -90
+    },
+    "right": {
+     "position": [
+      1.2,
+      0,
+      0
+     ],
+     "yaw": 90
+    },
+    "front": {
+     "position": [
+      0,
+      0,
+      2.4
+     ],
+     "yaw": 0
+    },
+    "back": {
+     "position": [
+      0,
+      0,
+      -2.4
+     ],
+     "yaw": 180
+    }
+   },
+   "collision": {
+    "type": "box",
+    "min": [
+     -1.2,
+     0,
+     -2.616
+    ],
+    "max": [
+     1.2,
+     1.98142,
+     2.616
+    ]
+   },
+   "qa": "Open",
+   "origin": "ronde3",
+   "source": "ronde3/Bouwdoos.blend",
+   "script": "ronde3/bouw.py",
+   "bounds": {
+    "min": [
+     -1.2,
+     0.0,
+     -2.616
+    ],
+    "max": [
+     1.2,
+     1.98142,
+     2.616
+    ],
+    "size": [
+     2.4,
+     1.98142,
+     5.232
+    ]
+   }
+  },
+  {
+   "id": "dakpannen",
+   "name": "Pannendak",
+   "family": "daken",
+   "version": "1.0.0",
+   "preview": "catalogus/daken/dakpannen.webp",
+   "variants": {
+    "lite": {
+     "path": "models/bouwdoos/dakpannen-Lite.glb",
+     "sha256": "e981673f35883a7a38ac788b0b5424b4a867efca624fe1b5fc2b4021bf60b8df",
+     "bytes": 67496,
+     "triangles": 1192,
+     "bounds": {
+      "min": [
+       -1.2,
+       -0.0,
+       -2.616
+      ],
+      "max": [
+       1.2,
+       2.23934,
+       2.616
+      ],
+      "size": [
+       2.4,
+       2.23934,
+       5.232
+      ]
+     },
+     "original": "ronde3/dakpannen-Lite.glb"
+    },
+    "full": {
+     "path": "models/bouwdoos/dakpannen.glb",
+     "sha256": "69c10afe1f30a147b4017b862231aae1fa47f09a2ff05d7bfd5fa5a4d3bcdf5e",
+     "bytes": 94048,
+     "triangles": 1960,
+     "bounds": {
+      "min": [
+       -1.2,
+       -0.0,
+       -2.616
+      ],
+      "max": [
+       1.2,
+       2.239,
+       2.616
+      ],
+      "size": [
+       2.4,
+       2.239,
+       5.232
+      ]
+     },
+     "original": "ronde3/dakpannen.glb"
+    }
+   },
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "sockets": {
+    "base": {
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 0
+    },
+    "left": {
+     "position": [
+      -1.2,
+      0,
+      0
+     ],
+     "yaw": -90
+    },
+    "right": {
+     "position": [
+      1.2,
+      0,
+      0
+     ],
+     "yaw": 90
+    },
+    "front": {
+     "position": [
+      0,
+      0,
+      2.4
+     ],
+     "yaw": 0
+    },
+    "back": {
+     "position": [
+      0,
+      0,
+      -2.4
+     ],
+     "yaw": 180
+    }
+   },
+   "collision": {
+    "type": "box",
+    "min": [
+     -1.2,
+     0,
+     -2.616
+    ],
+    "max": [
+     1.2,
+     2.23934,
+     2.616
+    ]
+   },
+   "qa": "Open",
+   "origin": "ronde3",
+   "source": "ronde3/Bouwdoos.blend",
+   "script": "ronde3/bouw.py",
+   "bounds": {
+    "min": [
+     -1.2,
+     -0.0,
+     -2.616
+    ],
+    "max": [
+     1.2,
+     2.23934,
+     2.616
+    ],
+    "size": [
+     2.4,
+     2.23934,
+     5.232
+    ]
+   }
+  },
+  {
+   "id": "platdak",
+   "name": "Plat dak",
+   "family": "daken",
+   "version": "1.0.0",
+   "preview": "catalogus/daken/platdak.webp",
+   "variants": {
+    "lite": {
+     "path": "models/bouwdoos/platdak-Lite.glb",
+     "sha256": "3eae7dcdb5e29d6e58a9e2431aef82492c6ec4bb2504f86a2f74f45f1936e298",
+     "bytes": 33596,
+     "triangles": 528,
+     "bounds": {
+      "min": [
+       -1.2,
+       -0.0,
+       -2.616
+      ],
+      "max": [
+       1.2,
+       0.7465,
+       2.616
+      ],
+      "size": [
+       2.4,
+       0.7465,
+       5.232
+      ]
+     },
+     "original": "ronde3/platdak-Lite.glb"
+    },
+    "full": {
+     "path": "models/bouwdoos/platdak.glb",
+     "sha256": "cdb5777df4085f8bf3db1d6e8a2a17993109cf9dfe7ad7135ce3a87706650007",
+     "bytes": 63672,
+     "triangles": 1360,
+     "bounds": {
+      "min": [
+       -1.2,
+       -0.0,
+       -2.616
+      ],
+      "max": [
+       1.2,
+       0.7465,
+       2.616
+      ],
+      "size": [
+       2.4,
+       0.7465,
+       5.232
+      ]
+     },
+     "original": "ronde3/platdak.glb"
+    }
+   },
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "sockets": {
+    "base": {
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 0
+    },
+    "left": {
+     "position": [
+      -1.2,
+      0,
+      0
+     ],
+     "yaw": -90
+    },
+    "right": {
+     "position": [
+      1.2,
+      0,
+      0
+     ],
+     "yaw": 90
+    },
+    "front": {
+     "position": [
+      0,
+      0,
+      2.4
+     ],
+     "yaw": 0
+    },
+    "back": {
+     "position": [
+      0,
+      0,
+      -2.4
+     ],
+     "yaw": 180
+    }
+   },
+   "collision": {
+    "type": "box",
+    "min": [
+     -1.2,
+     0,
+     -2.616
+    ],
+    "max": [
+     1.2,
+     0.7465,
+     2.616
+    ]
+   },
+   "qa": "Open",
+   "origin": "ronde3",
+   "source": "ronde3/Bouwdoos.blend",
+   "script": "ronde3/bouw.py",
+   "bounds": {
+    "min": [
+     -1.2,
+     -0.0,
+     -2.616
+    ],
+    "max": [
+     1.2,
+     0.7465,
+     2.616
+    ],
+    "size": [
+     2.4,
+     0.7465,
+     5.232
+    ]
+   }
+  },
+  {
+   "id": "luifel",
+   "name": "Luifel",
+   "family": "daken",
+   "version": "1.0.0",
+   "preview": "catalogus/daken/luifel.webp",
+   "variants": {
+    "lite": {
+     "path": "models/stad/luifel-Lite.glb",
+     "sha256": "451793a9bf40f754f430e732d146353b28ad41f84107fa76a64c0310e50aaec0",
+     "bytes": 14724,
+     "triangles": 256,
+     "bounds": {
+      "min": [
+       -1.73,
+       -2.5165,
+       -0.1665
+      ],
+      "max": [
+       1.73,
+       0.2885,
+       1.1395
+      ],
+      "size": [
+       3.46,
+       2.805,
+       1.306
+      ]
+     },
+     "original": "ronde5/luifel-Lite.glb"
+    }
+   },
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "sockets": null,
+   "collision": null,
+   "qa": "Open",
+   "origin": "ronde5",
+   "source": "ronde5/Stadsproef.blend",
+   "script": "ronde5/bouw.py",
+   "bounds": {
+    "min": [
+     -1.73,
+     -2.5165,
+     -0.1665
+    ],
+    "max": [
+     1.73,
+     0.2885,
+     1.1395
+    ],
+    "size": [
+     3.46,
+     2.805,
+     1.306
+    ]
+   }
+  },
+  {
+   "id": "lantaarn",
+   "name": "Straatlantaarn",
+   "family": "straat",
+   "version": "1.0.0",
+   "preview": "catalogus/straat/lantaarn.webp",
+   "variants": {
+    "lite": {
+     "path": "models/bouwdoos/lantaarn-Lite.glb",
+     "sha256": "6da176295f759a25ba10587d476cbe94fa6169d9da927b574544e378bdd4e2ee",
+     "bytes": 65360,
+     "triangles": 1378,
+     "bounds": {
+      "min": [
+       -0.36594,
+       0.0,
+       -0.323
+      ],
+      "max": [
+       0.36594,
+       3.901,
+       0.323
+      ],
+      "size": [
+       0.73188,
+       3.901,
+       0.646
+      ]
+     },
+     "original": "ronde3/lantaarn-Lite.glb"
+    },
+    "full": {
+     "path": "models/bouwdoos/lantaarn.glb",
+     "sha256": "9017abc5a54421f012b89f35f0590a0381d7fed4874a759aba526442b4205841",
+     "bytes": 76008,
+     "triangles": 1720,
+     "bounds": {
+      "min": [
+       -0.36594,
+       0.0,
+       -0.323
+      ],
+      "max": [
+       0.36594,
+       3.901,
+       0.323
+      ],
+      "size": [
+       0.73188,
+       3.901,
+       0.646
+      ]
+     },
+     "original": "ronde3/lantaarn.glb"
+    }
+   },
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "sockets": {
+    "base": {
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 0
+    }
+   },
+   "collision": {
+    "type": "box",
+    "min": [
+     -0.36594,
+     0,
+     -0.323
+    ],
+    "max": [
+     0.36594,
+     3.901,
+     0.323
+    ]
+   },
+   "qa": "Open",
+   "origin": "ronde3",
+   "source": "ronde3/Bouwdoos.blend",
+   "script": "ronde3/bouw.py",
+   "bounds": {
+    "min": [
+     -0.36594,
+     0.0,
+     -0.323
+    ],
+    "max": [
+     0.36594,
+     3.901,
+     0.323
+    ],
+    "size": [
+     0.73188,
+     3.901,
+     0.646
+    ]
+   }
+  },
+  {
+   "id": "bank",
+   "name": "Houten bank",
+   "family": "straat",
+   "version": "1.0.0",
+   "preview": "catalogus/straat/bank.webp",
+   "variants": {
+    "lite": {
+     "path": "models/bouwdoos/bank-Lite.glb",
+     "sha256": "8727890867798831a82aba52f1fb88d72a1029ed246e0cc5f24394e9f5433b79",
+     "bytes": 38948,
+     "triangles": 672,
+     "bounds": {
+      "min": [
+       -0.887,
+       -0.0,
+       -0.34432
+      ],
+      "max": [
+       0.887,
+       0.96301,
+       0.272
+      ],
+      "size": [
+       1.774,
+       0.96301,
+       0.61632
+      ]
+     },
+     "original": "ronde3/bank-Lite.glb"
+    },
+    "full": {
+     "path": "models/bouwdoos/bank.glb",
+     "sha256": "b9e75e7aab3c487b773a1f1e4b399ee07d69c3f2255418806ae13c5a30a5aa2d",
+     "bytes": 57464,
+     "triangles": 1280,
+     "bounds": {
+      "min": [
+       -0.887,
+       -0.0,
+       -0.34444
+      ],
+      "max": [
+       0.887,
+       0.96303,
+       0.272
+      ],
+      "size": [
+       1.774,
+       0.96303,
+       0.61644
+      ]
+     },
+     "original": "ronde3/bank.glb"
+    }
+   },
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "sockets": {
+    "base": {
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 0
+    }
+   },
+   "collision": {
+    "type": "box",
+    "min": [
+     -0.887,
+     0,
+     -0.34444
+    ],
+    "max": [
+     0.887,
+     0.96303,
+     0.272
+    ]
+   },
+   "qa": "Open",
+   "origin": "ronde3",
+   "source": "ronde3/Bouwdoos.blend",
+   "script": "ronde3/bouw.py",
+   "bounds": {
+    "min": [
+     -0.887,
+     -0.0,
+     -0.34432
+    ],
+    "max": [
+     0.887,
+     0.96301,
+     0.272
+    ],
+    "size": [
+     1.774,
+     0.96301,
+     0.61632
+    ]
+   }
+  },
+  {
+   "id": "plantenbak",
+   "name": "Plantenbak",
+   "family": "straat",
+   "version": "1.0.0",
+   "preview": "catalogus/straat/plantenbak.webp",
+   "variants": {
+    "lite": {
+     "path": "models/bouwdoos/plantenbak-Lite.glb",
+     "sha256": "5b15f101a460ea063ef4fbaca7339d3e34737ab5bd75ff763d485bf3608ac02e",
+     "bytes": 76468,
+     "triangles": 1686,
+     "bounds": {
+      "min": [
+       -0.699,
+       0.0,
+       -0.3555
+      ],
+      "max": [
+       0.699,
+       0.90892,
+       0.3555
+      ],
+      "size": [
+       1.398,
+       0.90892,
+       0.711
+      ]
+     },
+     "original": "ronde3/plantenbak-Lite.glb"
+    },
+    "full": {
+     "path": "models/bouwdoos/plantenbak.glb",
+     "sha256": "7f0ef0f3bf16318d2d86ccee81b7b3ed536c6da42de625d90aeb0abde0c4c201",
+     "bytes": 104996,
+     "triangles": 3174,
+     "bounds": {
+      "min": [
+       -0.699,
+       0.0,
+       -0.3555
+      ],
+      "max": [
+       0.699,
+       0.90914,
+       0.3555
+      ],
+      "size": [
+       1.398,
+       0.90914,
+       0.711
+      ]
+     },
+     "original": "ronde3/plantenbak.glb"
+    }
+   },
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "sockets": {
+    "base": {
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 0
+    }
+   },
+   "collision": {
+    "type": "box",
+    "min": [
+     -0.699,
+     0,
+     -0.3555
+    ],
+    "max": [
+     0.699,
+     0.90914,
+     0.3555
+    ]
+   },
+   "qa": "Open",
+   "origin": "ronde3",
+   "source": "ronde3/Bouwdoos.blend",
+   "script": "ronde3/bouw.py",
+   "bounds": {
+    "min": [
+     -0.699,
+     0.0,
+     -0.3555
+    ],
+    "max": [
+     0.699,
+     0.90892,
+     0.3555
+    ],
+    "size": [
+     1.398,
+     0.90892,
+     0.711
+    ]
+   }
+  },
+  {
+   "id": "fietsenrek",
+   "name": "Fietsenrek",
+   "family": "straat",
+   "version": "1.0.0",
+   "preview": "catalogus/straat/fietsenrek.webp",
+   "variants": {
+    "lite": {
+     "path": "models/fietsenrek-light.glb",
+     "sha256": "3fb16825a47450f176ac7c8258835e45a3e7b0802b87dd2c813cf1becc512c51",
+     "bytes": 204812,
+     "triangles": 6472,
+     "bounds": {
+      "min": [
+       -1.14414,
+       -0.0,
+       -0.65918
+      ],
+      "max": [
+       1.1443,
+       1.17298,
+       0.65918
+      ],
+      "size": [
+       2.28844,
+       1.17298,
+       1.31836
+      ]
+     },
+     "original": "ronde2/Fietsen-Lite.glb"
+    },
+    "full": {
+     "path": "models/fietsenrek.glb",
+     "sha256": "78d05fb6ac30b3ff51f491f3853009a0363f936cf4fb9313445055b5bd0757e2",
+     "bytes": 324100,
+     "triangles": 12176,
+     "bounds": {
+      "min": [
+       -1.14456,
+       -0.0,
+       -0.66027
+      ],
+      "max": [
+       1.1443,
+       1.17298,
+       0.66027
+      ],
+      "size": [
+       2.28887,
+       1.17298,
+       1.32054
+      ]
+     },
+     "original": "ronde2/Fietsen.glb"
+    }
+   },
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "sockets": null,
+   "collision": null,
+   "qa": "Open",
+   "origin": "ronde2",
+   "source": "ronde2/Fietsen.blend",
+   "script": "ronde2/Fietsen.py",
+   "bounds": {
+    "min": [
+     -1.14414,
+     -0.0,
+     -0.65918
+    ],
+    "max": [
+     1.1443,
+     1.17298,
+     0.65918
+    ],
+    "size": [
+     2.28844,
+     1.17298,
+     1.31836
+    ]
+   }
+  },
+  {
+   "id": "nietje",
+   "name": "Fietsnietje",
+   "family": "straat",
+   "version": "1.0.0",
+   "preview": "catalogus/straat/nietje.webp",
+   "variants": {
+    "lite": {
+     "path": "models/leeshof/nietje-Lite.glb",
+     "sha256": "b87ba5ffd8d3a410fc1cedfc69439afede6a3045cae224e6c31e376ae40b403a",
+     "bytes": 31784,
+     "triangles": 620,
+     "bounds": {
+      "min": [
+       -0.503,
+       -0.0,
+       -0.102
+      ],
+      "max": [
+       0.503,
+       0.84,
+       0.102
+      ],
+      "size": [
+       1.006,
+       0.84,
+       0.204
+      ]
+     },
+     "original": "ronde4/nietje-Lite.glb"
+    },
+    "full": {
+     "path": "models/leeshof/nietje.glb",
+     "sha256": "e26f200057f56bbc8c483df2c48829ea2f38f0af9e65cea8f28498f6181193a8",
+     "bytes": 31784,
+     "triangles": 620,
+     "bounds": {
+      "min": [
+       -0.503,
+       -0.0,
+       -0.102
+      ],
+      "max": [
+       0.503,
+       0.84,
+       0.102
+      ],
+      "size": [
+       1.006,
+       0.84,
+       0.204
+      ]
+     },
+     "original": "ronde4/nietje.glb"
+    }
+   },
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "sockets": null,
+   "collision": null,
+   "qa": "Open",
+   "origin": "ronde4",
+   "source": "ronde4/Leeshof.blend",
+   "script": "ronde4/bouw.py",
+   "bounds": {
+    "min": [
+     -0.503,
+     -0.0,
+     -0.102
+    ],
+    "max": [
+     0.503,
+     0.84,
+     0.102
+    ],
+    "size": [
+     1.006,
+     0.84,
+     0.204
+    ]
+   }
+  },
+  {
+   "id": "abri",
+   "name": "Bushokje",
+   "family": "straat",
+   "version": "1.0.0",
+   "preview": "catalogus/straat/abri.webp",
+   "variants": {
+    "lite": {
+     "path": "models/abri-light.glb",
+     "sha256": "16f8d523479e0d78137384f77cafbcf2b983221a70a356c80577290f747356e4",
+     "bytes": 159760,
+     "triangles": 2295,
+     "bounds": {
+      "min": [
+       -2.04,
+       -0.00097,
+       -0.8325
+      ],
+      "max": [
+       2.04,
+       2.492,
+       0.866
+      ],
+      "size": [
+       4.08,
+       2.49297,
+       1.6985
+      ]
+     },
+     "original": null
+    },
+    "full": {
+     "path": "models/abri.glb",
+     "sha256": "4938f70b1bb216e535442b583f8495acc494dd2d7c09b066a52751a0da9affa8",
+     "bytes": 417312,
+     "triangles": 7652,
+     "bounds": {
+      "min": [
+       -2.044,
+       0.0,
+       -0.837
+      ],
+      "max": [
+       2.044,
+       2.492,
+       0.866
+      ],
+      "size": [
+       4.088,
+       2.492,
+       1.703
+      ]
+     },
+     "original": "straatwerk/Abri.glb"
+    }
+   },
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "sockets": null,
+   "collision": null,
+   "qa": "Open",
+   "origin": "straatwerk",
+   "source": "straatwerk/Abri.blend",
+   "script": "straatwerk/bouw.py",
+   "bounds": {
+    "min": [
+     -2.04,
+     -0.00097,
+     -0.8325
+    ],
+    "max": [
+     2.04,
+     2.492,
+     0.866
+    ],
+    "size": [
+     4.08,
+     2.49297,
+     1.6985
+    ]
+   }
+  },
+  {
+   "id": "fontein",
+   "name": "Pleinfontein",
+   "family": "straat",
+   "version": "1.0.0",
+   "preview": "catalogus/straat/fontein.webp",
+   "variants": {
+    "full": {
+     "path": "models/fontein.glb",
+     "sha256": "6307d3b702bb508f85b41346a274e86fa8a8703a665487568bf01994368ca7ba",
+     "bytes": 838180,
+     "triangles": 17560,
+     "bounds": {
+      "min": [
+       -1.543,
+       0.0,
+       -1.54282
+      ],
+      "max": [
+       1.543,
+       1.598,
+       1.54282
+      ],
+      "size": [
+       3.086,
+       1.598,
+       3.08563
+      ]
+     },
+     "original": "straatwerk/Fontein.glb"
+    },
+    "lite": {
+     "path": "models/stad/fontein-Lite.glb",
+     "sha256": "d1723e32c37c514875a75af2229e3098a5b4c4113fe378344391a0220bd4504d",
+     "bytes": 157668,
+     "triangles": 2700,
+     "bounds": {
+      "min": [
+       -1.535,
+       0.0,
+       -1.543
+      ],
+      "max": [
+       1.535,
+       1.598,
+       1.543
+      ],
+      "size": [
+       3.07,
+       1.598,
+       3.08599
+      ]
+     },
+     "original": "straatwerk/Fontein-Lite.glb"
+    }
+   },
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "sockets": null,
+   "collision": null,
+   "qa": "Open",
+   "origin": "straatwerk",
+   "source": "straatwerk/Fontein.blend",
+   "script": "straatwerk/bouw.py",
+   "bounds": {
+    "min": [
+     -1.535,
+     0.0,
+     -1.543
+    ],
+    "max": [
+     1.535,
+     1.598,
+     1.543
+    ],
+    "size": [
+     3.07,
+     1.598,
+     3.08599
+    ]
+   }
+  },
+  {
+   "id": "kraam",
+   "name": "Marktkraam",
+   "family": "straat",
+   "version": "1.0.0",
+   "preview": "catalogus/straat/kraam.webp",
+   "variants": {
+    "lite": {
+     "path": "models/leeshof/kraam-Lite.glb",
+     "sha256": "ace6c312cceb90c592215bc18cda60a00b577be3b41d17224468ac4de4a3cff0",
+     "bytes": 45200,
+     "triangles": 660,
+     "bounds": {
+      "min": [
+       -1.166,
+       0.0,
+       -0.73283
+      ],
+      "max": [
+       1.166,
+       2.37258,
+       0.7485
+      ],
+      "size": [
+       2.332,
+       2.37258,
+       1.48133
+      ]
+     },
+     "original": "ronde4/kraam-Lite.glb"
+    },
+    "full": {
+     "path": "models/leeshof/kraam.glb",
+     "sha256": "2ce594079f97a37170aa8a84d824ec7136aabba984b89a79ddf3fe7f53464a00",
+     "bytes": 101884,
+     "triangles": 2388,
+     "bounds": {
+      "min": [
+       -1.166,
+       0.0,
+       -0.72956
+      ],
+      "max": [
+       1.166,
+       2.36931,
+       0.7485
+      ],
+      "size": [
+       2.332,
+       2.36931,
+       1.47806
+      ]
+     },
+     "original": "ronde4/kraam.glb"
+    }
+   },
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "sockets": null,
+   "collision": null,
+   "qa": "Open",
+   "origin": "ronde4",
+   "source": "ronde4/Leeshof.blend",
+   "script": "ronde4/bouw.py",
+   "bounds": {
+    "min": [
+     -1.166,
+     0.0,
+     -0.73283
+    ],
+    "max": [
+     1.166,
+     2.37258,
+     0.7485
+    ],
+    "size": [
+     2.332,
+     2.37258,
+     1.48133
+    ]
+   }
+  },
+  {
+   "id": "poort",
+   "name": "Hofpoort",
+   "family": "straat",
+   "version": "1.0.0",
+   "preview": "catalogus/straat/poort.webp",
+   "variants": {
+    "lite": {
+     "path": "models/leeshof/poort-Lite.glb",
+     "sha256": "90d8e75ed87d32de76fee196b594f73c0f9c3a2e2c293726c89c1a92d608931d",
+     "bytes": 54848,
+     "triangles": 648,
+     "bounds": {
+      "min": [
+       -2.045,
+       0.0,
+       -0.3905
+      ],
+      "max": [
+       2.045,
+       3.743,
+       0.1345
+      ],
+      "size": [
+       4.09,
+       3.743,
+       0.525
+      ]
+     },
+     "original": "ronde4/poort-Lite.glb"
+    },
+    "full": {
+     "path": "models/leeshof/poort.glb",
+     "sha256": "f8fd35620206ef3d8799a71976e6be15ea7c3054dab30ee62984e79610b8bb17",
+     "bytes": 72476,
+     "triangles": 1096,
+     "bounds": {
+      "min": [
+       -2.045,
+       0.0,
+       -0.3905
+      ],
+      "max": [
+       2.045,
+       3.743,
+       0.1345
+      ],
+      "size": [
+       4.09,
+       3.743,
+       0.525
+      ]
+     },
+     "original": "ronde4/poort.glb"
+    }
+   },
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "sockets": null,
+   "collision": null,
+   "qa": "Open",
+   "origin": "ronde4",
+   "source": "ronde4/Leeshof.blend",
+   "script": "ronde4/bouw.py",
+   "bounds": {
+    "min": [
+     -2.045,
+     0.0,
+     -0.3905
+    ],
+    "max": [
+     2.045,
+     3.743,
+     0.1345
+    ],
+    "size": [
+     4.09,
+     3.743,
+     0.525
+    ]
+   }
+  },
+  {
+   "id": "muur",
+   "name": "Lage muur",
+   "family": "straat",
+   "version": "1.0.0",
+   "preview": "catalogus/straat/muur.webp",
+   "variants": {
+    "lite": {
+     "path": "models/leeshof/muur-Lite.glb",
+     "sha256": "dd65d4bfb12feea196940813d096e35fe2239389b52a9ff17e95f6c343040c28",
+     "bytes": 11664,
+     "triangles": 96,
+     "bounds": {
+      "min": [
+       -1.2,
+       -0.0,
+       -0.3475
+      ],
+      "max": [
+       1.2,
+       1.4875,
+       0.0475
+      ],
+      "size": [
+       2.4,
+       1.4875,
+       0.395
+      ]
+     },
+     "original": "ronde4/muur-Lite.glb"
+    },
+    "full": {
+     "path": "models/leeshof/muur.glb",
+     "sha256": "5365b2abe01ab7cccafb6ab577552b21b6319cdbcde72304b175effcf272a662",
+     "bytes": 17812,
+     "triangles": 288,
+     "bounds": {
+      "min": [
+       -1.2,
+       -0.0,
+       -0.3475
+      ],
+      "max": [
+       1.2,
+       1.4875,
+       0.0475
+      ],
+      "size": [
+       2.4,
+       1.4875,
+       0.395
+      ]
+     },
+     "original": "ronde4/muur.glb"
+    }
+   },
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "sockets": null,
+   "collision": null,
+   "qa": "Open",
+   "origin": "ronde4",
+   "source": "ronde4/Leeshof.blend",
+   "script": "ronde4/bouw.py",
+   "bounds": {
+    "min": [
+     -1.2,
+     -0.0,
+     -0.3475
+    ],
+    "max": [
+     1.2,
+     1.4875,
+     0.0475
+    ],
+    "size": [
+     2.4,
+     1.4875,
+     0.395
+    ]
+   }
+  },
+  {
+   "id": "straatband",
+   "name": "Straatband",
+   "family": "straat",
+   "version": "1.0.0",
+   "preview": "catalogus/straat/straatband.webp",
+   "variants": {
+    "lite": {
+     "path": "models/stad/straatband-Lite.glb",
+     "sha256": "5b9f89d6807fe7b9ce3e11786c4c3ad7c8a0e84c464731bdc1cb929cb82c324d",
+     "bytes": 20064,
+     "triangles": 336,
+     "bounds": {
+      "min": [
+       -0.997,
+       0.0,
+       -1.976
+      ],
+      "max": [
+       0.997,
+       0.088,
+       1.976
+      ],
+      "size": [
+       1.994,
+       0.088,
+       3.952
+      ]
+     },
+     "original": "ronde5/straatband-Lite.glb"
+    }
+   },
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "sockets": null,
+   "collision": null,
+   "qa": "Open",
+   "origin": "ronde5",
+   "source": "ronde5/Stadsproef.blend",
+   "script": "ronde5/bouw.py",
+   "bounds": {
+    "min": [
+     -0.997,
+     0.0,
+     -1.976
+    ],
+    "max": [
+     0.997,
+     0.088,
+     1.976
+    ],
+    "size": [
+     1.994,
+     0.088,
+     3.952
+    ]
+   }
+  },
+  {
+   "id": "wegwijzer",
+   "name": "Wegwijzer",
+   "family": "straat",
+   "version": "1.0.0",
+   "preview": "catalogus/straat/wegwijzer.webp",
+   "variants": {
+    "lite": {
+     "path": "models/stad/wegwijzer-Lite.glb",
+     "sha256": "5495af5e2f8f03ce3cb53b2979f4ed44b268039c8f7826cd071b97ae8a458d93",
+     "bytes": 15768,
+     "triangles": 316,
+     "bounds": {
+      "min": [
+       -0.7955,
+       0.0,
+       -0.109
+      ],
+      "max": [
+       0.7955,
+       2.933,
+       0.117
+      ],
+      "size": [
+       1.591,
+       2.933,
+       0.226
+      ]
+     },
+     "original": "ronde5/wegwijzer-Lite.glb"
+    }
+   },
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "sockets": null,
+   "collision": null,
+   "qa": "Open",
+   "origin": "ronde5",
+   "source": "ronde5/Stadsproef.blend",
+   "script": "ronde5/bouw.py",
+   "bounds": {
+    "min": [
+     -0.7955,
+     0.0,
+     -0.109
+    ],
+    "max": [
+     0.7955,
+     2.933,
+     0.117
+    ],
+    "size": [
+     1.591,
+     2.933,
+     0.226
+    ]
+   }
+  },
+  {
+   "id": "balie",
+   "name": "Bibliotheekbalie",
+   "family": "binnen",
+   "version": "1.0.0",
+   "preview": "catalogus/binnen/balie.webp",
+   "variants": {
+    "lite": {
+     "path": "models/leeshof/balie-Lite.glb",
+     "sha256": "a59c02a070821a0e5f5b8ed7fbde3b71d6911f8e0262136186e67f8a3396247a",
+     "bytes": 43312,
+     "triangles": 640,
+     "bounds": {
+      "min": [
+       -1.1985,
+       -0.0,
+       -0.453
+      ],
+      "max": [
+       1.1985,
+       1.8475,
+       0.4575
+      ],
+      "size": [
+       2.397,
+       1.8475,
+       0.9105
+      ]
+     },
+     "original": "ronde4/balie-Lite.glb"
+    },
+    "full": {
+     "path": "models/leeshof/balie.glb",
+     "sha256": "bb93d1007d9541521680f8223d58f0fb6da83cf6da3198fb98520ae249e20055",
+     "bytes": 78016,
+     "triangles": 1760,
+     "bounds": {
+      "min": [
+       -1.1985,
+       -0.0,
+       -0.453
+      ],
+      "max": [
+       1.1985,
+       1.8475,
+       0.4575
+      ],
+      "size": [
+       2.397,
+       1.8475,
+       0.9105
+      ]
+     },
+     "original": "ronde4/balie.glb"
+    }
+   },
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "sockets": null,
+   "collision": null,
+   "qa": "Open",
+   "origin": "ronde4",
+   "source": "ronde4/Leeshof.blend",
+   "script": "ronde4/bouw.py",
+   "bounds": {
+    "min": [
+     -1.1985,
+     -0.0,
+     -0.453
+    ],
+    "max": [
+     1.1985,
+     1.8475,
+     0.4575
+    ],
+    "size": [
+     2.397,
+     1.8475,
+     0.9105
+    ]
+   }
+  },
+  {
+   "id": "kast",
+   "name": "Boekenkast",
+   "family": "binnen",
+   "version": "1.0.0",
+   "preview": "catalogus/binnen/kast.webp",
+   "variants": {
+    "lite": {
+     "path": "models/leeshof/kast-Lite.glb",
+     "sha256": "ff8622218dc05d43765575c948922926342c3179e59954e7959fd5de4a9f31f6",
+     "bytes": 117308,
+     "triangles": 2040,
+     "bounds": {
+      "min": [
+       -0.79,
+       0.0,
+       -0.2105
+      ],
+      "max": [
+       0.79,
+       2.212,
+       0.217
+      ],
+      "size": [
+       1.58,
+       2.212,
+       0.4275
+      ]
+     },
+     "original": "ronde4/kast-Lite.glb"
+    },
+    "full": {
+     "path": "models/leeshof/kast.glb",
+     "sha256": "2cb1b9a4542a33edc1b16754ef922100031340bd3e549acbf378ba509d00f6fe",
+     "bytes": 198976,
+     "triangles": 4728,
+     "bounds": {
+      "min": [
+       -0.79,
+       0.0,
+       -0.2105
+      ],
+      "max": [
+       0.79,
+       2.212,
+       0.217
+      ],
+      "size": [
+       1.58,
+       2.212,
+       0.4275
+      ]
+     },
+     "original": "ronde4/kast.glb"
+    }
+   },
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "sockets": null,
+   "collision": null,
+   "qa": "Open",
+   "origin": "ronde4",
+   "source": "ronde4/Leeshof.blend",
+   "script": "ronde4/bouw.py",
+   "bounds": {
+    "min": [
+     -0.79,
+     0.0,
+     -0.2105
+    ],
+    "max": [
+     0.79,
+     2.212,
+     0.217
+    ],
+    "size": [
+     1.58,
+     2.212,
+     0.4275
+    ]
+   }
+  },
+  {
+   "id": "parket",
+   "name": "Parket",
+   "family": "binnen",
+   "version": "1.0.0",
+   "preview": "catalogus/binnen/parket.webp",
+   "variants": {
+    "lite": {
+     "path": "models/leeshof/parket-Lite.glb",
+     "sha256": "3590d075e83426eadd38854e37e0bef3ce706b16228e45b0548b3d4902f65750",
+     "bytes": 18196,
+     "triangles": 288,
+     "bounds": {
+      "min": [
+       -1.199,
+       0.0,
+       -1.199
+      ],
+      "max": [
+       1.199,
+       0.046,
+       1.199
+      ],
+      "size": [
+       2.398,
+       0.046,
+       2.398
+      ]
+     },
+     "original": "ronde4/parket-Lite.glb"
+    },
+    "full": {
+     "path": "models/leeshof/parket.glb",
+     "sha256": "4dcdae3bba31a3257cf902b27a8b4397c4b426a53bd50f389081b9717f80ebb5",
+     "bytes": 47124,
+     "triangles": 1056,
+     "bounds": {
+      "min": [
+       -1.199,
+       0.0,
+       -1.199
+      ],
+      "max": [
+       1.199,
+       0.046,
+       1.199
+      ],
+      "size": [
+       2.398,
+       0.046,
+       2.398
+      ]
+     },
+     "original": "ronde4/parket.glb"
+    }
+   },
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "sockets": null,
+   "collision": null,
+   "qa": "Open",
+   "origin": "ronde4",
+   "source": "ronde4/Leeshof.blend",
+   "script": "ronde4/bouw.py",
+   "bounds": {
+    "min": [
+     -1.199,
+     0.0,
+     -1.199
+    ],
+    "max": [
+     1.199,
+     0.046,
+     1.199
+    ],
+    "size": [
+     2.398,
+     0.046,
+     2.398
+    ]
+   }
+  },
+  {
+   "id": "hanglamp",
+   "name": "Hanglamp",
+   "family": "binnen",
+   "version": "1.0.0",
+   "preview": "catalogus/binnen/hanglamp.webp",
+   "variants": {
+    "lite": {
+     "path": "models/leeshof/hanglamp-Lite.glb",
+     "sha256": "88dfd99849bfd9f55e54874e0864460327dc6b641accf5b9bd65a0e06b77281e",
+     "bytes": 32296,
+     "triangles": 688,
+     "bounds": {
+      "min": [
+       -0.264,
+       0.001,
+       -0.264
+      ],
+      "max": [
+       0.264,
+       0.844,
+       0.264
+      ],
+      "size": [
+       0.528,
+       0.843,
+       0.528
+      ]
+     },
+     "original": "ronde4/hanglamp-Lite.glb"
+    },
+    "full": {
+     "path": "models/leeshof/hanglamp.glb",
+     "sha256": "c4d5f28b4a4f73ecce52f7dd66198a982992ac0607b12b76f818d6051d490a5c",
+     "bytes": 32296,
+     "triangles": 688,
+     "bounds": {
+      "min": [
+       -0.264,
+       0.001,
+       -0.264
+      ],
+      "max": [
+       0.264,
+       0.844,
+       0.264
+      ],
+      "size": [
+       0.528,
+       0.843,
+       0.528
+      ]
+     },
+     "original": "ronde4/hanglamp.glb"
+    }
+   },
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "sockets": null,
+   "collision": null,
+   "qa": "Open",
+   "origin": "ronde4",
+   "source": "ronde4/Leeshof.blend",
+   "script": "ronde4/bouw.py",
+   "bounds": {
+    "min": [
+     -0.264,
+     0.001,
+     -0.264
+    ],
+    "max": [
+     0.264,
+     0.844,
+     0.264
+    ],
+    "size": [
+     0.528,
+     0.843,
+     0.528
+    ]
+   }
+  },
+  {
+   "id": "trap",
+   "name": "Trap",
+   "family": "binnen",
+   "version": "1.0.0",
+   "preview": "catalogus/binnen/trap.webp",
+   "variants": {
+    "lite": {
+     "path": "models/stad/trap-Lite.glb",
+     "sha256": "b0439efcb9d57d4232f5f9d2c9ec685fbff77a614c53dac148d9161966f5f392",
+     "bytes": 69924,
+     "triangles": 1368,
+     "bounds": {
+      "min": [
+       -2.16,
+       -0.0,
+       -2.44088
+      ],
+      "max": [
+       2.16,
+       2.09783,
+       0.037
+      ],
+      "size": [
+       4.32,
+       2.09783,
+       2.47788
+      ]
+     },
+     "original": "ronde5/trap-Lite.glb"
+    }
+   },
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "sockets": null,
+   "collision": null,
+   "qa": "Open",
+   "origin": "ronde5",
+   "source": "ronde5/Stadsproef.blend",
+   "script": "ronde5/bouw.py",
+   "bounds": {
+    "min": [
+     -2.16,
+     -0.0,
+     -2.44088
+    ],
+    "max": [
+     2.16,
+     2.09783,
+     0.037
+    ],
+    "size": [
+     4.32,
+     2.09783,
+     2.47788
+    ]
+   }
+  },
+  {
+   "id": "leestafel",
+   "name": "Leestafel",
+   "family": "binnen",
+   "version": "1.0.0",
+   "preview": "catalogus/binnen/leestafel.webp",
+   "variants": {
+    "lite": {
+     "path": "models/stad/leestafel-Lite.glb",
+     "sha256": "01558139bbf6ca37edfb4f233aa11b93d02590aa6bd02c7f8b49ebf7f5826cf6",
+     "bytes": 15600,
+     "triangles": 244,
+     "bounds": {
+      "min": [
+       -0.88,
+       -0.00299,
+       -0.6555
+      ],
+      "max": [
+       0.88,
+       0.7585,
+       0.6555
+      ],
+      "size": [
+       1.76,
+       0.76149,
+       1.311
+      ]
+     },
+     "original": "ronde5/leestafel-Lite.glb"
+    }
+   },
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "sockets": null,
+   "collision": null,
+   "qa": "Open",
+   "origin": "ronde5",
+   "source": "ronde5/Stadsproef.blend",
+   "script": "ronde5/bouw.py",
+   "bounds": {
+    "min": [
+     -0.88,
+     -0.00299,
+     -0.6555
+    ],
+    "max": [
+     0.88,
+     0.7585,
+     0.6555
+    ],
+    "size": [
+     1.76,
+     0.76149,
+     1.311
+    ]
+   }
+  },
+  {
+   "id": "overloop",
+   "name": "Overloop",
+   "family": "binnen",
+   "version": "1.0.0",
+   "preview": "catalogus/binnen/overloop.webp",
+   "variants": {
+    "lite": {
+     "path": "models/stad/overloop-Lite.glb",
+     "sha256": "4ad839cf7838040916c2f1b45511234f4eb0e9149400bff25376d50f356b62f8",
+     "bytes": 36956,
+     "triangles": 708,
+     "bounds": {
+      "min": [
+       -2.16,
+       0.0,
+       -1.5
+      ],
+      "max": [
+       2.16,
+       2.081,
+       1.514
+      ],
+      "size": [
+       4.32,
+       2.081,
+       3.014
+      ]
+     },
+     "original": "ronde5/overloop-Lite.glb"
+    }
+   },
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "sockets": null,
+   "collision": null,
+   "qa": "Open",
+   "origin": "ronde5",
+   "source": "ronde5/Stadsproef.blend",
+   "script": "ronde5/bouw.py",
+   "bounds": {
+    "min": [
+     -2.16,
+     0.0,
+     -1.5
+    ],
+    "max": [
+     2.16,
+     2.081,
+     1.514
+    ],
+    "size": [
+     4.32,
+     2.081,
+     3.014
+    ]
+   }
+  },
+  {
+   "id": "linde",
+   "name": "Straatlinde",
+   "family": "groen",
+   "version": "1.0.0",
+   "preview": "catalogus/groen/linde.webp",
+   "variants": {},
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "sockets": null,
+   "collision": {
+    "type": "decor"
+   },
+   "qa": "Open",
+   "origin": "runtime",
+   "source": "runtime/groen-kit.js",
+   "script": "runtime/stadsnatuur.js",
+   "generator": "parts",
+   "seed": 17,
+   "bounds": {
+    "min": [
+     -2.42103,
+     -0.157,
+     -2.41845
+    ],
+    "max": [
+     2.18301,
+     5.87,
+     2.25373
+    ],
+    "size": [
+     4.60403,
+     6.027,
+     4.67218
+    ]
+   }
+  },
+  {
+   "id": "salie",
+   "name": "Salie",
+   "family": "groen",
+   "version": "1.0.0",
+   "preview": "catalogus/groen/salie.webp",
+   "variants": {},
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "sockets": null,
+   "collision": {
+    "type": "decor"
+   },
+   "qa": "Open",
+   "origin": "runtime",
+   "source": "runtime/groen-kit.js",
+   "script": "runtime/stadsnatuur.js",
+   "generator": "parts",
+   "seed": 17,
+   "bounds": {
+    "min": [
+     -0.37822,
+     -0.007,
+     -0.29432
+    ],
+    "max": [
+     0.35145,
+     0.96721,
+     0.39288
+    ],
+    "size": [
+     0.72967,
+     0.97421,
+     0.68719
+    ]
+   }
+  },
+  {
+   "id": "margriet",
+   "name": "Margriet",
+   "family": "groen",
+   "version": "1.0.0",
+   "preview": "catalogus/groen/margriet.webp",
+   "variants": {},
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "sockets": null,
+   "collision": {
+    "type": "decor"
+   },
+   "qa": "Open",
+   "origin": "runtime",
+   "source": "runtime/groen-kit.js",
+   "script": "runtime/stadsnatuur.js",
+   "generator": "parts",
+   "seed": 17,
+   "bounds": {
+    "min": [
+     -0.37822,
+     -0.007,
+     -0.30285
+    ],
+    "max": [
+     0.37345,
+     0.80821,
+     0.39288
+    ],
+    "size": [
+     0.75167,
+     0.81521,
+     0.69573
+    ]
+   }
+  },
+  {
+   "id": "gras",
+   "name": "Siergras",
+   "family": "groen",
+   "version": "1.0.0",
+   "preview": "catalogus/groen/gras.webp",
+   "variants": {},
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "sockets": null,
+   "collision": {
+    "type": "decor"
+   },
+   "qa": "Open",
+   "origin": "runtime",
+   "source": "runtime/groen-kit.js",
+   "script": "runtime/stadsnatuur.js",
+   "generator": "parts",
+   "seed": 17,
+   "bounds": {
+    "min": [
+     -0.37822,
+     0.012,
+     -0.29432
+    ],
+    "max": [
+     0.34673,
+     0.54855,
+     0.39288
+    ],
+    "size": [
+     0.72495,
+     0.53655,
+     0.68719
+    ]
+   }
+  },
+  {
+   "id": "struik",
+   "name": "Struik",
+   "family": "groen",
+   "version": "1.0.0",
+   "preview": "catalogus/groen/struik.webp",
+   "variants": {},
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "sockets": null,
+   "collision": {
+    "type": "decor"
+   },
+   "qa": "Open",
+   "origin": "runtime",
+   "source": "runtime/groen-kit.js",
+   "script": "runtime/stadsnatuur.js",
+   "generator": "parts",
+   "seed": 17,
+   "bounds": {
+    "min": [
+     -0.43647,
+     -0.22544,
+     -0.47205
+    ],
+    "max": [
+     0.46679,
+     0.84728,
+     0.45097
+    ],
+    "size": [
+     0.90326,
+     1.07272,
+     0.92301
+    ]
+   }
+  },
+  {
+   "id": "mus",
+   "name": "Huismus",
+   "family": "dieren",
+   "version": "1.0.0",
+   "preview": "catalogus/dieren/mus.webp",
+   "variants": {},
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "sockets": null,
+   "collision": {
+    "type": "decor"
+   },
+   "qa": "Open",
+   "origin": "runtime",
+   "source": "runtime/groen-kit.js",
+   "script": "runtime/stadsnatuur.js",
+   "generator": "parts",
+   "seed": 17,
+   "bounds": {
+    "min": [
+     -0.094,
+     -0.032,
+     -0.21
+    ],
+    "max": [
+     0.094,
+     0.295,
+     0.179
+    ],
+    "size": [
+     0.188,
+     0.327,
+     0.389
+    ]
+   }
+  },
+  {
+   "id": "atalanta",
+   "name": "Atalanta",
+   "family": "dieren",
+   "version": "1.0.0",
+   "preview": "catalogus/dieren/atalanta.webp",
+   "variants": {},
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "sockets": null,
+   "collision": {
+    "type": "decor"
+   },
+   "qa": "Open",
+   "origin": "runtime",
+   "source": "runtime/groen-kit.js",
+   "script": "runtime/stadsnatuur.js",
+   "generator": "parts",
+   "seed": 17,
+   "bounds": {
+    "min": [
+     -0.161,
+     -0.042,
+     -0.108
+    ],
+    "max": [
+     0.161,
+     0.042,
+     0.108
+    ],
+    "size": [
+     0.322,
+     0.084,
+     0.216
+    ]
+   }
+  }
+ ],
+ "sources": {
+  "straatwerk/Abri-Lite.glb": "948063f9c73c3e17e74a8802c63dccafd4afacf8b79952292aedd858b54b039f",
+  "straatwerk/Abri.blend": "5b016fd9b6575d0d517edadf04833937cb58fd17e7b9003face7114c321bea7c",
+  "straatwerk/Abri.glb": "4938f70b1bb216e535442b583f8495acc494dd2d7c09b066a52751a0da9affa8",
+  "straatwerk/Fontein-Lite.glb": "d1723e32c37c514875a75af2229e3098a5b4c4113fe378344391a0220bd4504d",
+  "straatwerk/Fontein.blend": "1358d29add71e616f30f66e62092e85c669fe9cd013c77a230f4a86261947fe4",
+  "straatwerk/Fontein.glb": "6307d3b702bb508f85b41346a274e86fa8a8703a665487568bf01994368ca7ba",
+  "straatwerk/LEESMIJ.md": "795407ad569db4d0e6964b3d1cc72a39bd8b916ed360ce6f9d3648939cefd8c3",
+  "straatwerk/bouw.py": "c3a2a2d9f43d7804c7aaa0fb7e9c3065bc4c61419b4ccc1cf07c582e89ff17cf",
+  "straatwerk/licht.py": "207525bea07820b1199d272c0ce776c57d9969022b667fd64802dd90882955fb",
+  "ronde2/Fietsen-Lite.glb": "3fb16825a47450f176ac7c8258835e45a3e7b0802b87dd2c813cf1becc512c51",
+  "ronde2/Fietsen.blend": "444ff05ea30b925b5a9000cb410d9154b4cf733c8562b9e8912023b9d91cf7bd",
+  "ronde2/Fietsen.glb": "78d05fb6ac30b3ff51f491f3853009a0363f936cf4fb9313445055b5bd0757e2",
+  "ronde2/Fietsen.py": "094069072c5efc5f3f8aabe832aa956a7454a0cc9093900812b0d84deb400bda",
+  "ronde2/Hoekpand-Lite.glb": "ac3a1f5d4da3ef46d9136ce76a745ad3398e0388cc0826c00c737236d75eec51",
+  "ronde2/Hoekpand.blend": "99bc001772f3db09c375f3e50d775b03ddba884f7ce6020cc25bb29294549db6",
+  "ronde2/Hoekpand.glb": "70970b1f2ec67944e2ff5cd11bce5957fc9e34466ceaa3763dcdc5921f356c25",
+  "ronde2/Hoekpand.py": "2a5e3eac4f73ff817264f01a04e8e567a289f47d58fac5ba5522408623857539",
+  "ronde2/LEESMIJ.md": "52201fc88746ac96de26a46443943976553a9f074ffdfdeb4a9997d1a12fa694",
+  "ronde2/Licht.py": "fd815b7f81541bf18652a6dd8274c1075efeb74f4e113edb3a8ace169593a639",
+  "ronde2/Rijhuis-Lite.glb": "12e0bace891245b2df65c67657235380f99aa9b19bf275063392497c3e93bc39",
+  "ronde2/Rijhuis.blend": "f2b71c2783071e494f33f5828241352c01e01c4a3a7a5817af014b545691da4b",
+  "ronde2/Rijhuis.glb": "982df8705791d9a8e90b9a848322e73b4053e51d31cb24e2fe9c200c372b2e0a",
+  "ronde2/Rijhuis.py": "7a08eed18c2c8bdf1b87da1ef7655b3ebb5562dda7acc9648aa1353ad0bff631",
+  "ronde2/basis.py": "4366a70959ff53f3a0b11f8d5de7369383ba7076a47e7bdeeb90486a5b19a53e",
+  "ronde2/controle.py": "5080fb7a77cfebb0f42586697303f1cdbfe84dc593f6951680e96e6263e8fbd3",
+  "ronde2/lite.py": "4aa164deded2a40b2cbfeeec19ab1f1472e20e137041defb0e2092f9c099a14f",
+  "ronde2/steen.png": "1eaa92fcfef97877a84b987133b82d1a86e950cfbb2ea889212cda50b7c8de29",
+  "ronde3/Bouwdoos.blend": "8c6f7f7c126c12525ce811274d79cb8ce3cf84f22f6577f13a94d45f498814ab",
+  "ronde3/LEESMIJ.md": "92ec4371d62bb01a84d4d4263c499978dbe60d06dd323cf7a50afe77fb72abfb",
+  "ronde3/Voorbeelden.blend": "dfb29feb45d6877272faf4319711cb42d952d32377fd64be07133d520d2a0b0b",
+  "ronde3/balkon-Lite.glb": "fb2a6a1e657312a708a81249132fd8eee67e0d91b50546ac4ca25fd4e7d99415",
+  "ronde3/balkon.glb": "d3e63fe55593cd9d35f13cd47cf61a90f39654b512a3b8c593cd152aa49518b4",
+  "ronde3/bank-Lite.glb": "8727890867798831a82aba52f1fb88d72a1029ed246e0cc5f24394e9f5433b79",
+  "ronde3/bank.glb": "b9e75e7aab3c487b773a1f1e4b399ee07d69c3f2255418806ae13c5a30a5aa2d",
+  "ronde3/basis.py": "e2f14d20710fc0d9c01a0a4605c5b2fcc15705147092e669dcbad7aeddac8686",
+  "ronde3/blind-Lite.glb": "b28b8c3b5756b6f06c3dc4be8cc945496394710b9d0fc461652e0e394b8f401e",
+  "ronde3/blind.glb": "87f22aaf8b3cb7ff0c16464a2955178c4112a07ef75e90d444364c6f47c2800d",
+  "ronde3/bouw.py": "533f0624b6d982f25f1d4d0ee10b4fbf93a61b264f4dcf7b04af0b5473525145",
+  "ronde3/boven-Lite.glb": "650b295cf272a93763e54ce74563366aa0fe09e894b757eef060a1101a0a975b",
+  "ronde3/boven.glb": "1ca07d295db0da3a079b3a4d01636432d708f604fbd402d5b71790476766b47c",
+  "ronde3/dakpannen-Lite.glb": "e981673f35883a7a38ac788b0b5424b4a867efca624fe1b5fc2b4021bf60b8df",
+  "ronde3/dakpannen.glb": "69c10afe1f30a147b4017b862231aae1fa47f09a2ff05d7bfd5fa5a4d3bcdf5e",
+  "ronde3/deur-Lite.glb": "4fc375a960f033a6d51882b9d4cc04b5b3a97114bb50b7df5b988cdd7ed6dee6",
+  "ronde3/deur.glb": "d7cf202330347d37915c9862003b75160055151254974cd49ac134a0aea64d54",
+  "ronde3/generator.mjs": "1da6e7f25ef14efc02b438c65e5d0a2e731c5193a7df4888112d686c0697b089",
+  "ronde3/hoek-Lite.glb": "190ad5100e141ebd74db8402c44a49af50376b281b679274544a6934e618413f",
+  "ronde3/hoek.glb": "6fdb3ca5dfae0ef228915278dc9fd5339b94adc90ddf500b1fcb97029a58462d",
+  "ronde3/lantaarn-Lite.glb": "6da176295f759a25ba10587d476cbe94fa6169d9da927b574544e378bdd4e2ee",
+  "ronde3/lantaarn.glb": "9017abc5a54421f012b89f35f0590a0381d7fed4874a759aba526442b4205841",
+  "ronde3/manifest.json": "323d0239854f1edf1c33521f40b10e2bb708ea644ddf7f6e499a631282ed6693",
+  "ronde3/mansarde-Lite.glb": "9d0a6cd49679c9c4377e29e4fbd299da2b4b35d489ad55c221c62781f7f7308d",
+  "ronde3/mansarde.glb": "77e95f20232e12989b565dd27c21490c4878798c9d1b616de17e714b15d0514e",
+  "ronde3/plaats.mjs": "755d1a26f3fbb1783d13eba2baa5c3b2eef6e17747df69dbffd4c16a481fb6cb",
+  "ronde3/plantenbak-Lite.glb": "5b15f101a460ea063ef4fbaca7339d3e34737ab5bd75ff763d485bf3608ac02e",
+  "ronde3/plantenbak.glb": "7f0ef0f3bf16318d2d86ccee81b7b3ed536c6da42de625d90aeb0abde0c4c201",
+  "ronde3/platdak-Lite.glb": "3eae7dcdb5e29d6e58a9e2431aef82492c6ec4bb2504f86a2f74f45f1936e298",
+  "ronde3/platdak.glb": "cdb5777df4085f8bf3db1d6e8a2a17993109cf9dfe7ad7135ce3a87706650007",
+  "ronde3/pui-Lite.glb": "3984af41115c38bca698b5eafa546cd6893006fde14b2ff2f835047e9d4dd740",
+  "ronde3/pui.glb": "83c9a1b7133956acafd58137a2af33030863d39c8038a543e4a4a03b8437712e",
+  "ronde3/raam-Lite.glb": "543678ce721243644429973bf999287c4254d81592553d56956850d905964039",
+  "ronde3/raam.glb": "52849a5f4f1074cdba0e8dc18a9dedd7eca192914bef7c4724580c9c5b7efaf3",
+  "ronde3/recepten.py": "d214cf82f66943ec2febc0045709c242549054ca08e7ecdb0ca137b656844117",
+  "ronde3/show.py": "2930424a905ff1d6f0da069c72a86472f1805f5e9589a6995390dfa4dc623b8b",
+  "ronde3/steen.png": "1eaa92fcfef97877a84b987133b82d1a86e950cfbb2ea889212cda50b7c8de29",
+  "ronde3/zijmuur-Lite.glb": "0b8eec03416d1a63be50e938f963320c7a2ab4e640f052d2febbda3515d16e3d",
+  "ronde3/zijmuur.glb": "e5b57af83a59a5ca218871b4d08f0ab38925f0a4373188d97c99b372d6b774fc",
+  "ronde4/Leeshof.blend": "0381d99b881e1f304a871204f3a09b82515d903da391e60da6b8c5a2c9b3baf8",
+  "ronde4/Leeszaal.blend": "87aa55f22c024cf85e5f402ef5245236f6249c4cf05222544e86ec2f45b08696",
+  "ronde4/balie-Lite.glb": "a59c02a070821a0e5f5b8ed7fbde3b71d6911f8e0262136186e67f8a3396247a",
+  "ronde4/balie.glb": "bb93d1007d9541521680f8223d58f0fb6da83cf6da3198fb98520ae249e20055",
+  "ronde4/basis.py": "e2f14d20710fc0d9c01a0a4605c5b2fcc15705147092e669dcbad7aeddac8686",
+  "ronde4/bouw.py": "06f2fade9358fc53bf29992c6dd9d0dfb8dad575ce3b9b89a3a218290cae8137",
+  "ronde4/entree-Lite.glb": "a21aed706f8dbb4ebefdd5ed1104ecaab5618dbcc8a8bca97a3c119786901c08",
+  "ronde4/entree.glb": "220c09f05a1ee28104c1dcaa6b5ba71bbdbb25cd1abde3248765e764bf4d6924",
+  "ronde4/hanglamp-Lite.glb": "88dfd99849bfd9f55e54874e0864460327dc6b641accf5b9bd65a0e06b77281e",
+  "ronde4/hanglamp.glb": "c4d5f28b4a4f73ecce52f7dd66198a982992ac0607b12b76f818d6051d490a5c",
+  "ronde4/kast-Lite.glb": "ff8622218dc05d43765575c948922926342c3179e59954e7959fd5de4a9f31f6",
+  "ronde4/kast.glb": "2cb1b9a4542a33edc1b16754ef922100031340bd3e549acbf378ba509d00f6fe",
+  "ronde4/kraam-Lite.glb": "ace6c312cceb90c592215bc18cda60a00b577be3b41d17224468ac4de4a3cff0",
+  "ronde4/kraam.glb": "2ce594079f97a37170aa8a84d824ec7136aabba984b89a79ddf3fe7f53464a00",
+  "ronde4/muur-Lite.glb": "dd65d4bfb12feea196940813d096e35fe2239389b52a9ff17e95f6c343040c28",
+  "ronde4/muur.glb": "5365b2abe01ab7cccafb6ab577552b21b6319cdbcde72304b175effcf272a662",
+  "ronde4/nietje-Lite.glb": "b87ba5ffd8d3a410fc1cedfc69439afede6a3045cae224e6c31e376ae40b403a",
+  "ronde4/nietje.glb": "e26f200057f56bbc8c483df2c48829ea2f38f0af9e65cea8f28498f6181193a8",
+  "ronde4/nis-Lite.glb": "da57211158f4d351d07ae959fec6c0a97858abad23f314b94b4624919adb28b6",
+  "ronde4/nis.glb": "ba8b3781cf348f7337fee511a03a9a1fdca168bd791463f63e2303efc3c86d90",
+  "ronde4/parket-Lite.glb": "3590d075e83426eadd38854e37e0bef3ce706b16228e45b0548b3d4902f65750",
+  "ronde4/parket.glb": "4dcdae3bba31a3257cf902b27a8b4397c4b426a53bd50f389081b9717f80ebb5",
+  "ronde4/poort-Lite.glb": "90d8e75ed87d32de76fee196b594f73c0f9c3a2e2c293726c89c1a92d608931d",
+  "ronde4/poort.glb": "f8fd35620206ef3d8799a71976e6be15ea7c3054dab30ee62984e79610b8bb17",
+  "ronde4/render.py": "494d7c9ccceb2c63ed9582d95f4eb684a2605db1a1d4d481011470c819006931",
+  "ronde4/start.py": "5d75682bc09aa48cf86c58f797069e6b2fa1234bb0dbec3f71b931bf483eab4e",
+  "ronde4/steen.png": "1eaa92fcfef97877a84b987133b82d1a86e950cfbb2ea889212cda50b7c8de29",
+  "ronde4/tuin.json": "5b55f54efd6e205d46bacc045a9039fd5144a61403a73c48587b73ba379d387d",
+  "ronde4/wand-Lite.glb": "22dd8c10fa11b758d28366e5484c48a1fba7e0672bb7e1e4e15a2f2557e6bd71",
+  "ronde4/wand.glb": "732f87de61071bf410f9b26530a866c1c293223ab3a957ce055ea514a295852f",
+  "ronde5/Stadsproef.blend": "0778377f1a49a0ec500535c170cf6af0c4fb7d91dc9c1eff7491cbde8cb0af04",
+  "ronde5/basis.py": "e2f14d20710fc0d9c01a0a4605c5b2fcc15705147092e669dcbad7aeddac8686",
+  "ronde5/bouw.py": "0dce0f27125f4fbe8f423329a87c7a8ea1a0798714aa5fdad6b5e1fd18249196",
+  "ronde5/klokgevel-Lite.glb": "9a488df659423646b441b30ddc584216ae7d3397df61681f88fc30ad10b658f5",
+  "ronde5/klokgevel.glb": "f0bcbcbe1faebafe6c7529ec228848b9db5a43d7f64696c9c6aa34185e896e0a",
+  "ronde5/leestafel-Lite.glb": "01558139bbf6ca37edfb4f233aa11b93d02590aa6bd02c7f8b49ebf7f5826cf6",
+  "ronde5/leestafel.glb": "3dd36e007006b372b583631d12da717d890f95a8a69f829d4a68ba9222273ef4",
+  "ronde5/luifel-Lite.glb": "451793a9bf40f754f430e732d146353b28ad41f84107fa76a64c0310e50aaec0",
+  "ronde5/luifel.glb": "4a11eb34621d3376a517ba96ed3658689eec090d35ecce0453ba74682170256e",
+  "ronde5/overloop-Lite.glb": "4ad839cf7838040916c2f1b45511234f4eb0e9149400bff25376d50f356b62f8",
+  "ronde5/overloop.glb": "e2e049bd2668af369a9884643e03b0eaf189958b8632bfe4f6b3ea1c914873ff",
+  "ronde5/start.py": "5d75682bc09aa48cf86c58f797069e6b2fa1234bb0dbec3f71b931bf483eab4e",
+  "ronde5/steen.png": "1eaa92fcfef97877a84b987133b82d1a86e950cfbb2ea889212cda50b7c8de29",
+  "ronde5/straatband-Lite.glb": "5b9f89d6807fe7b9ce3e11786c4c3ad7c8a0e84c464731bdc1cb929cb82c324d",
+  "ronde5/straatband.glb": "cd620b82f89813c263edc276cafd5463cd3ff0c9dadb836ad1d0483069632094",
+  "ronde5/trap-Lite.glb": "b0439efcb9d57d4232f5f9d2c9ec685fbff77a614c53dac148d9161966f5f392",
+  "ronde5/trap.glb": "c2db7123b924fb7393ec8fd75aa9b6796501ae210214a969666ecfba5787a56b",
+  "ronde5/wegwijzer-Lite.glb": "5495af5e2f8f03ce3cb53b2979f4ed44b268039c8f7826cd071b97ae8a458d93",
+  "ronde5/wegwijzer.glb": "3386d00590382aac812882dfd0cedf60e5f9f35d2d549586196c5033044c9669",
+  "klok/Klokgevel.blend": "bd5107f71a4870bfe75dbdf9346228f3454375f93419f03ad4936153f2285547",
+  "klok/basis.py": "e2f14d20710fc0d9c01a0a4605c5b2fcc15705147092e669dcbad7aeddac8686",
+  "klok/bouw.py": "231989a22b479e74c0380de26f16d3523438f80921004d995b7a3957c99901f2",
+  "klok/klokgevel-Lite.glb": "a6af51df92d12060ea83c8601ee1dcd4dc34e0aa6fa2dd0253b7845cae192bbd",
+  "klok/klokgevel.glb": "7351c221ba2f125e82e04c16619a3dd366b09fdfcf00cec87299e396c8aa8ac9",
+  "klok/start.py": "5d75682bc09aa48cf86c58f797069e6b2fa1234bb0dbec3f71b931bf483eab4e",
+  "klok/steen.png": "1eaa92fcfef97877a84b987133b82d1a86e950cfbb2ea889212cda50b7c8de29",
+  "runtime/groen-kit.js": "c365e5f650f23b2b508a25d1101d70ffbe0c19f50215340ae3e7f1ac80345cbb",
+  "runtime/stadsnatuur.js": "e730adf144c135298ee704f13bb2ed8022679346c76f2386540afeb25c9af3ee",
+  "runtime/straatprofiel.js": "9b496e919891211d09ecdcc667de737cc9a89440ca49b92587b8cf311defd378",
+  "runtime/vendor/three.module.min.js": "e2b5ee6bccd38fd6d8a2428546b83c5f2426d84b152ef82be8055556e3b40eb6",
+  "runtime/vendor/three.core.min.js": "61ba0df005b05991361d040d8ff670e1aadfd0ce7aeebd1fdb0725957a8957de",
+  "straatwerk/prop-lite.py": "de07867515977c7cc02ebe3a54c0ed71ceebd9d6467c6acd007d3ec7769e663d",
+  "runtime/package.json": "89c47db7851f89caec72da4f215ebc21cf1e294aeef3b45d2583562d846ab035",
+  "tooling/diepte.c": "88601266724686005010a36a39b9555256118ccefedb04f8a07e9d814b99f2af",
+  "tooling/catalogus.py": "b5a5190c3a7cc37da2cbd7ccc849002175be6d0722d7edf811a7db3145df4562",
+  "Onderhoud.md": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "surface": "runtime/straatprofiel.js"
+}

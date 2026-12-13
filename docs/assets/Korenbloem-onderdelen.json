@@ -1,0 +1,745 @@
+{
+  "schema": 1,
+  "units": "m",
+  "up": "+Y",
+  "front": "+Z",
+  "category": "Bouwplaats en bouwdelen",
+  "count": 8,
+  "items": [
+    {
+      "id": "korenbloem-wand",
+      "recordId": "steenwerf/korenbloem-wand",
+      "name": "Korenbloem · wand",
+      "version": "1.0.0",
+      "category": "Bouwplaats en bouwdelen",
+      "metadataSource": "bouw.py + test.mjs",
+      "source": "Korenbloem.blend#wand",
+      "preview": "Buiten.jpg",
+      "placementGrid": 1.2,
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "layer": "wall",
+      "y": 0,
+      "sockets": {
+        "left": [
+          -1.2,
+          0,
+          0
+        ],
+        "right": [
+          1.2,
+          0,
+          0
+        ],
+        "top": [
+          0,
+          3.2,
+          0
+        ],
+        "base": [
+          0,
+          0,
+          0
+        ]
+      },
+      "bounds": {
+        "min": [
+          -1.2,
+          -0.084,
+          -0.0005
+        ],
+        "max": [
+          1.2,
+          3.203326,
+          0.179
+        ],
+        "size": [
+          2.4,
+          3.287326,
+          0.1795
+        ]
+      },
+      "collision": "x ±1.20, z 0..0.16",
+      "variants": [
+        {
+          "path": "web/wand.glb",
+          "bytes": 256752,
+          "triangles": 1560,
+          "materials": [
+            "Vuren",
+            "Zweeds rood",
+            "Eik",
+            "Hardsteen"
+          ],
+          "sha256": "3dac4269f779608b3a652a1e3b4099de4ca59271bd75a9184b8ee933eb967f1d"
+        }
+      ],
+      "qa": "Blender Cycles montage, Three.js 180 Node geometrie. Geen gameplaytest."
+    },
+    {
+      "id": "korenbloem-raam",
+      "recordId": "steenwerf/korenbloem-raam",
+      "name": "Korenbloem · raam",
+      "version": "1.0.0",
+      "category": "Bouwplaats en bouwdelen",
+      "metadataSource": "bouw.py + test.mjs",
+      "source": "Korenbloem.blend#raam",
+      "preview": "Buiten.jpg",
+      "placementGrid": 1.2,
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "layer": "wall",
+      "y": 0,
+      "sockets": {
+        "left": [
+          -1.2,
+          0,
+          0
+        ],
+        "right": [
+          1.2,
+          0,
+          0
+        ],
+        "top": [
+          0,
+          3.2,
+          0
+        ],
+        "base": [
+          0,
+          0,
+          0
+        ]
+      },
+      "bounds": {
+        "min": [
+          -1.2,
+          -0.084,
+          -0.025
+        ],
+        "max": [
+          1.2,
+          3.203326,
+          0.2935
+        ],
+        "size": [
+          2.4,
+          3.287326,
+          0.3185
+        ]
+      },
+      "collision": "x ±1.20, z 0..0.16",
+      "variants": [
+        {
+          "path": "web/raam.glb",
+          "bytes": 591020,
+          "triangles": 5476,
+          "materials": [
+            "Vuren",
+            "Zweeds rood",
+            "Eik",
+            "Hardsteen",
+            "Rijtuiggroen",
+            "Stopverf",
+            "Vensterglas",
+            "Gepatineerd zink",
+            "Oud messing"
+          ],
+          "sha256": "49b5c497308f533f8ab96e9b2369277bf299883619b1f636313cd438c34ff7b8"
+        }
+      ],
+      "qa": "Blender Cycles montage, Three.js 180 Node geometrie. Geen gameplaytest."
+    },
+    {
+      "id": "korenbloem-deur",
+      "recordId": "steenwerf/korenbloem-deur",
+      "name": "Korenbloem · deur",
+      "version": "1.0.0",
+      "category": "Bouwplaats en bouwdelen",
+      "metadataSource": "bouw.py + test.mjs",
+      "source": "Korenbloem.blend#deur",
+      "preview": "Beslag.jpg",
+      "placementGrid": 1.2,
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "layer": "wall",
+      "y": 0,
+      "sockets": {
+        "left": [
+          -1.2,
+          0,
+          0
+        ],
+        "right": [
+          1.2,
+          0,
+          0
+        ],
+        "top": [
+          0,
+          3.2,
+          0
+        ],
+        "base": [
+          0,
+          0,
+          0
+        ]
+      },
+      "bounds": {
+        "min": [
+          -1.2,
+          -0.084,
+          -0.032
+        ],
+        "max": [
+          1.2,
+          3.203326,
+          0.323
+        ],
+        "size": [
+          2.4,
+          3.287326,
+          0.355
+        ]
+      },
+      "collision": "jambs |x| >= 0.69; closed leaf blocks passage",
+      "variants": [
+        {
+          "path": "web/deur.glb",
+          "bytes": 702752,
+          "triangles": 10568,
+          "materials": [
+            "Vuren",
+            "Zweeds rood",
+            "Eik",
+            "Hardsteen",
+            "Stopverf",
+            "Vensterglas",
+            "Gezwart staal",
+            "Nagel",
+            "Rijtuiggroen",
+            "Oud messing",
+            "Tochtstrip"
+          ],
+          "sha256": "fa17a0768f269a4e766c3974bbe245248dd83f267cc875af9393fe32142e1fb3"
+        }
+      ],
+      "qa": "Blender Cycles montage, Three.js 180 Node geometrie. Geen gameplaytest."
+    },
+    {
+      "id": "korenbloem-hoek",
+      "recordId": "steenwerf/korenbloem-hoek",
+      "name": "Korenbloem · hoek",
+      "version": "1.0.0",
+      "category": "Bouwplaats en bouwdelen",
+      "metadataSource": "bouw.py + test.mjs",
+      "source": "Korenbloem.blend#hoek",
+      "preview": "Buiten.jpg",
+      "placementGrid": 1.2,
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "layer": "hoek",
+      "y": 0,
+      "sockets": {
+        "corner": [
+          0,
+          0,
+          0
+        ]
+      },
+      "bounds": {
+        "min": [
+          -0.0055,
+          -0.084,
+          -0.0055
+        ],
+        "max": [
+          0.1715,
+          3.2,
+          0.1715
+        ],
+        "size": [
+          0.177,
+          3.284,
+          0.177
+        ]
+      },
+      "collision": "x,z 0..0.164",
+      "variants": [
+        {
+          "path": "web/hoek.glb",
+          "bytes": 91868,
+          "triangles": 440,
+          "materials": [
+            "Stopverf",
+            "Hardsteen",
+            "Nagel"
+          ],
+          "sha256": "71b8f448a4c5eac0eee72dfc10fd472a193ecdaedbb13b21826bb286e1961d3c"
+        }
+      ],
+      "qa": "Blender Cycles montage, Three.js 180 Node geometrie. Geen gameplaytest."
+    },
+    {
+      "id": "korenbloem-vloer",
+      "recordId": "steenwerf/korenbloem-vloer",
+      "name": "Korenbloem · vloer",
+      "version": "1.0.0",
+      "category": "Bouwplaats en bouwdelen",
+      "metadataSource": "bouw.py + test.mjs",
+      "source": "Korenbloem.blend#vloer",
+      "preview": "Binnen.jpg",
+      "placementGrid": 1.2,
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "layer": "vloer",
+      "y": 0,
+      "sockets": {
+        "back": [
+          0,
+          0,
+          -1.2
+        ],
+        "front": [
+          0,
+          0,
+          1.2
+        ],
+        "left": [
+          -1.2,
+          0,
+          0
+        ],
+        "right": [
+          1.2,
+          0,
+          0
+        ]
+      },
+      "bounds": {
+        "min": [
+          -1.2,
+          -0.087,
+          -1.2
+        ],
+        "max": [
+          1.2,
+          0,
+          1.2
+        ],
+        "size": [
+          2.4,
+          0.087,
+          2.4
+        ]
+      },
+      "collision": "walkable y=0",
+      "variants": [
+        {
+          "path": "web/vloer.glb",
+          "bytes": 84116,
+          "triangles": 704,
+          "materials": [
+            "Sponning",
+            "Eik"
+          ],
+          "sha256": "d56aa7ccadbaeec4024736937182d88baa1410cc0410e6d1f5ac97018f1ec142"
+        }
+      ],
+      "qa": "Blender Cycles montage, Three.js 180 Node geometrie. Geen gameplaytest."
+    },
+    {
+      "id": "korenbloem-dakvlak",
+      "recordId": "steenwerf/korenbloem-dakvlak",
+      "name": "Korenbloem · dakvlak",
+      "version": "1.0.0",
+      "category": "Bouwplaats en bouwdelen",
+      "metadataSource": "bouw.py + test.mjs",
+      "source": "Korenbloem.blend#dakvlak",
+      "preview": "Dakrand.jpg",
+      "placementGrid": 1.2,
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "layer": "dakvlak",
+      "y": 3.2,
+      "sockets": {
+        "back": [
+          0,
+          0,
+          -1.2
+        ],
+        "front": [
+          0,
+          0,
+          1.2
+        ],
+        "wall": [
+          0,
+          0,
+          0
+        ],
+        "ridge": [
+          1.2,
+          0.89,
+          0
+        ]
+      },
+      "bounds": {
+        "min": [
+          -0.435,
+          -0.155865,
+          -1.2
+        ],
+        "max": [
+          1.219,
+          1.066807,
+          1.2
+        ],
+        "size": [
+          1.654,
+          1.222672,
+          2.4
+        ]
+      },
+      "collision": "overhead",
+      "variants": [
+        {
+          "path": "web/dakvlak.glb",
+          "bytes": 881528,
+          "triangles": 10592,
+          "materials": [
+            "Sponning",
+            "Vuren",
+            "Eik",
+            "Holle pan",
+            "Stopverf",
+            "Gepatineerd zink",
+            "Gezwart staal"
+          ],
+          "sha256": "458b8d023929947aba35ceb103d97aca770733408c5dabab07a69441bf484a44"
+        }
+      ],
+      "qa": "Blender Cycles montage, Three.js 180 Node geometrie. Geen gameplaytest."
+    },
+    {
+      "id": "korenbloem-nok",
+      "recordId": "steenwerf/korenbloem-nok",
+      "name": "Korenbloem · nok",
+      "version": "1.0.0",
+      "category": "Bouwplaats en bouwdelen",
+      "metadataSource": "bouw.py + test.mjs",
+      "source": "Korenbloem.blend#nok",
+      "preview": "Nok.jpg",
+      "placementGrid": 1.2,
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "layer": "nok",
+      "y": 3.2,
+      "sockets": {
+        "back": [
+          0,
+          0,
+          -1.2
+        ],
+        "front": [
+          0,
+          0,
+          1.2
+        ],
+        "roof": [
+          0,
+          0.89,
+          0
+        ]
+      },
+      "bounds": {
+        "min": [
+          -0.167449,
+          0.715,
+          -1.200003
+        ],
+        "max": [
+          0.167449,
+          1.12,
+          1.2
+        ],
+        "size": [
+          0.334899,
+          0.405,
+          2.400003
+        ]
+      },
+      "collision": "overhead",
+      "variants": [
+        {
+          "path": "web/nok.glb",
+          "bytes": 269536,
+          "triangles": 2424,
+          "materials": [
+            "Eik",
+            "Gezwart staal",
+            "Holle pan"
+          ],
+          "sha256": "d574c557782ca388149105e6b2d502d292d5eb4db01cf5b8538bf7f60225229d"
+        }
+      ],
+      "qa": "Blender Cycles montage, Three.js 180 Node geometrie. Geen gameplaytest."
+    },
+    {
+      "id": "korenbloem-puntgevel",
+      "recordId": "steenwerf/korenbloem-puntgevel",
+      "name": "Korenbloem · puntgevel",
+      "version": "1.0.0",
+      "category": "Bouwplaats en bouwdelen",
+      "metadataSource": "bouw.py + test.mjs",
+      "source": "Korenbloem.blend#puntgevel",
+      "preview": "Buiten.jpg",
+      "placementGrid": 1.2,
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "layer": "puntgevel",
+      "y": 3.2,
+      "sockets": {
+        "base": [
+          0,
+          0,
+          0
+        ],
+        "ridge": [
+          0,
+          0.89,
+          0
+        ],
+        "left": [
+          -1.2,
+          0.11,
+          0
+        ],
+        "right": [
+          1.2,
+          0.11,
+          0
+        ]
+      },
+      "bounds": {
+        "min": [
+          -1.635,
+          -0.149019,
+          -0.10074
+        ],
+        "max": [
+          1.635,
+          1.119702,
+          0.45469
+        ],
+        "size": [
+          3.27,
+          1.268721,
+          0.55543
+        ]
+      },
+      "collision": "overhead",
+      "variants": [
+        {
+          "path": "web/puntgevel.glb",
+          "bytes": 645932,
+          "triangles": 6680,
+          "materials": [
+            "Vuren",
+            "Zweeds rood",
+            "Eik",
+            "Gezwart staal",
+            "Stopverf",
+            "Rijtuiggroen",
+            "Gepatineerd zink",
+            "Holle pan",
+            "Nagel"
+          ],
+          "sha256": "05792db1c8f4c6efb44b8a9fd0e11fdb21ee7a6caebf3bbc34884b27363a110e"
+        }
+      ],
+      "qa": "Blender Cycles montage, Three.js 180 Node geometrie. Geen gameplaytest."
+    }
+  ],
+  "example": [
+    {
+      "id": "korenbloem-deur",
+      "ix": 0,
+      "iz": 2,
+      "turn": 0,
+      "y": 0
+    },
+    {
+      "id": "korenbloem-raam",
+      "ix": 0,
+      "iz": -2,
+      "turn": 2,
+      "y": 0
+    },
+    {
+      "id": "korenbloem-hoek",
+      "ix": -1,
+      "iz": -2,
+      "turn": 2,
+      "y": 0
+    },
+    {
+      "id": "korenbloem-raam",
+      "ix": -1,
+      "iz": -1,
+      "turn": 3,
+      "y": 0
+    },
+    {
+      "id": "korenbloem-dakvlak",
+      "ix": -1,
+      "iz": -1,
+      "turn": 0,
+      "y": 3.2
+    },
+    {
+      "id": "korenbloem-hoek",
+      "ix": -1,
+      "iz": 2,
+      "turn": 3,
+      "y": 0
+    },
+    {
+      "id": "korenbloem-wand",
+      "ix": -1,
+      "iz": 1,
+      "turn": 3,
+      "y": 0
+    },
+    {
+      "id": "korenbloem-dakvlak",
+      "ix": -1,
+      "iz": 1,
+      "turn": 0,
+      "y": 3.2
+    },
+    {
+      "id": "korenbloem-vloer",
+      "ix": 0,
+      "iz": -1,
+      "turn": 0,
+      "y": 0
+    },
+    {
+      "id": "korenbloem-nok",
+      "ix": 0,
+      "iz": -1,
+      "turn": 0,
+      "y": 3.2
+    },
+    {
+      "id": "korenbloem-puntgevel",
+      "ix": 0,
+      "iz": -2,
+      "turn": 2,
+      "y": 3.2
+    },
+    {
+      "id": "korenbloem-hoek",
+      "ix": 1,
+      "iz": -2,
+      "turn": 1,
+      "y": 0
+    },
+    {
+      "id": "korenbloem-wand",
+      "ix": 1,
+      "iz": -1,
+      "turn": 1,
+      "y": 0
+    },
+    {
+      "id": "korenbloem-dakvlak",
+      "ix": 1,
+      "iz": -1,
+      "turn": 2,
+      "y": 3.2
+    },
+    {
+      "id": "korenbloem-hoek",
+      "ix": 1,
+      "iz": 2,
+      "turn": 0,
+      "y": 0
+    },
+    {
+      "id": "korenbloem-raam",
+      "ix": 1,
+      "iz": 1,
+      "turn": 1,
+      "y": 0
+    },
+    {
+      "id": "korenbloem-dakvlak",
+      "ix": 1,
+      "iz": 1,
+      "turn": 2,
+      "y": 3.2
+    },
+    {
+      "id": "korenbloem-vloer",
+      "ix": 0,
+      "iz": 1,
+      "turn": 0,
+      "y": 0
+    },
+    {
+      "id": "korenbloem-nok",
+      "ix": 0,
+      "iz": 1,
+      "turn": 0,
+      "y": 3.2
+    },
+    {
+      "id": "korenbloem-puntgevel",
+      "ix": 0,
+      "iz": 2,
+      "turn": 0,
+      "y": 3.2
+    }
+  ],
+  "assembly": {
+    "min": [
+      -1.635,
+      -0.087,
+      -2.85469
+    ],
+    "max": [
+      1.635,
+      4.32,
+      2.85469
+    ],
+    "triangles": 93860
+  }
+}

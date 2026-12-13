@@ -1,0 +1,1133 @@
+{
+  "version": "1.0.0",
+  "family": "kinderboerderij",
+  "units": "m",
+  "grid": 1.2,
+  "up": "+Y",
+  "front": "+Z",
+  "yaw": "degrees about +Y",
+  "source": "Erf.blend",
+  "generator": [
+    "erf.py",
+    "rig.py"
+  ],
+  "three": "180",
+  "assets": {
+    "draaipoort": {
+      "path": "web/draaipoort.glb",
+      "sha256": "2ea42f9ca8f20359068455ed83dbf441c11de80e297d92d1e7e3db1d27642c80",
+      "bytes": 27280,
+      "triangles": 1132,
+      "bounds": {
+        "min": [
+          -0.016,
+          0.0215,
+          -0.118
+        ],
+        "max": [
+          1.09,
+          0.9585,
+          0.036413
+        ],
+        "size": [
+          1.106,
+          0.937,
+          0.154413
+        ]
+      },
+      "pivot": "hinge axis at ground",
+      "sockets": [
+        [
+          -0.05,
+          0,
+          -0.062
+        ],
+        [
+          1.15,
+          0,
+          -0.062
+        ]
+      ],
+      "collision": {
+        "type": "rotatingBox",
+        "center": [
+          0.55,
+          0.48,
+          -0.062
+        ],
+        "size": [
+          1.08,
+          0.9,
+          0.09
+        ],
+        "yaw": [
+          -90,
+          0
+        ]
+      },
+      "clips": [],
+      "id": "erf.draaipoort",
+      "version": "1.0.0",
+      "collection": "draaipoort",
+      "gridLength": 1.2,
+      "fixedHardware": "scharnier",
+      "preview": "Overzicht.jpg"
+    },
+    "dwerggeit": {
+      "path": "web/dwerggeit.glb",
+      "sha256": "f9b429fd0cfbb86ee99c3f88db152d54939063633f1841600780ba0002f6f39d",
+      "bytes": 414208,
+      "triangles": 11080,
+      "bounds": {
+        "min": [
+          -0.17401,
+          1e-06,
+          -0.340135
+        ],
+        "max": [
+          0.17401,
+          0.795365,
+          0.493033
+        ],
+        "size": [
+          0.34802,
+          0.795364,
+          0.833168
+        ]
+      },
+      "pivot": "native ground origin",
+      "sockets": [],
+      "collision": {
+        "type": "circle",
+        "radius": 0.27,
+        "follow": "Loop"
+      },
+      "clips": [
+        {
+          "name": "dwerggeit.Stap",
+          "duration": 1,
+          "rootMotion": [
+            0,
+            0,
+            0.266
+          ]
+        }
+      ],
+      "id": "erf.dwerggeit",
+      "version": "1.0.0",
+      "collection": "dwerggeit",
+      "preview": "Geit.jpg"
+    },
+    "gaashek-laag": {
+      "path": "web/gaashek-laag.glb",
+      "sha256": "00cbacd3f8ee9d6bb39e2a9310595cd01510d2c11642685e29dd2b9ad5038dce",
+      "bytes": 21004,
+      "triangles": 664,
+      "bounds": {
+        "min": [
+          0.04848,
+          0.0475,
+          -0.034
+        ],
+        "max": [
+          1.15152,
+          0.5335,
+          0.043
+        ],
+        "size": [
+          1.10304,
+          0.486,
+          0.077
+        ]
+      },
+      "pivot": "left post center",
+      "sockets": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          1.2,
+          0,
+          0
+        ]
+      ],
+      "collision": {
+        "type": "box",
+        "min": [
+          0.04848,
+          0.0475,
+          -0.034
+        ],
+        "max": [
+          1.15152,
+          0.5335,
+          0.043
+        ]
+      },
+      "clips": [],
+      "id": "erf.gaashek-laag",
+      "version": "1.0.0",
+      "collection": "gaashek-laag",
+      "gridLength": 1.2,
+      "preview": "Overzicht.jpg"
+    },
+    "konijn-bont": {
+      "path": "web/konijn-bont.glb",
+      "sha256": "47bd1dfc307610c279f94b2ef0bc9f808c05bfbf04c7ca8cae5faeaff6c79cf2",
+      "bytes": 346096,
+      "triangles": 8978,
+      "bounds": {
+        "min": [
+          -0.11631,
+          1e-06,
+          -0.212373
+        ],
+        "max": [
+          0.109862,
+          0.339399,
+          0.232593
+        ],
+        "size": [
+          0.226172,
+          0.339398,
+          0.444965
+        ]
+      },
+      "pivot": "native ground origin",
+      "sockets": [],
+      "collision": {
+        "type": "circle",
+        "radius": 0.13,
+        "follow": "Loop"
+      },
+      "clips": [
+        {
+          "name": "konijn-bont.Rust",
+          "duration": 2,
+          "rootMotion": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "konijn-bont.Hup",
+          "duration": 1,
+          "rootMotion": [
+            0,
+            0,
+            0.144
+          ]
+        }
+      ],
+      "id": "erf.konijn-bont",
+      "version": "1.0.0",
+      "collection": "konijn-bont",
+      "preview": "Konijnen.jpg"
+    },
+    "konijn-wildkleur": {
+      "path": "web/konijn-wildkleur.glb",
+      "sha256": "491bbcaf9efff3c5239dfe244295dc5291b8822fdec22021ef19545c4cab48d0",
+      "bytes": 346124,
+      "triangles": 8978,
+      "bounds": {
+        "min": [
+          -0.1127,
+          1e-06,
+          -0.212373
+        ],
+        "max": [
+          0.110263,
+          0.339287,
+          0.23202
+        ],
+        "size": [
+          0.222964,
+          0.339286,
+          0.444393
+        ]
+      },
+      "pivot": "native ground origin",
+      "sockets": [],
+      "collision": {
+        "type": "circle",
+        "radius": 0.13,
+        "follow": "Loop"
+      },
+      "clips": [
+        {
+          "name": "konijn-wildkleur.Rust",
+          "duration": 2,
+          "rootMotion": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "konijn-wildkleur.Hup",
+          "duration": 1,
+          "rootMotion": [
+            0,
+            0,
+            0.144
+          ]
+        }
+      ],
+      "id": "erf.konijn-wildkleur",
+      "version": "1.0.0",
+      "collection": "konijn-wildkleur",
+      "preview": "Konijnen.jpg"
+    },
+    "lattenhek": {
+      "path": "web/lattenhek.glb",
+      "sha256": "48e19765cb8becb03a93cca9bd01ef5aaa39b70e0cc04650bd332bd1c9a1fdb4",
+      "bytes": 25372,
+      "triangles": 1092,
+      "bounds": {
+        "min": [
+          0.05,
+          0.0145,
+          -0.034
+        ],
+        "max": [
+          1.15,
+          0.9715,
+          0.073
+        ],
+        "size": [
+          1.1,
+          0.957,
+          0.107
+        ]
+      },
+      "pivot": "left post center",
+      "sockets": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          1.2,
+          0,
+          0
+        ]
+      ],
+      "collision": {
+        "type": "box",
+        "min": [
+          0.05,
+          0.0145,
+          -0.034
+        ],
+        "max": [
+          1.15,
+          0.9715,
+          0.073
+        ]
+      },
+      "clips": [],
+      "id": "erf.lattenhek",
+      "version": "1.0.0",
+      "collection": "lattenhek",
+      "gridLength": 1.2,
+      "preview": "Overzicht.jpg"
+    },
+    "paal-laag": {
+      "path": "web/paal-laag.glb",
+      "sha256": "a3dc1509a518f26c8ca12b6bf6e18edb4a714b394e9c04a4ed60c92aa8474617",
+      "bytes": 6956,
+      "triangles": 216,
+      "bounds": {
+        "min": [
+          -0.0595,
+          0,
+          -0.0595
+        ],
+        "max": [
+          0.0595,
+          0.673,
+          0.0595
+        ],
+        "size": [
+          0.119,
+          0.673,
+          0.119
+        ]
+      },
+      "pivot": "post center",
+      "sockets": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0.05,
+          0,
+          0
+        ],
+        [
+          -0.05,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0.05
+        ],
+        [
+          0,
+          0,
+          -0.05
+        ]
+      ],
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.0595,
+          0,
+          -0.0595
+        ],
+        "max": [
+          0.0595,
+          0.673,
+          0.0595
+        ]
+      },
+      "clips": [],
+      "id": "erf.paal-laag",
+      "version": "1.0.0",
+      "collection": "paal-laag",
+      "preview": "Overzicht.jpg"
+    },
+    "paal": {
+      "path": "web/paal.glb",
+      "sha256": "95926b3f554dba6d5a419158c45a823387138652a118e87d5259bea638723d63",
+      "bytes": 6940,
+      "triangles": 216,
+      "bounds": {
+        "min": [
+          -0.0595,
+          0,
+          -0.0595
+        ],
+        "max": [
+          0.0595,
+          1.092,
+          0.0595
+        ],
+        "size": [
+          0.119,
+          1.092,
+          0.119
+        ]
+      },
+      "pivot": "post center",
+      "sockets": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0.05,
+          0,
+          0
+        ],
+        [
+          -0.05,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0.05
+        ],
+        [
+          0,
+          0,
+          -0.05
+        ]
+      ],
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.0595,
+          0,
+          -0.0595
+        ],
+        "max": [
+          0.0595,
+          1.092,
+          0.0595
+        ]
+      },
+      "clips": [],
+      "id": "erf.paal",
+      "version": "1.0.0",
+      "collection": "paal",
+      "preview": "Overzicht.jpg"
+    },
+    "poort-laag": {
+      "path": "web/poort-laag.glb",
+      "sha256": "e256417194b219b2d8065aae3e94a4b6cd2b5b2cf5ae56bc66a6ba84c9246e96",
+      "bytes": 33628,
+      "triangles": 1232,
+      "bounds": {
+        "min": [
+          -0.016,
+          0.056,
+          -0.09
+        ],
+        "max": [
+          1.09,
+          0.534,
+          0.036413
+        ],
+        "size": [
+          1.106,
+          0.478,
+          0.126413
+        ]
+      },
+      "pivot": "hinge axis at ground",
+      "sockets": [
+        [
+          -0.05,
+          0,
+          -0.062
+        ],
+        [
+          1.15,
+          0,
+          -0.062
+        ]
+      ],
+      "collision": {
+        "type": "rotatingBox",
+        "center": [
+          0.55,
+          0.29,
+          -0.062
+        ],
+        "size": [
+          1.08,
+          0.48,
+          0.09
+        ],
+        "yaw": [
+          -90,
+          0
+        ]
+      },
+      "clips": [],
+      "id": "erf.poort-laag",
+      "version": "1.0.0",
+      "collection": "poort-laag",
+      "gridLength": 1.2,
+      "fixedHardware": "scharnier-laag",
+      "preview": "Overzicht.jpg"
+    },
+    "scharnier-laag": {
+      "path": "web/scharnier-laag.glb",
+      "sha256": "541a5ba3cd035e530614c1b71d7f81414eb5c7cc7126b8fcb0baa876304f1a00",
+      "bytes": 9304,
+      "triangles": 376,
+      "bounds": {
+        "min": [
+          -0.088,
+          0.015,
+          -0.0135
+        ],
+        "max": [
+          0.01,
+          0.575,
+          0.0115
+        ],
+        "size": [
+          0.098,
+          0.56,
+          0.025
+        ]
+      },
+      "pivot": "hinge axis at ground",
+      "sockets": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "collision": null,
+      "clips": [],
+      "id": "erf.scharnier-laag",
+      "version": "1.0.0",
+      "collection": "scharnier-laag",
+      "preview": "Overzicht.jpg"
+    },
+    "scharnier": {
+      "path": "web/scharnier.glb",
+      "sha256": "3e54f9b413b73fa1911c2bb683f178b4222385139ca881f06d586d3fb2c457ed",
+      "bytes": 9292,
+      "triangles": 376,
+      "bounds": {
+        "min": [
+          -0.088,
+          0.015,
+          -0.0135
+        ],
+        "max": [
+          0.01,
+          0.989,
+          0.0115
+        ],
+        "size": [
+          0.098,
+          0.974,
+          0.025
+        ]
+      },
+      "pivot": "hinge axis at ground",
+      "sockets": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "collision": null,
+      "clips": [],
+      "id": "erf.scharnier",
+      "version": "1.0.0",
+      "collection": "scharnier",
+      "preview": "Overzicht.jpg"
+    },
+    "schuilhuis": {
+      "path": "web/schuilhuis.glb",
+      "sha256": "b14ecf68bb4dac74d98bb4ef456b74a02995999bfb971c77d162521ac1890a73",
+      "bytes": 67236,
+      "triangles": 3528,
+      "bounds": {
+        "min": [
+          -0.516782,
+          0,
+          -0.375
+        ],
+        "max": [
+          0.516782,
+          0.65,
+          0.377
+        ],
+        "size": [
+          1.033564,
+          0.65,
+          0.752
+        ]
+      },
+      "pivot": "native ground origin",
+      "sockets": [
+        [
+          0,
+          0.048,
+          0.3
+        ]
+      ],
+      "collision": {
+        "type": "compound",
+        "boxes": [
+          {
+            "center": [
+              -0.4275,
+              0.23,
+              0
+            ],
+            "size": [
+              0.045,
+              0.46,
+              0.6
+            ]
+          },
+          {
+            "center": [
+              0.4275,
+              0.23,
+              0
+            ],
+            "size": [
+              0.045,
+              0.46,
+              0.6
+            ]
+          },
+          {
+            "center": [
+              0,
+              0.23,
+              -0.27749999999999997
+            ],
+            "size": [
+              0.9,
+              0.46,
+              0.045
+            ]
+          },
+          {
+            "center": [
+              -0.32,
+              0.225,
+              0.286
+            ],
+            "size": [
+              0.26,
+              0.45,
+              0.042
+            ]
+          },
+          {
+            "center": [
+              0.32,
+              0.225,
+              0.286
+            ],
+            "size": [
+              0.26,
+              0.45,
+              0.042
+            ]
+          },
+          {
+            "center": [
+              0,
+              0.407,
+              0.29
+            ],
+            "size": [
+              0.39,
+              0.13,
+              0.047
+            ]
+          }
+        ]
+      },
+      "clips": [],
+      "id": "erf.schuilhuis",
+      "version": "1.0.0",
+      "collection": "schuilhuis",
+      "preview": "Overzicht.jpg"
+    },
+    "schuilstal": {
+      "path": "web/schuilstal.glb",
+      "sha256": "e569e1f1717c139b7b8ad0c5354948edd5497b6e73660ae22ccf2db3c038fb39",
+      "bytes": 69500,
+      "triangles": 3280,
+      "bounds": {
+        "min": [
+          -0.8805,
+          0,
+          -0.561486
+        ],
+        "max": [
+          0.8805,
+          1.429564,
+          0.7595
+        ],
+        "size": [
+          1.761,
+          1.429564,
+          1.320986
+        ]
+      },
+      "pivot": "native ground origin",
+      "sockets": [
+        [
+          0,
+          0.042,
+          0.47
+        ]
+      ],
+      "collision": {
+        "type": "compound",
+        "boxes": [
+          {
+            "center": [
+              -0.695,
+              0.545,
+              0
+            ],
+            "size": [
+              0.09,
+              1.09,
+              0.94
+            ]
+          },
+          {
+            "center": [
+              0.695,
+              0.545,
+              0
+            ],
+            "size": [
+              0.09,
+              1.09,
+              0.94
+            ]
+          },
+          {
+            "center": [
+              0,
+              0.545,
+              -0.425
+            ],
+            "size": [
+              1.48,
+              1.09,
+              0.09
+            ]
+          }
+        ]
+      },
+      "clips": [],
+      "id": "erf.schuilstal",
+      "version": "1.0.0",
+      "collection": "schuilstal",
+      "preview": "Overzicht.jpg"
+    },
+    "voederbak": {
+      "path": "web/voederbak.glb",
+      "sha256": "e0a3885e921221312ee4b1fde733773a43bb0d0de32745744409b7efa8bfbbda",
+      "bytes": 14984,
+      "triangles": 520,
+      "bounds": {
+        "min": [
+          -0.354,
+          0,
+          -0.198
+        ],
+        "max": [
+          0.354,
+          0.241,
+          0.198
+        ],
+        "size": [
+          0.708,
+          0.241,
+          0.396
+        ]
+      },
+      "pivot": "native ground origin",
+      "sockets": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.354,
+          0,
+          -0.198
+        ],
+        "max": [
+          0.354,
+          0.241,
+          0.198
+        ]
+      },
+      "clips": [],
+      "id": "erf.voederbak",
+      "version": "1.0.0",
+      "collection": "voederbak",
+      "preview": "Overzicht.jpg"
+    }
+  },
+  "scene": [
+    {
+      "id": "konijn-wildkleur",
+      "x": -1.09,
+      "z": 0.12,
+      "yaw": -12.605071492878112
+    },
+    {
+      "id": "konijn-bont",
+      "x": -1.445,
+      "z": 0.086,
+      "yaw": 32.0856365273261
+    },
+    {
+      "id": "dwerggeit",
+      "x": 1.03,
+      "z": -0.22,
+      "yaw": -37.24225668350351
+    },
+    {
+      "id": "schuilhuis",
+      "x": -1.63,
+      "z": -0.65,
+      "yaw": 13.178029288008934
+    },
+    {
+      "id": "voederbak",
+      "x": 1.99,
+      "z": 0.42,
+      "yaw": -19.48056503444799
+    },
+    {
+      "id": "schuilstal",
+      "x": 2.59,
+      "z": -0.54,
+      "yaw": -4.010704565915763
+    },
+    {
+      "id": "paal",
+      "x": 0,
+      "z": 1.2,
+      "yaw": 0.0
+    },
+    {
+      "id": "lattenhek",
+      "x": 0,
+      "z": 1.2,
+      "yaw": 0.0
+    },
+    {
+      "id": "paal",
+      "x": 1.2,
+      "z": 1.2,
+      "yaw": 0.0
+    },
+    {
+      "id": "scharnier",
+      "x": 1.25,
+      "z": 1.262,
+      "yaw": 0.0
+    },
+    {
+      "id": "draaipoort",
+      "x": 1.25,
+      "z": 1.262,
+      "yaw": 0.0
+    },
+    {
+      "id": "paal",
+      "x": 2.4,
+      "z": 1.2,
+      "yaw": 0.0
+    },
+    {
+      "id": "lattenhek",
+      "x": 2.4,
+      "z": 1.2,
+      "yaw": 0.0
+    },
+    {
+      "id": "paal",
+      "x": 3.6,
+      "z": 1.2,
+      "yaw": 0.0
+    },
+    {
+      "id": "lattenhek",
+      "x": 3.6,
+      "z": 1.2,
+      "yaw": 90.0
+    },
+    {
+      "id": "paal",
+      "x": 3.6,
+      "z": 0,
+      "yaw": 0.0
+    },
+    {
+      "id": "lattenhek",
+      "x": 3.6,
+      "z": 0,
+      "yaw": 90.0
+    },
+    {
+      "id": "paal",
+      "x": 3.6,
+      "z": -1.2,
+      "yaw": 0.0
+    },
+    {
+      "id": "lattenhek",
+      "x": 3.6,
+      "z": -1.2,
+      "yaw": 180.0
+    },
+    {
+      "id": "paal",
+      "x": 2.4,
+      "z": -1.2,
+      "yaw": 0.0
+    },
+    {
+      "id": "lattenhek",
+      "x": 2.4,
+      "z": -1.2,
+      "yaw": 180.0
+    },
+    {
+      "id": "paal",
+      "x": 1.2,
+      "z": -1.2,
+      "yaw": 0.0
+    },
+    {
+      "id": "lattenhek",
+      "x": 1.2,
+      "z": -1.2,
+      "yaw": 180.0
+    },
+    {
+      "id": "paal",
+      "x": 0,
+      "z": -1.2,
+      "yaw": 0.0
+    },
+    {
+      "id": "lattenhek",
+      "x": 0,
+      "z": -1.2,
+      "yaw": -90.0
+    },
+    {
+      "id": "paal",
+      "x": 0,
+      "z": 0,
+      "yaw": 0.0
+    },
+    {
+      "id": "lattenhek",
+      "x": 0,
+      "z": 0,
+      "yaw": -90.0
+    },
+    {
+      "id": "paal-laag",
+      "x": -2.64,
+      "z": 1.2,
+      "yaw": 0.0
+    },
+    {
+      "id": "scharnier-laag",
+      "x": -2.59,
+      "z": 1.262,
+      "yaw": 0.0
+    },
+    {
+      "id": "poort-laag",
+      "x": -2.59,
+      "z": 1.262,
+      "yaw": 0.0
+    },
+    {
+      "id": "paal-laag",
+      "x": -1.44,
+      "z": 1.2,
+      "yaw": 0.0
+    },
+    {
+      "id": "gaashek-laag",
+      "x": -1.44,
+      "z": 1.2,
+      "yaw": 0.0
+    },
+    {
+      "id": "paal-laag",
+      "x": -0.24,
+      "z": 1.2,
+      "yaw": 0.0
+    },
+    {
+      "id": "gaashek-laag",
+      "x": -0.24,
+      "z": 1.2,
+      "yaw": 90.0
+    },
+    {
+      "id": "paal-laag",
+      "x": -0.24,
+      "z": 0,
+      "yaw": 0.0
+    },
+    {
+      "id": "gaashek-laag",
+      "x": -0.24,
+      "z": 0,
+      "yaw": 90.0
+    },
+    {
+      "id": "paal-laag",
+      "x": -0.24,
+      "z": -1.2,
+      "yaw": 0.0
+    },
+    {
+      "id": "gaashek-laag",
+      "x": -0.24,
+      "z": -1.2,
+      "yaw": 180.0
+    },
+    {
+      "id": "paal-laag",
+      "x": -1.44,
+      "z": -1.2,
+      "yaw": 0.0
+    },
+    {
+      "id": "gaashek-laag",
+      "x": -1.44,
+      "z": -1.2,
+      "yaw": 180.0
+    },
+    {
+      "id": "paal-laag",
+      "x": -2.64,
+      "z": -1.2,
+      "yaw": 0.0
+    },
+    {
+      "id": "gaashek-laag",
+      "x": -2.64,
+      "z": -1.2,
+      "yaw": -90.0
+    },
+    {
+      "id": "paal-laag",
+      "x": -2.64,
+      "z": 0,
+      "yaw": 0.0
+    },
+    {
+      "id": "gaashek-laag",
+      "x": -2.64,
+      "z": 0,
+      "yaw": -90.0
+    }
+  ],
+  "sceneId": "erf.proef-01",
+  "connections": {
+    "edgeOrigin": "post centre, +X towards next post",
+    "postOnce": true,
+    "gateAndHingeOffset": [
+      0.05,
+      0,
+      0.062
+    ],
+    "low": [
+      "paal-laag",
+      "gaashek-laag",
+      "scharnier-laag",
+      "poort-laag"
+    ],
+    "high": [
+      "paal",
+      "lattenhek",
+      "scharnier",
+      "draaipoort"
+    ]
+  }
+}

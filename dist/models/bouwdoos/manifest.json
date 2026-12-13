@@ -1,0 +1,1879 @@
+{
+  "version": "1.0.0",
+  "units": "m",
+  "up": "+Y",
+  "front": "+Z",
+  "yawUnit": "degrees",
+  "grid": {
+    "width": 2.4,
+    "height": 3.2,
+    "depth": 4.8,
+    "wall": 0.3
+  },
+  "modules": {
+    "raam": {
+      "glb": "raam.glb",
+      "lite": "raam-Lite.glb",
+      "tags": [
+        "front",
+        "raam"
+      ],
+      "sockets": {
+        "base": {
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 0
+        },
+        "left": {
+          "position": [
+            -1.2,
+            0,
+            0
+          ],
+          "yaw": -90
+        },
+        "right": {
+          "position": [
+            1.2,
+            0,
+            0
+          ],
+          "yaw": 90
+        },
+        "top": {
+          "position": [
+            0,
+            3.2,
+            0
+          ],
+          "yaw": 0
+        }
+      },
+      "metrics": {
+        "glb": {
+          "bytes": 113068,
+          "triangles": 2032,
+          "primitives": 17,
+          "textured": 1
+        },
+        "lite": {
+          "bytes": 80224,
+          "triangles": 996,
+          "primitives": 17,
+          "textured": 1
+        }
+      },
+      "bounds": {
+        "min": [
+          -1.2,
+          0,
+          -0.3
+        ],
+        "max": [
+          1.2,
+          3.2,
+          0.35135
+        ],
+        "size": [
+          2.4,
+          3.2,
+          0.65134
+        ]
+      },
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.2,
+          0,
+          -0.3
+        ],
+        "max": [
+          1.2,
+          3.2,
+          0.35135
+        ]
+      }
+    },
+    "deur": {
+      "glb": "deur.glb",
+      "lite": "deur-Lite.glb",
+      "tags": [
+        "front",
+        "deur",
+        "ground"
+      ],
+      "sockets": {
+        "base": {
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 0
+        },
+        "left": {
+          "position": [
+            -1.2,
+            0,
+            0
+          ],
+          "yaw": -90
+        },
+        "right": {
+          "position": [
+            1.2,
+            0,
+            0
+          ],
+          "yaw": 90
+        },
+        "top": {
+          "position": [
+            0,
+            3.2,
+            0
+          ],
+          "yaw": 0
+        }
+      },
+      "metrics": {
+        "glb": {
+          "bytes": 113020,
+          "triangles": 2104,
+          "primitives": 13,
+          "textured": 1
+        },
+        "lite": {
+          "bytes": 69492,
+          "triangles": 824,
+          "primitives": 13,
+          "textured": 1
+        }
+      },
+      "bounds": {
+        "min": [
+          -1.2,
+          0,
+          -0.308
+        ],
+        "max": [
+          1.2,
+          3.2,
+          0.641
+        ],
+        "size": [
+          2.4,
+          3.2,
+          0.949
+        ]
+      },
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.2,
+          0,
+          -0.308
+        ],
+        "max": [
+          1.2,
+          3.2,
+          0.641
+        ]
+      }
+    },
+    "pui": {
+      "glb": "pui.glb",
+      "lite": "pui-Lite.glb",
+      "tags": [
+        "front",
+        "pui",
+        "ground"
+      ],
+      "sockets": {
+        "base": {
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 0
+        },
+        "left": {
+          "position": [
+            -1.2,
+            0,
+            0
+          ],
+          "yaw": -90
+        },
+        "right": {
+          "position": [
+            1.2,
+            0,
+            0
+          ],
+          "yaw": 90
+        },
+        "top": {
+          "position": [
+            0,
+            3.2,
+            0
+          ],
+          "yaw": 0
+        }
+      },
+      "metrics": {
+        "glb": {
+          "bytes": 129356,
+          "triangles": 2492,
+          "primitives": 11,
+          "textured": 1
+        },
+        "lite": {
+          "bytes": 73476,
+          "triangles": 892,
+          "primitives": 11,
+          "textured": 1
+        }
+      },
+      "bounds": {
+        "min": [
+          -1.2,
+          0,
+          -0.3
+        ],
+        "max": [
+          1.2,
+          3.2,
+          0.8425
+        ],
+        "size": [
+          2.4,
+          3.2,
+          1.1425
+        ]
+      },
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.2,
+          0,
+          -0.3
+        ],
+        "max": [
+          1.2,
+          3.2,
+          0.8425
+        ]
+      }
+    },
+    "boven": {
+      "glb": "boven.glb",
+      "lite": "boven-Lite.glb",
+      "tags": [
+        "front",
+        "boven",
+        "upper"
+      ],
+      "sockets": {
+        "base": {
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 0
+        },
+        "left": {
+          "position": [
+            -1.2,
+            0,
+            0
+          ],
+          "yaw": -90
+        },
+        "right": {
+          "position": [
+            1.2,
+            0,
+            0
+          ],
+          "yaw": 90
+        },
+        "top": {
+          "position": [
+            0,
+            3.2,
+            0
+          ],
+          "yaw": 0
+        }
+      },
+      "metrics": {
+        "glb": {
+          "bytes": 126944,
+          "triangles": 2396,
+          "primitives": 13,
+          "textured": 1
+        },
+        "lite": {
+          "bytes": 70048,
+          "triangles": 828,
+          "primitives": 13,
+          "textured": 1
+        }
+      },
+      "bounds": {
+        "min": [
+          -1.2,
+          0,
+          -0.3
+        ],
+        "max": [
+          1.2,
+          3.2,
+          0.2145
+        ],
+        "size": [
+          2.4,
+          3.2,
+          0.5145
+        ]
+      },
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.2,
+          0,
+          -0.3
+        ],
+        "max": [
+          1.2,
+          3.2,
+          0.2145
+        ]
+      }
+    },
+    "blind": {
+      "glb": "blind.glb",
+      "lite": "blind-Lite.glb",
+      "tags": [
+        "front",
+        "blind"
+      ],
+      "sockets": {
+        "base": {
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 0
+        },
+        "left": {
+          "position": [
+            -1.2,
+            0,
+            0
+          ],
+          "yaw": -90
+        },
+        "right": {
+          "position": [
+            1.2,
+            0,
+            0
+          ],
+          "yaw": 90
+        },
+        "top": {
+          "position": [
+            0,
+            3.2,
+            0
+          ],
+          "yaw": 0
+        }
+      },
+      "metrics": {
+        "glb": {
+          "bytes": 9164,
+          "triangles": 60,
+          "primitives": 3,
+          "textured": 1
+        },
+        "lite": {
+          "bytes": 9164,
+          "triangles": 60,
+          "primitives": 3,
+          "textured": 1
+        }
+      },
+      "bounds": {
+        "min": [
+          -1.2,
+          0,
+          -0.3
+        ],
+        "max": [
+          1.2,
+          3.2,
+          0.058
+        ],
+        "size": [
+          2.4,
+          3.2,
+          0.358
+        ]
+      },
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.2,
+          0,
+          -0.3
+        ],
+        "max": [
+          1.2,
+          3.2,
+          0.058
+        ]
+      }
+    },
+    "balkon": {
+      "glb": "balkon.glb",
+      "lite": "balkon-Lite.glb",
+      "tags": [
+        "front",
+        "balkon",
+        "upper"
+      ],
+      "sockets": {
+        "base": {
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 0
+        },
+        "left": {
+          "position": [
+            -1.2,
+            0,
+            0
+          ],
+          "yaw": -90
+        },
+        "right": {
+          "position": [
+            1.2,
+            0,
+            0
+          ],
+          "yaw": 90
+        },
+        "top": {
+          "position": [
+            0,
+            3.2,
+            0
+          ],
+          "yaw": 0
+        }
+      },
+      "metrics": {
+        "glb": {
+          "bytes": 122720,
+          "triangles": 2120,
+          "primitives": 12,
+          "textured": 1
+        },
+        "lite": {
+          "bytes": 82968,
+          "triangles": 1064,
+          "primitives": 12,
+          "textured": 1
+        }
+      },
+      "bounds": {
+        "min": [
+          -1.2,
+          0,
+          -0.3
+        ],
+        "max": [
+          1.2,
+          3.2,
+          0.674
+        ],
+        "size": [
+          2.4,
+          3.2,
+          0.974
+        ]
+      },
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.2,
+          0,
+          -0.3
+        ],
+        "max": [
+          1.2,
+          3.2,
+          0.674
+        ]
+      }
+    },
+    "zijmuur": {
+      "glb": "zijmuur.glb",
+      "lite": "zijmuur-Lite.glb",
+      "tags": [
+        "side",
+        "zijmuur"
+      ],
+      "sockets": {
+        "base": {
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 0
+        },
+        "left": {
+          "position": [
+            -2.1,
+            0,
+            0
+          ],
+          "yaw": -90
+        },
+        "right": {
+          "position": [
+            2.1,
+            0,
+            0
+          ],
+          "yaw": 90
+        },
+        "top": {
+          "position": [
+            0,
+            3.2,
+            0
+          ],
+          "yaw": 0
+        }
+      },
+      "metrics": {
+        "glb": {
+          "bytes": 29948,
+          "triangles": 468,
+          "primitives": 4,
+          "textured": 1
+        },
+        "lite": {
+          "bytes": 21640,
+          "triangles": 216,
+          "primitives": 4,
+          "textured": 1
+        }
+      },
+      "bounds": {
+        "min": [
+          -2.1,
+          0,
+          -0.3
+        ],
+        "max": [
+          2.1,
+          3.2,
+          0.088
+        ],
+        "size": [
+          4.2,
+          3.2,
+          0.388
+        ]
+      },
+      "collision": {
+        "type": "box",
+        "min": [
+          -2.1,
+          0,
+          -0.3
+        ],
+        "max": [
+          2.1,
+          3.2,
+          0.088
+        ]
+      }
+    },
+    "hoek": {
+      "glb": "hoek.glb",
+      "lite": "hoek-Lite.glb",
+      "tags": [
+        "side",
+        "hoek"
+      ],
+      "sockets": {
+        "base": {
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 0
+        },
+        "left": {
+          "position": [
+            -2.1,
+            0,
+            0
+          ],
+          "yaw": -90
+        },
+        "right": {
+          "position": [
+            2.1,
+            0,
+            0
+          ],
+          "yaw": 90
+        },
+        "top": {
+          "position": [
+            0,
+            3.2,
+            0
+          ],
+          "yaw": 0
+        }
+      },
+      "metrics": {
+        "glb": {
+          "bytes": 76616,
+          "triangles": 1268,
+          "primitives": 8,
+          "textured": 1
+        },
+        "lite": {
+          "bytes": 57252,
+          "triangles": 692,
+          "primitives": 8,
+          "textured": 1
+        }
+      },
+      "bounds": {
+        "min": [
+          -2.1,
+          0,
+          -0.3
+        ],
+        "max": [
+          2.1,
+          3.2,
+          0.63336
+        ],
+        "size": [
+          4.2,
+          3.2,
+          0.93336
+        ]
+      },
+      "collision": {
+        "type": "box",
+        "min": [
+          -2.1,
+          0,
+          -0.3
+        ],
+        "max": [
+          2.1,
+          3.2,
+          0.63336
+        ]
+      }
+    },
+    "dakpannen": {
+      "glb": "dakpannen.glb",
+      "lite": "dakpannen-Lite.glb",
+      "tags": [
+        "roof",
+        "dakpannen"
+      ],
+      "sockets": {
+        "base": {
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 0
+        },
+        "left": {
+          "position": [
+            -1.2,
+            0,
+            0
+          ],
+          "yaw": -90
+        },
+        "right": {
+          "position": [
+            1.2,
+            0,
+            0
+          ],
+          "yaw": 90
+        },
+        "front": {
+          "position": [
+            0,
+            0,
+            2.4
+          ],
+          "yaw": 0
+        },
+        "back": {
+          "position": [
+            0,
+            0,
+            -2.4
+          ],
+          "yaw": 180
+        }
+      },
+      "metrics": {
+        "glb": {
+          "bytes": 94048,
+          "triangles": 1960,
+          "primitives": 7,
+          "textured": 0
+        },
+        "lite": {
+          "bytes": 67496,
+          "triangles": 1192,
+          "primitives": 7,
+          "textured": 0
+        }
+      },
+      "bounds": {
+        "min": [
+          -1.2,
+          0,
+          -2.616
+        ],
+        "max": [
+          1.2,
+          2.23934,
+          2.616
+        ],
+        "size": [
+          2.4,
+          2.23934,
+          5.232
+        ]
+      },
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.2,
+          0,
+          -2.616
+        ],
+        "max": [
+          1.2,
+          2.23934,
+          2.616
+        ]
+      }
+    },
+    "platdak": {
+      "glb": "platdak.glb",
+      "lite": "platdak-Lite.glb",
+      "tags": [
+        "roof",
+        "platdak"
+      ],
+      "sockets": {
+        "base": {
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 0
+        },
+        "left": {
+          "position": [
+            -1.2,
+            0,
+            0
+          ],
+          "yaw": -90
+        },
+        "right": {
+          "position": [
+            1.2,
+            0,
+            0
+          ],
+          "yaw": 90
+        },
+        "front": {
+          "position": [
+            0,
+            0,
+            2.4
+          ],
+          "yaw": 0
+        },
+        "back": {
+          "position": [
+            0,
+            0,
+            -2.4
+          ],
+          "yaw": 180
+        }
+      },
+      "metrics": {
+        "glb": {
+          "bytes": 63672,
+          "triangles": 1360,
+          "primitives": 7,
+          "textured": 0
+        },
+        "lite": {
+          "bytes": 33596,
+          "triangles": 528,
+          "primitives": 7,
+          "textured": 0
+        }
+      },
+      "bounds": {
+        "min": [
+          -1.2,
+          0,
+          -2.616
+        ],
+        "max": [
+          1.2,
+          0.7465,
+          2.616
+        ],
+        "size": [
+          2.4,
+          0.7465,
+          5.232
+        ]
+      },
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.2,
+          0,
+          -2.616
+        ],
+        "max": [
+          1.2,
+          0.7465,
+          2.616
+        ]
+      }
+    },
+    "mansarde": {
+      "glb": "mansarde.glb",
+      "lite": "mansarde-Lite.glb",
+      "tags": [
+        "roof",
+        "mansarde"
+      ],
+      "sockets": {
+        "base": {
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 0
+        },
+        "left": {
+          "position": [
+            -1.2,
+            0,
+            0
+          ],
+          "yaw": -90
+        },
+        "right": {
+          "position": [
+            1.2,
+            0,
+            0
+          ],
+          "yaw": 90
+        },
+        "front": {
+          "position": [
+            0,
+            0,
+            2.4
+          ],
+          "yaw": 0
+        },
+        "back": {
+          "position": [
+            0,
+            0,
+            -2.4
+          ],
+          "yaw": 180
+        }
+      },
+      "metrics": {
+        "glb": {
+          "bytes": 84188,
+          "triangles": 1728,
+          "primitives": 8,
+          "textured": 0
+        },
+        "lite": {
+          "bytes": 56536,
+          "triangles": 948,
+          "primitives": 8,
+          "textured": 0
+        }
+      },
+      "bounds": {
+        "min": [
+          -1.2,
+          0,
+          -2.616
+        ],
+        "max": [
+          1.2,
+          1.98142,
+          2.616
+        ],
+        "size": [
+          2.4,
+          1.98142,
+          5.232
+        ]
+      },
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.2,
+          0,
+          -2.616
+        ],
+        "max": [
+          1.2,
+          1.98142,
+          2.616
+        ]
+      }
+    },
+    "lantaarn": {
+      "glb": "lantaarn.glb",
+      "lite": "lantaarn-Lite.glb",
+      "tags": [
+        "street",
+        "lantaarn"
+      ],
+      "sockets": {
+        "base": {
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 0
+        }
+      },
+      "metrics": {
+        "glb": {
+          "bytes": 76008,
+          "triangles": 1720,
+          "primitives": 3,
+          "textured": 0
+        },
+        "lite": {
+          "bytes": 65360,
+          "triangles": 1378,
+          "primitives": 3,
+          "textured": 0
+        }
+      },
+      "bounds": {
+        "min": [
+          -0.36594,
+          0,
+          -0.323
+        ],
+        "max": [
+          0.36594,
+          3.901,
+          0.323
+        ],
+        "size": [
+          0.73188,
+          3.901,
+          0.646
+        ]
+      },
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.36594,
+          0,
+          -0.323
+        ],
+        "max": [
+          0.36594,
+          3.901,
+          0.323
+        ]
+      }
+    },
+    "bank": {
+      "glb": "bank.glb",
+      "lite": "bank-Lite.glb",
+      "tags": [
+        "street",
+        "bank"
+      ],
+      "sockets": {
+        "base": {
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 0
+        }
+      },
+      "metrics": {
+        "glb": {
+          "bytes": 57464,
+          "triangles": 1280,
+          "primitives": 5,
+          "textured": 0
+        },
+        "lite": {
+          "bytes": 38948,
+          "triangles": 672,
+          "primitives": 5,
+          "textured": 0
+        }
+      },
+      "bounds": {
+        "min": [
+          -0.887,
+          0,
+          -0.34444
+        ],
+        "max": [
+          0.887,
+          0.96303,
+          0.272
+        ],
+        "size": [
+          1.774,
+          0.96303,
+          0.61644
+        ]
+      },
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.887,
+          0,
+          -0.34444
+        ],
+        "max": [
+          0.887,
+          0.96303,
+          0.272
+        ]
+      }
+    },
+    "plantenbak": {
+      "glb": "plantenbak.glb",
+      "lite": "plantenbak-Lite.glb",
+      "tags": [
+        "street",
+        "plantenbak"
+      ],
+      "sockets": {
+        "base": {
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 0
+        }
+      },
+      "metrics": {
+        "glb": {
+          "bytes": 104996,
+          "triangles": 3174,
+          "primitives": 11,
+          "textured": 0
+        },
+        "lite": {
+          "bytes": 76468,
+          "triangles": 1686,
+          "primitives": 11,
+          "textured": 0
+        }
+      },
+      "bounds": {
+        "min": [
+          -0.699,
+          0,
+          -0.3555
+        ],
+        "max": [
+          0.699,
+          0.90914,
+          0.3555
+        ],
+        "size": [
+          1.398,
+          0.90914,
+          0.711
+        ]
+      },
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.699,
+          0,
+          -0.3555
+        ],
+        "max": [
+          0.699,
+          0.90914,
+          0.3555
+        ]
+      }
+    }
+  },
+  "recipes": {
+    "winkel": {
+      "width": 7.2,
+      "depth": 4.8,
+      "levels": 2,
+      "parts": [
+        {
+          "id": "pui",
+          "position": [
+            -2.4,
+            0,
+            2.4
+          ],
+          "yaw": 0
+        },
+        {
+          "id": "raam",
+          "position": [
+            -2.4,
+            0,
+            -2.4
+          ],
+          "yaw": 180
+        },
+        {
+          "id": "deur",
+          "position": [
+            0,
+            0,
+            2.4
+          ],
+          "yaw": 0
+        },
+        {
+          "id": "raam",
+          "position": [
+            0,
+            0,
+            -2.4
+          ],
+          "yaw": 180
+        },
+        {
+          "id": "pui",
+          "position": [
+            2.4,
+            0,
+            2.4
+          ],
+          "yaw": 0
+        },
+        {
+          "id": "raam",
+          "position": [
+            2.4,
+            0,
+            -2.4
+          ],
+          "yaw": 180
+        },
+        {
+          "id": "zijmuur",
+          "position": [
+            3.6,
+            0,
+            0
+          ],
+          "yaw": 90
+        },
+        {
+          "id": "zijmuur",
+          "position": [
+            -3.6,
+            0,
+            0
+          ],
+          "yaw": -90
+        },
+        {
+          "id": "boven",
+          "position": [
+            -2.4,
+            3.2,
+            2.4
+          ],
+          "yaw": 0
+        },
+        {
+          "id": "boven",
+          "position": [
+            -2.4,
+            3.2,
+            -2.4
+          ],
+          "yaw": 180
+        },
+        {
+          "id": "platdak",
+          "position": [
+            -2.4,
+            6.4,
+            0
+          ],
+          "yaw": 0
+        },
+        {
+          "id": "balkon",
+          "position": [
+            0,
+            3.2,
+            2.4
+          ],
+          "yaw": 0
+        },
+        {
+          "id": "boven",
+          "position": [
+            0,
+            3.2,
+            -2.4
+          ],
+          "yaw": 180
+        },
+        {
+          "id": "platdak",
+          "position": [
+            0,
+            6.4,
+            0
+          ],
+          "yaw": 0
+        },
+        {
+          "id": "boven",
+          "position": [
+            2.4,
+            3.2,
+            2.4
+          ],
+          "yaw": 0
+        },
+        {
+          "id": "boven",
+          "position": [
+            2.4,
+            3.2,
+            -2.4
+          ],
+          "yaw": 180
+        },
+        {
+          "id": "platdak",
+          "position": [
+            2.4,
+            6.4,
+            0
+          ],
+          "yaw": 0
+        },
+        {
+          "id": "zijmuur",
+          "position": [
+            3.6,
+            3.2,
+            0
+          ],
+          "yaw": 90
+        },
+        {
+          "id": "zijmuur",
+          "position": [
+            -3.6,
+            3.2,
+            0
+          ],
+          "yaw": -90
+        },
+        {
+          "id": "bank",
+          "position": [
+            -2,
+            0,
+            3.54
+          ],
+          "yaw": 0
+        },
+        {
+          "id": "plantenbak",
+          "position": [
+            2.51,
+            0,
+            3.42
+          ],
+          "yaw": 0
+        },
+        {
+          "id": "lantaarn",
+          "position": [
+            3.33,
+            0,
+            4.17
+          ],
+          "yaw": 0
+        }
+      ],
+      "glbTriangles": 39410,
+      "glbBounds": {
+        "min": [
+          -3.688,
+          0,
+          -2.75135
+        ],
+        "max": [
+          3.69594,
+          7.1465,
+          4.493
+        ]
+      },
+      "liteTriangles": 16984,
+      "liteBounds": {
+        "min": [
+          -3.688,
+          0,
+          -2.75135
+        ],
+        "max": [
+          3.69594,
+          7.1465,
+          4.493
+        ]
+      }
+    },
+    "rijhuis": {
+      "width": 4.8,
+      "depth": 4.8,
+      "levels": 2,
+      "parts": [
+        {
+          "id": "deur",
+          "position": [
+            -1.2,
+            0,
+            2.4
+          ],
+          "yaw": 0
+        },
+        {
+          "id": "raam",
+          "position": [
+            -1.2,
+            0,
+            -2.4
+          ],
+          "yaw": 180
+        },
+        {
+          "id": "raam",
+          "position": [
+            1.2,
+            0,
+            2.4
+          ],
+          "yaw": 0
+        },
+        {
+          "id": "raam",
+          "position": [
+            1.2,
+            0,
+            -2.4
+          ],
+          "yaw": 180
+        },
+        {
+          "id": "zijmuur",
+          "position": [
+            2.4,
+            0,
+            0
+          ],
+          "yaw": 90
+        },
+        {
+          "id": "zijmuur",
+          "position": [
+            -2.4,
+            0,
+            0
+          ],
+          "yaw": -90
+        },
+        {
+          "id": "boven",
+          "position": [
+            -1.2,
+            3.2,
+            2.4
+          ],
+          "yaw": 0
+        },
+        {
+          "id": "boven",
+          "position": [
+            -1.2,
+            3.2,
+            -2.4
+          ],
+          "yaw": 180
+        },
+        {
+          "id": "dakpannen",
+          "position": [
+            -1.2,
+            6.4,
+            0
+          ],
+          "yaw": 0
+        },
+        {
+          "id": "boven",
+          "position": [
+            1.2,
+            3.2,
+            2.4
+          ],
+          "yaw": 0
+        },
+        {
+          "id": "boven",
+          "position": [
+            1.2,
+            3.2,
+            -2.4
+          ],
+          "yaw": 180
+        },
+        {
+          "id": "dakpannen",
+          "position": [
+            1.2,
+            6.4,
+            0
+          ],
+          "yaw": 0
+        },
+        {
+          "id": "zijmuur",
+          "position": [
+            2.4,
+            3.2,
+            0
+          ],
+          "yaw": 90
+        },
+        {
+          "id": "zijmuur",
+          "position": [
+            -2.4,
+            3.2,
+            0
+          ],
+          "yaw": -90
+        },
+        {
+          "id": "plantenbak",
+          "position": [
+            1.19,
+            0,
+            3.08
+          ],
+          "yaw": 0
+        }
+      ],
+      "glbTriangles": 26750,
+      "glbBounds": {
+        "min": [
+          -2.488,
+          0,
+          -2.75135
+        ],
+        "max": [
+          2.488,
+          8.639,
+          3.4355
+        ]
+      },
+      "liteTriangles": 12058,
+      "liteBounds": {
+        "min": [
+          -2.488,
+          0,
+          -2.75135
+        ],
+        "max": [
+          2.488,
+          8.63934,
+          3.4355
+        ]
+      }
+    },
+    "hoek": {
+      "width": 7.2,
+      "depth": 4.8,
+      "levels": 3,
+      "parts": [
+        {
+          "id": "raam",
+          "position": [
+            -2.4,
+            0,
+            2.4
+          ],
+          "yaw": 0
+        },
+        {
+          "id": "raam",
+          "position": [
+            -2.4,
+            0,
+            -2.4
+          ],
+          "yaw": 180
+        },
+        {
+          "id": "raam",
+          "position": [
+            0,
+            0,
+            2.4
+          ],
+          "yaw": 0
+        },
+        {
+          "id": "raam",
+          "position": [
+            0,
+            0,
+            -2.4
+          ],
+          "yaw": 180
+        },
+        {
+          "id": "deur",
+          "position": [
+            2.4,
+            0,
+            2.4
+          ],
+          "yaw": 0
+        },
+        {
+          "id": "raam",
+          "position": [
+            2.4,
+            0,
+            -2.4
+          ],
+          "yaw": 180
+        },
+        {
+          "id": "hoek",
+          "position": [
+            3.6,
+            0,
+            0
+          ],
+          "yaw": 90
+        },
+        {
+          "id": "zijmuur",
+          "position": [
+            -3.6,
+            0,
+            0
+          ],
+          "yaw": -90
+        },
+        {
+          "id": "balkon",
+          "position": [
+            -2.4,
+            3.2,
+            2.4
+          ],
+          "yaw": 0
+        },
+        {
+          "id": "boven",
+          "position": [
+            -2.4,
+            3.2,
+            -2.4
+          ],
+          "yaw": 180
+        },
+        {
+          "id": "boven",
+          "position": [
+            0,
+            3.2,
+            2.4
+          ],
+          "yaw": 0
+        },
+        {
+          "id": "boven",
+          "position": [
+            0,
+            3.2,
+            -2.4
+          ],
+          "yaw": 180
+        },
+        {
+          "id": "balkon",
+          "position": [
+            2.4,
+            3.2,
+            2.4
+          ],
+          "yaw": 0
+        },
+        {
+          "id": "boven",
+          "position": [
+            2.4,
+            3.2,
+            -2.4
+          ],
+          "yaw": 180
+        },
+        {
+          "id": "hoek",
+          "position": [
+            3.6,
+            3.2,
+            0
+          ],
+          "yaw": 90
+        },
+        {
+          "id": "zijmuur",
+          "position": [
+            -3.6,
+            3.2,
+            0
+          ],
+          "yaw": -90
+        },
+        {
+          "id": "boven",
+          "position": [
+            -2.4,
+            6.4,
+            2.4
+          ],
+          "yaw": 0
+        },
+        {
+          "id": "boven",
+          "position": [
+            -2.4,
+            6.4,
+            -2.4
+          ],
+          "yaw": 180
+        },
+        {
+          "id": "mansarde",
+          "position": [
+            -2.4,
+            9.6,
+            0
+          ],
+          "yaw": 0
+        },
+        {
+          "id": "boven",
+          "position": [
+            0,
+            6.4,
+            2.4
+          ],
+          "yaw": 0
+        },
+        {
+          "id": "boven",
+          "position": [
+            0,
+            6.4,
+            -2.4
+          ],
+          "yaw": 180
+        },
+        {
+          "id": "mansarde",
+          "position": [
+            0,
+            9.6,
+            0
+          ],
+          "yaw": 0
+        },
+        {
+          "id": "boven",
+          "position": [
+            2.4,
+            6.4,
+            2.4
+          ],
+          "yaw": 0
+        },
+        {
+          "id": "boven",
+          "position": [
+            2.4,
+            6.4,
+            -2.4
+          ],
+          "yaw": 180
+        },
+        {
+          "id": "mansarde",
+          "position": [
+            2.4,
+            9.6,
+            0
+          ],
+          "yaw": 0
+        },
+        {
+          "id": "hoek",
+          "position": [
+            3.6,
+            6.4,
+            0
+          ],
+          "yaw": 90
+        },
+        {
+          "id": "zijmuur",
+          "position": [
+            -3.6,
+            6.4,
+            0
+          ],
+          "yaw": -90
+        },
+        {
+          "id": "bank",
+          "position": [
+            4.93,
+            0,
+            -0.14
+          ],
+          "yaw": 90
+        },
+        {
+          "id": "lantaarn",
+          "position": [
+            4.56,
+            0,
+            3.81
+          ],
+          "yaw": 0
+        },
+        {
+          "id": "plantenbak",
+          "position": [
+            -2.4,
+            0,
+            3.29
+          ],
+          "yaw": 0
+        }
+      ],
+      "glbTriangles": 57030,
+      "glbBounds": {
+        "min": [
+          -3.688,
+          0,
+          -2.75135
+        ],
+        "max": [
+          5.202,
+          11.58142,
+          4.133
+        ]
+      },
+      "liteTriangles": 25516,
+      "liteBounds": {
+        "min": [
+          -3.688,
+          0,
+          -2.75135
+        ],
+        "max": [
+          5.202,
+          11.58142,
+          4.133
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stadsproef · Sleutelstad</title><link rel="stylesheet" href="stad.css"></head>
+<body>
+<main id="stad">
+ <div id="beeld" aria-label="Wandel door Sleutelstad"></div>
+ <section id="start" class="veil">
+  <div class="kaart">
+   <small>SLEUTELSTAD　/　REGELS V5</small>
+   <h1>Rondje <em>stad.</em></h1>
+   <p>Wandel van het leeshof naar de halte en het buurthuis. Los drie vragen op in je eigen volgorde en verdien één sleutel.</p>
+   <form id="begin">
+    <div class="velden"><label>Wereldcode<input id="code" value="TUIN-01" maxlength="16" required autocomplete="off" autocapitalize="characters"></label>
+    <label>Groep<select id="groep"><option>6</option><option selected>7</option><option>8</option></select></label></div>
+    <label class="rust"><input type="checkbox" id="rust"> Minder beweging in de natuur</label>
+    <button class="go">Verken de stad</button>
+   </form>
+   <p id="melding" role="status"></p>
+   <p class="uitleg">Kies een bestemming om erheen te lopen. Je kunt ook zelf sturen met WASD en de pijltjes of door te slepen. De stad onthoudt je plek op dit apparaat.</p>
+   <a href="./">Terug naar Sleutelstad</a>
+  </div>
+ </section>
+ <div id="spel" hidden>
+  <header><div><small id="seed"></small><strong id="wijk"></strong></div><div id="score"></div><button id="menu">Menu</button></header>
+  <output id="bericht" aria-live="polite"></output>
+  <aside id="pad"><button data-key="arrowleft" aria-label="Kijk links">↶</button><button data-key="w" aria-label="Vooruit">▲</button><button data-key="s" aria-label="Achteruit">▼</button><button data-key="arrowright" aria-label="Kijk rechts">↷</button></aside>
+  <footer>
+   <button id="actie" class="go" hidden></button>
+   <div id="rit" hidden><span id="naar"></span><button id="stop">Stop</button></div>
+   <nav id="routes" aria-label="Loop naar een bestemming"></nav>
+   <div id="staat"></div>
+  </footer>
+ </div>
+ <dialog id="vraag" aria-labelledby="titel">
+  <small id="vak"></small><h2 id="titel"></h2><p id="bord"></p>
+  <div id="antwoorden"></div><p id="feedback" role="status"></p>
+  <div class="acties"><button id="hint">Hint</button><button id="sluit">Verder lopen</button></div>
+ </dialog>
+</main>
+<script type="module" src="stad.js"></script>
+</body></html>

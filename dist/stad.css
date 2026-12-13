@@ -1,0 +1,24 @@
+:root{font:16px/1.4 system-ui,sans-serif;--ink:#102e30;--mint:#ccf49f;--panel:#10292df5;color:#fff9eb;background:#1d383b}
+*{box-sizing:border-box}body{margin:0;overflow:hidden}button,input,select{border:1px solid #ffffff38;color:inherit;background:#25464a;font:inherit;min-height:44px;padding:.58rem .86rem;border-radius:12px;cursor:pointer;font-weight:680}button:hover{background:#37605c}button:focus-visible,a:focus-visible{outline:3px solid #f9c586}button:disabled{opacity:.66}a,em,small{color:var(--mint)}em{font-style:normal}small{font-size:.82rem;letter-spacing:.086em;font-weight:800}button.go{background:var(--mint);color:var(--ink)}[hidden],#bericht:empty,#melding:empty,#bord:empty{display:none!important}
+#stad,#beeld,.veil,#spel{position:absolute;inset:0}canvas{display:block;touch-action:none;width:100%;height:100%}
+.veil{display:grid;align-items:center;background:linear-gradient(90deg,#09242ae8,#16374020);overflow:auto;padding:clamp(14px,5vw,70px)}
+.kaart,dialog{background:var(--panel);padding:clamp(20px,3.7vw,42px);border:1px solid #ffffff32;border-radius:24px;width:min(100%,490px);box-shadow:0 16px 50px #10252846;color:inherit}
+h1{font-size:clamp(2.2rem,5.4vw,4.7rem);line-height:.98;letter-spacing:-.065em;margin:1rem 0}p{margin:.9rem 0}.velden{display:grid;grid-template-columns:1fr 6.3rem;gap:.6rem}label{font-size:.89rem;font-weight:700}input,select{display:block;font-size:1rem;width:100%;min-width:0;margin:.3rem 0 .85rem;background:#0a2126}#begin button{width:100%}.uitleg,#staat{font-size:.88rem;color:#e1efeb}
+#spel{pointer-events:none}#spel button{pointer-events:auto;touch-action:none;user-select:none}
+header,nav,#rit,#pad,#bericht,#staat{background:var(--panel);border:1px solid #ffffff2c;box-shadow:0 5px 18px #11222635;border-radius:16px}
+header,#rit,nav,#pad,.acties{display:flex;align-items:center;gap:.45rem;justify-content:space-between}
+header{position:absolute;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);width:min(96%,680px);padding:.48rem .64rem .48rem 1rem}
+header strong{display:block;font-size:1.12rem}#score{font-size:.91rem;font-weight:700;color:#ffda93;text-align:center}
+footer{display:grid;justify-items:center;gap:.48rem;position:absolute;left:50%;bottom:max(9px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(98%,820px)}
+nav{padding:.4rem;justify-content:center}nav button{font-size:.908rem;white-space:nowrap}nav .done{color:var(--mint)}#staat{font-size:.77rem;padding:.25rem .65rem}#rit{padding:.45rem .5rem .45rem 1rem}
+#pad{position:absolute;right:2vw;bottom:124px;padding:.4rem;touch-action:none}#pad button{font-size:1.16rem;min-width:44px}
+#bericht{position:absolute;top:100px;left:50%;transform:translateX(-50%);text-align:center;width:max-content;max-width:92%;padding:.6rem 1rem}
+dialog{width:min(94vw,490px);max-height:92dvh;overflow:auto;color:#fff9eb}dialog::backdrop{background:#102e3077}h2{line-height:1.2;font-size:1.36rem}#antwoorden{display:grid;gap:.5rem}#antwoorden button{text-align:left}#feedback{color:var(--mint)}
+@media(pointer:fine) and (min-width:761px){#pad{display:none}}
+@media(max-width:760px){
+ header{padding:.4rem .5rem;top:max(6px,env(safe-area-inset-top))}header small{font-size:.7rem;letter-spacing:.025em}header strong{font-size:.92rem}#score{font-size:.8rem;max-width:114px}nav{width:min(96vw,420px);display:grid;grid-template-columns:repeat(3,1fr);gap:.23rem}nav button{font-size:.835rem;padding:.45rem .1rem}#pad{bottom:calc(201px + env(safe-area-inset-bottom));right:2vw;gap:.21rem;padding:.24rem}#pad button{padding:.4rem}#staat{font-size:.73rem}#bericht{top:83px;font-size:.87rem}#rit{font-size:.91rem}
+}
+@media(max-height:540px){#pad{bottom:82px;right:8px}nav{width:96vw;grid-template-columns:repeat(6,1fr)}#staat{display:none}#bericht{top:71px}#actie{margin-right:170px}}
+
+
+.rust{display:flex;align-items:center;gap:.6rem;margin:.55rem 0;cursor:pointer}.rust input{width:20px;height:20px;min-height:20px;margin:0;accent-color:#ccf49f}

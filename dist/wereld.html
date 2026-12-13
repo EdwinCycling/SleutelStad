@@ -1,0 +1,16 @@
+<!doctype html><html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Speel met een wereldcode en ontdek een nieuwe wijk in Sleutelstad."><title>Sleutelstad · Wereldproef</title><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./wereld.css">
+<body><main id="stage" tabindex="-1" aria-label="Sleutelstad Wereldproef">
+<div id="world"></div><div class="vignette"></div>
+<div class="top" id="hud" hidden><div class="brand"><b>S<span>◆</span></b><small>SLEUTELSTAD<br><strong id="seedbadge">WERELDPROEF</strong></small></div><div class="metrics"><span><small>WIJK</small><b id="district">Atrium</b></span><span><small>GELADEN</small><b id="loaded">1</b></span><span><small>SAVE</small><b id="size">0 B</b></span></div></div>
+<div id="radar" class="radar" hidden><canvas id="map" width="228" height="228" aria-label="Wijken en paden rond je positie"></canvas><div>◆ PLEIN　● SLEUTEL　■ POORT</div></div><div id="aim" hidden>·</div><div id="toast" role="status"></div><button id="use" hidden>Interactie</button>
+<footer id="bar" hidden><span id="objective">Zoek de sleutel op de galerij</span><button id="tour" hidden>Wandel mee</button><button id="radarBtn">◉ Radar <kbd>R</kbd></button><button id="choose">Wereld wisselen</button><button id="save">Opslaan</button></footer>
+<div id="touch" hidden><button data-key="arrowleft" aria-label="Kijk links">↶</button><button data-key="w" aria-label="Vooruit">▲</button><button data-key="s" aria-label="Achteruit">▼</button><button data-key="arrowright" aria-label="Kijk rechts">↷</button></div>
+<section id="panel" class="veil"><div class="sheet">
+<div class="eyebrow" id="rulelabel">SLEUTELSTAD / STRATEN MET BOCHTEN</div><h1>Een stad<br>uit een <span>code.</span></h1>
+<p>Beklim de trap en haal de sleutel. Achter de poort bouwen losse gevels, puien en daken bij elke wereldcode een andere straat.</p>
+<div class="seed-cards"><button data-seed="TUIN-01"><b>TUIN-01</b><small>Via een steeg naar de binnentuin</small></button><button data-seed="PLEIN-02"><b>PLEIN-02</b><small>Onder de passage door naar het plein</small></button></div>
+<form id="seedform"><label for="seed">Of voer een wereldcode in</label><div class="formline"><input id="seed" placeholder="Bijv. WERELD-3" maxlength="16" spellcheck="false" required><button class="primary" type="submit">Verken de wijk</button></div></form>
+<p id="error" role="status"></p><p class="hint">WASD lopen · pijltjes of slepen om te kijken · E gebruiken · R radar · Esc terug. Je positie en poort worden lokaal onthouden, apart per code.</p><div class="line"><a href="./stad.html">Stadsproef (05)</a><a id="hofLink" href="./wereld.html?regels=4">Nieuw · Buurtbieb (04)</a><a href="./">Terug naar het gewone spel</a> <a id="previous" href="./wereld.html?regels=1">Open de eerste Wereldproef</a></div>
+</div></section>
+</main><script type="module" src="./wereld.js"></script>
+</body></html>

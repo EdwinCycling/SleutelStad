@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Bouw zelf een klein dierenverblijf op de kinderboerderij.">
+  <title>Kinderboerderijproef · Sleutelstad</title>
+  <link rel="stylesheet" href="./dierenwerf.css">
+</head>
+<body>
+  <canvas id="yard" aria-label="Leeg erf. Kies een onderdeel en klik op het raster om het te plaatsen."></canvas>
+
+  <header class="topbar">
+    <a href="./">Terug naar Sleutelstad</a>
+    <span>OPTIONELE SPEELPROEF / KINDERBOERDERIJ</span>
+  </header>
+
+  <aside class="panel">
+    <small class="eyebrow">BOUW ZELF EEN VERBLIJF</small>
+    <h1>Het kleine erf</h1>
+    <p>Het erf begint leeg. Kies iets, bekijk de doorzichtige preview en klik op het raster. Draai hekstukken met de knop of met <kbd>R</kbd>.</p>
+
+    <h2>Hok en dieren</h2>
+    <div class="tools">
+      <button data-tool="schuilhuis">Schuilhuis</button>
+      <button data-tool="schuilstal">Schuilstal</button>
+      <button data-tool="voederbak">Voederbak</button>
+      <button data-tool="konijn-wildkleur"><span class="coat-chip wild" aria-hidden="true"></span>Konijn · wildkleur</button>
+<button data-tool="konijn-bont"><span class="coat-chip bont" aria-hidden="true"></span>Konijn · bont</button>
+      <button data-tool="dwerggeit">Dwerggeit</button>
+    </div>
+
+<h2>Tuinpad</h2>
+<div class="tools">
+  <button data-tool="pad-recht">Rechte padtegel</button>
+  <button data-tool="pad-hoek">Bochttegel</button>
+</div>
+<p class="tool-note">Begin bij een poort en laat de uiteinden aansluiten. Draai met R.</p>
+    <h2>Verblijf</h2>
+    <div class="tools">
+      <button data-tool="gaashek-laag">Laag gaashek</button>
+      <button data-tool="lattenhek">Hoog lattenhek</button>
+      <button data-tool="poort-laag">Lage poort</button>
+      <button data-tool="draaipoort">Hoge poort</button>
+    </div>
+
+    <section class="build">
+      <h2>Bouwen</h2>
+      <p id="selection" role="status" aria-live="polite">Kies een onderdeel. Klik daarna op het erf.</p>
+      <div class="controls">
+        <button id="rotate" type="button" disabled>Draai 90°</button>
+        <button id="cancel" type="button" disabled>Annuleer</button>
+        <button id="gate" type="button" disabled>Open poort</button>
+        <button id="move-selected" type="button" disabled>Verplaats pad</button>
+        <button id="remove-legacy" type="button" hidden>Verwijder losse oude tak</button>
+        <button id="remove" type="button" disabled>Verwijder</button>
+      </div>
+      <p id="status" class="status" role="status" aria-live="polite">Klik op een rasterpunt voor hekwerk of in een rastervak voor spullen.</p>
+      <label class="picker">Kies een geplaatst onderdeel <select id="placed"><option value="">Geen selectie</option></select></label>
+      <p id="animal-status" class="animal-status" role="status" aria-live="polite">Plaats een dier en bouw een verblijf.</p>
+    </section>
+
+    <label class="motion">
+      <input id="less-motion" type="checkbox">
+      Minder bewegen
+    </label>
+
+    <p class="note">Konijnen gebruiken de rig en animatieclips uit hun GLB. De omheining begrenst alleen hun korte route met een eenvoudige punt-in-polygooncontrole; het is geen fysische botsingssimulatie. Een open poort of onvolledig hek telt niet als gesloten verblijf.</p>
+    <p class="privacy">Deze proef bewaart alleen lokaal op dit apparaat, onder een eigen sleutel. De Steenwerf-voortgang wordt niet gelezen of gewijzigd.</p>
+  </aside>
+
+  <script type="module" src="./dierenwerf.js"></script>
+</body>
+</html>

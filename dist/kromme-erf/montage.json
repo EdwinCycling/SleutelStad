@@ -1,0 +1,142 @@
+[
+  {
+    "id": "deur",
+    "ix": 0,
+    "iz": 2,
+    "turn": 0,
+    "y": 0
+  },
+  {
+    "id": "raam",
+    "ix": 0,
+    "iz": -2,
+    "turn": 2,
+    "y": 0
+  },
+  {
+    "id": "hoek",
+    "ix": -1,
+    "iz": -2,
+    "turn": 2,
+    "y": 0
+  },
+  {
+    "id": "raam",
+    "ix": -1,
+    "iz": -1,
+    "turn": 3,
+    "y": 0
+  },
+  {
+    "id": "dakvlak",
+    "ix": -1,
+    "iz": -1,
+    "turn": 0,
+    "y": 3.2
+  },
+  {
+    "id": "hoek",
+    "ix": -1,
+    "iz": 2,
+    "turn": 3,
+    "y": 0
+  },
+  {
+    "id": "wand",
+    "ix": -1,
+    "iz": 1,
+    "turn": 3,
+    "y": 0
+  },
+  {
+    "id": "dakvlak",
+    "ix": -1,
+    "iz": 1,
+    "turn": 0,
+    "y": 3.2
+  },
+  {
+    "id": "vloer",
+    "ix": 0,
+    "iz": -1,
+    "turn": 0,
+    "y": 0
+  },
+  {
+    "id": "nok",
+    "ix": 0,
+    "iz": -1,
+    "turn": 0,
+    "y": 3.2
+  },
+  {
+    "id": "puntgevel",
+    "ix": 0,
+    "iz": -2,
+    "turn": 2,
+    "y": 3.2
+  },
+  {
+    "id": "hoek",
+    "ix": 1,
+    "iz": -2,
+    "turn": 1,
+    "y": 0
+  },
+  {
+    "id": "wand",
+    "ix": 1,
+    "iz": -1,
+    "turn": 1,
+    "y": 0
+  },
+  {
+    "id": "dakvlak",
+    "ix": 1,
+    "iz": -1,
+    "turn": 2,
+    "y": 3.2
+  },
+  {
+    "id": "hoek",
+    "ix": 1,
+    "iz": 2,
+    "turn": 0,
+    "y": 0
+  },
+  {
+    "id": "raam",
+    "ix": 1,
+    "iz": 1,
+    "turn": 1,
+    "y": 0
+  },
+  {
+    "id": "dakvlak",
+    "ix": 1,
+    "iz": 1,
+    "turn": 2,
+    "y": 3.2
+  },
+  {
+    "id": "vloer",
+    "ix": 0,
+    "iz": 1,
+    "turn": 0,
+    "y": 0
+  },
+  {
+    "id": "nok",
+    "ix": 0,
+    "iz": 1,
+    "turn": 0,
+    "y": 3.2
+  },
+  {
+    "id": "puntgevel",
+    "ix": 0,
+    "iz": 2,
+    "turn": 0,
+    "y": 3.2
+  }
+]

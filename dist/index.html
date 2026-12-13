@@ -1,0 +1,27 @@
+<!doctype html><html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Verken de eerste wijk van Sleutelstad."><title>Sleutelstad · De eerste wijk</title><link rel="stylesheet" href="./style.css">
+<body><main id="stage" tabindex="-1" aria-label="Sleutelstad, 3D-spel">
+<div id="world"></div><div class="vignette"></div>
+<div class="top" id="hud" hidden><div class="brand"><b>S<span>◆</span></b><small>SLEUTELSTAD<br><strong id="routeTag">01 / DE BIBLIOTHEEKSTRAAT</strong></small></div><div class="metrics"><span><small>B-PUNTEN</small><b id="score">0</b></span><span><small>SLEUTELS</small><b id="keys">0</b></span><span><small>FOUTEN</small><b id="errors">0</b></span></div></div>
+<div id="radar" class="radar" hidden><canvas id="map" width="228" height="228" aria-label="Radar rond je positie"></canvas><div>• OPDRACHT　◆ POORT　<span>● ZAKKENROLLER</span>　<span>▣ BOUWPLAATS</span></div></div>
+<div id="aim" hidden>·</div><div id="toast" role="status"></div>
+<button id="use" hidden>Interactie</button>
+<footer id="bar" hidden><span id="objective">Zoek de pc in de bibliotheek</span><button id="scan">◉ Radar <kbd>R</kbd></button><button id="pause">Pauze <kbd>Esc</kbd></button></footer>
+<div id="touch" hidden><button data-key="ArrowLeft" aria-label="Kijk links">↶</button><button data-key="w" aria-label="Vooruit">▲</button><button data-key="s" aria-label="Achteruit">▼</button><button data-key="ArrowRight" aria-label="Kijk rechts">↷</button></div>
+<section id="panel" class="veil"><div class="sheet" id="card">
+<div class="eyebrow">01 / DE BIBLIOTHEEKSTRAAT</div><h1>Sleutel<span>stad.</span></h1><p>Een stad vol geheimen. Stap binnen, lees het haltebord en vind de sleutel voor de volgende wijk.</p><div class="steps"><span>01　Verken de straat</span><span>02　Los opdrachten op</span><span>03　Open de wijk</span></div>
+<button class="primary" id="start">Verken de straat <span>↗</span></button>
+<div class="line"><button id="teacherMode">Maak een lesroute</button><button id="joinMode">Ik heb een lescode</button><a class="world-link" href="./stad.html">Stadsproef V5</a><a class="world-link" href="./wereld.html">Wereldproef ↗</a><a class="world-link" href="./catalogus.html">Bouwcatalogus</a><a class="world-link" href="./steenwerf.html">De Steenwerf</a> <a class="world-link" href="./dierenwerf.html">Kinderboerderijproef</a></div>
+<p class="hint">WASD lopen · pijltjes of slepen om rond te kijken · E gebruiken · R radar. Op aanraking gebruik je de knoppen.</p>
+</div></section>
+<dialog id="werf-dialog" aria-labelledby="werf-title">
+  <div class="eyebrow">DE STEENWERF / WINKEL</div>
+  <h2 id="werf-title">Welkom bij De Steenwerf</h2>
+  <p id="werf-task" role="status"></p>
+  <p><strong>Saldo: <span id="werf-balance"></span></strong></p>
+  <section class="werf-item" aria-label="Onderdelen te koop" tabindex="0"></section>
+  <a id="werf-to-yard" class="primary werf-door" href="./steenwerf.html?from=city">
+    Door de poort · Mijn bouwplaats →
+  </a>
+  <button id="werf-close" type="button">Terug naar de stad</button>
+</dialog>
+</main><script type="module" src="./game.js"></script></body></html>

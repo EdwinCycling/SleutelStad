@@ -1,0 +1,15 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+[build]
+  command = "node --test"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+# De webproef mag worden geopend met de link, maar is niet voor zoekmachines.
+# Dit is geen toegangsbeveiliging.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"

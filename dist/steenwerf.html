@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Verdien testdukaten en bouw zelf een huisje op De Steenwerf.">
+  <title>De Steenwerf · Sleutelstad</title>
+  <link rel="stylesheet" href="./steenwerf.css">
+</head>
+<body>
+  <canvas id="yard" tabindex="0"
+    aria-label="3D-bouwkavel van 500 bij 500 meter. Kies een onderdeel uit je voorraad en klik binnen het gemarkeerde poortvak om te plaatsen."></canvas>
+
+  <header class="topbar">
+    <a id="back-link" href="./">Terug naar Sleutelstad</a>
+    <a id="walk-erf" href="./kromme-erf/index.html">Wandel door Het Kromme Erf</a>
+    <span>BOUWPLAATS / DE STEENWERF</span>
+  </header>
+
+  <aside class="panel" id="builder-panel">
+    <div class="panel-tools" aria-label="Zijpaneelbediening">
+      <button id="panel-side" type="button" aria-label="Verplaats zijpaneel naar links" title="Zijpaneel naar links">↔</button>
+      <button id="panel-collapse" type="button" aria-expanded="true" aria-controls="builder-panel" aria-label="Klap zijpaneel in">Inklappen</button>
+    </div>
+    <small class="eyebrow">OPTIONELE PROEF</small>
+    <h1>De Steenwerf</h1>
+    <p>Verdien dukaten, koop bouwdelen en zet zelf een huisje in elkaar.</p>
+
+    <section class="parcel-card" aria-label="Kavelgegevens">
+      <small class="eyebrow">KAVEL · VERSIE 1.0.0</small>
+      <label class="parcel-name-control" for="parcel-name-input">Naam van je kavel
+        <input id="parcel-name-input" type="text" maxlength="80" value="Het Kromme Erf · De Steenwerf">
+      </label>
+      <button id="parcel-save-name" type="button">Bewaar kavelnaam</button>
+      <span id="parcel-meta">500 × 500 m · raster 1,2 m</span>
+      <p>Eerste bouwvak bij de poort: 24 × 24 m.</p>
+    </section>
+
+    <section class="balance">
+      <span>Testtegoed</span>
+      <strong id="balance">8 dukaten</strong>
+      <small>Alleen lokaal op dit apparaat. Geen betaling of account.</small>
+    </section>
+
+    <section class="job">
+      <h2>Proefopdracht</h2>
+      <p>Je levert drie kratten baksteen af. Je krijgt 12 dukaten per krat. Hoeveel verdien je?</p>
+      <div class="answers">
+        <button type="button" data-answer="24">24 dukaten</button>
+        <button type="button" data-answer="36">36 dukaten</button>
+        <button type="button" data-answer="42">42 dukaten</button>
+      </div>
+      <p id="job-status" role="status" aria-live="polite">De opdracht levert eenmalig 36 testdukaten op.</p>
+    </section>
+
+    <section>
+      <h2>Winkel</h2>
+      <p class="test-prices">Prijzen zijn tijdelijke testwaarden.</p>
+      <div id="store"></div>
+    </section>
+
+    <section>
+      <h2>Voorraad</h2>
+      <div id="stock" aria-live="polite"></div>
+    </section>
+
+    <section class="build">
+      <h2>Bouwen</h2>
+      <p id="selection" role="status" aria-live="polite">Kies een onderdeel uit je voorraad. Het amberkleurige vak is je eerste bouwplek bij de poort.</p>
+      <div class="controls">
+        <button id="rotate" type="button" disabled>Draai 90°</button>
+        <button id="move" type="button" disabled>Verplaats</button>
+        <button id="undo" type="button" disabled>Ongedaan maken</button>
+        <button id="remove" type="button" disabled>Verwijder en retourneer</button>
+        <button id="cancel" type="button" disabled>Annuleer selectie</button>
+      </div>
+      <label class="placed-label">Geplaatste bouwdelen <select id="placed-parts"><option value="">Selecteer een bouwdeel</option></select></label>
+      <output id="part-count">0 geplaatst</output>
+      <details>
+        <summary>Bouwtip</summary>
+        <p>De kavel start leeg. Kies een bouwdeel in je voorraad, bekijk de gekleurde preview en klik op een rastervak in het amberkleurige poortvak. Draai met R of de knop. Een rode preview past niet en kan niet worden geplaatst.</p>
+      </details>
+    </section>
+
+    <p id="status" class="status" role="status" aria-live="polite">
+      De kavel is klaar. Kies een bouwdeel uit de voorraad; klik binnen het amberkleurige poortvak om het te plaatsen.
+    </p>
+    <button id="reset" class="reset" type="button">Herstart alleen deze proef</button>
+  </aside>
+
+  <div class="hint">Klik binnen het amberkleurige poortvak · sleep om rond te kijken · R draait · Delete retourneert voorraad</div>
+
+  <script type="module" src="./steenwerf.js"></script>
+</body>
+</html>
