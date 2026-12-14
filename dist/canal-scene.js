@@ -461,6 +461,7 @@ export function mountCanal({T,scene,box,sign,mat,loadModel,gl,brickMat}){
   syncWaterlint(state,school,play){active.get(0)?.waterlint?.sync(state,school,play);},
   factories:()=>[...active.values()].flatMap(d=>d.area.factory?[d.area.factory]:[]),
   syncFactories(state){for(const d of active.values())d.factory?.sync(state);},
+  parisShops:()=>[...active.values()].flatMap(d=>d.area.paris?.shops??[]),
   stations:()=>[...active.values()].flatMap(d=>[d.station,...(d.area.paris?.stations??[]),d.area.factory?.station,d.area.factory?.yard?.station,d.area.waterlint?.station,d.area.parklus?.station,...(d.area.waterlint?.homes.map(h=>h.station)??[]),...(d.area.factory?.route?.stations??[])].filter(Boolean)),
   thieves:()=>[...active.values()].flatMap(d=>d.thief?[d.thief]:[]),
   animateThieves(dt,x,z,used=[]){

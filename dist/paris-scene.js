@@ -44,6 +44,26 @@ export function mountParis(plan,ctx){
   base.add(lbl);owned.push(lbl.geometry,lbl.material,lbl.material.map);
   obstacles?.push({x:station.x,z:station.z,radius:station.device==='bord'?.30:.40});
  }
+ for(const shop of plan.shops??[]){
+  const kiosk=new T.Group();kiosk.position.set(shop.x,0,shop.z-1.13);activities.add(kiosk);
+  const wood='#684c36',green='#315b50',cream='#d8c6a5';
+  const b=(...args)=>box(...args,false,kiosk);
+  b(0,.09,0,1.51,.18,.98,'#a89175');
+  b(0,.54,.28,1.36,.88,.39,green);
+  for(const x of [-.54,-.27,0,.27,.54])b(x,.53,.49,.024,.72,.034,'#42695a');
+  b(0,1.00,.31,1.59,.086,.57,wood);
+  b(0,1.12,-.36,1.37,1.96,.09,wood);
+  for(const x of [-.665,.665])b(x,1.39,.37,.09,1.51,.09,wood);
+  b(0,2.13,-.03,1.65,.14,1.15,green);
+  for(let i=0;i<8;i++){
+   const awning=b((i-3.5)*.212,1.99,.64,.217,.048,.53,i%2?green:cream);
+   awning.rotation.x=.22;
+  }
+  const marque=sign('DE STEENWERF',0,1.79,.435,1.18,.27,green);
+  kiosk.add(marque);owned.push(marque.geometry,marque.material,marque.material.map);
+  for(const x of [-.39,.43])b(x,1.08,-.10,.29,.12,.24,'#a78259');
+  obstacles?.push({x:shop.x,z:shop.z-1.22,radius:.58});
+ }
  let ticks=0;
  function animate(x,z,t){
   const rank=homes.map(b=>[b,Math.hypot(b.item.x-x,b.item.z-z)]).filter(([,d])=>d<22).sort((a,b)=>a[1]-b[1]);

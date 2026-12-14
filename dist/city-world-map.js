@@ -16,6 +16,7 @@ export function cityMapData(player,state){
  for(const {paris:p} of segments)for(const l of p?.landmarks??[])landmarks.push({...l,kind:'wijk',labelOffset:-10});
  for(const {parklus:p} of segments)for(const [kind,[x,z]] of p?.marks??[])if(kind==='park')landmarks.push({label:'Parklus',x,z,kind:'wijk',labelOffset:14});
  for(const {waterlint:w} of segments)if(w)landmarks.push({label:w.name,x:w.x,z:w.z,kind:'waterlint'});
+ for(const {paris:p} of segments)for(const shop of p?.shops??[])landmarks.push({...shop,label:'Steenwerf-filiaal · '+shop.name,kind:'shop'});
  const have=parkProgress(state.parklus);
  const barriers=PARKLUS_QUEST.filter(o=>o.key&&segments.some(s=>s.index===canalIndex(o.x)))
   .map(o=>({...o,open:have.includes(o.id)}));
@@ -34,6 +35,7 @@ export function cityMapMarkup(player,state){
  const poly=(ps,color,width)=>'<polyline points="'+ps.map(([x,z])=>point(x,z).join(',')).join(' ')+'" fill="none" stroke="'+color+'" stroke-width="'+width+'" stroke-linecap="round" stroke-linejoin="round"/>';
  const label=(x,z,name,selected=false,kind,offset)=>{
   const [px,py]=point(x,z);
+  if(kind==='shop')return '<g><title>'+xml(name)+'</title><path d="M'+px+','+(py-5)+' l5,5 -5,5 -5,-5 z" fill="#844c2b" stroke="#fff5da" stroke-width="1"/></g>';
   const marker=kind==='workshop'?'<rect x="'+(px-5)+'" y="'+(py-3.5)+'" width="10" height="7" rx="1" fill="#844c2b"/>':
    '<circle cx="'+px+'" cy="'+py+'" r="'+(selected?5:3.3)+'" fill="'+(selected?'#bf622c':'#183d37')+'"/>';
   const callout={workshop:[-13,18,'end'],gate:[15,5,'start'],square:[-13,-15,'end'],library:[15,5,'start'],waterlint:[-18,23,'end']}[kind];
@@ -91,5 +93,5 @@ export function cityMapMarkup(player,state){
   'Kaartenhuis: '+(hasKey?'kaartsleutel op zak.':'verdien de kaartsleutel bij de leestafel op de Boekenmarkt.'):
   'De kaart draait niet mee: ‘Jij’ laat zien waar je bent.';
 
- return '<svg viewBox="0 0 655 360" role="img" aria-label="Kaart met straten, bruggen, buurten en jouw positie"><rect width="655" height="360" rx="14" fill="#f3e7cc"/><g font-family="system-ui" font-size="12" font-weight="750">'+entry+block+annex+park+route+stations+alleyPins+gateMarks+entryLabels+(streetLabel?label(streetLabel[0],streetLabel[1],currentStreet.name,false,'wijk',17):'')+(sideLabel?label(...sideLabel,nearestSide.name):'')+(laneLabel?label(...laneLabel,CITY_LANE):'')+landmarks.map(a=>label(a.x,a.z,(a.kind==='workshop'?'Bouwplaats':a.label)+(a.locked?' · dicht':''),false,a.kind,a.labelOffset)).join('')+label(player.x,player.z,'Jij',true)+'</g></svg><p><strong>'+xml(note)+'</strong></p><p>'+(hasLoops?'Doorsteken verbinden de woonstraat met de Lindelaan. ':links.length?'De Lindelaan verbindt de wijken achter de gracht. ':'Je ziet het deel van de stad rond je heen. ')+(streets.length?'Groen: opgave. ':'')+(alleys.length?'Goud: vondst. Blauw: bestemmingen voor je vondst. ':'')+(barriers.length?'Rood: hek op slot. Groen blokje: hek open. ':'')+'Je bouwplaats bereik je via De Steenwerf, vóór de wijkpoort.</p>';
+ return '<svg viewBox="0 0 655 360" role="img" aria-label="Kaart met straten, bruggen, buurten en jouw positie"><rect width="655" height="360" rx="14" fill="#f3e7cc"/><g font-family="system-ui" font-size="12" font-weight="750">'+entry+block+annex+park+route+stations+alleyPins+gateMarks+entryLabels+(streetLabel?label(streetLabel[0],streetLabel[1],currentStreet.name,false,'wijk',17):'')+(sideLabel?label(...sideLabel,nearestSide.name):'')+(laneLabel?label(...laneLabel,CITY_LANE):'')+landmarks.map(a=>label(a.x,a.z,(a.kind==='workshop'?'Bouwplaats':a.label)+(a.locked?' · dicht':''),false,a.kind,a.labelOffset)).join('')+label(player.x,player.z,'Jij',true)+'</g></svg><p><strong>'+xml(note)+'</strong></p><p>'+(hasLoops?'Doorsteken verbinden de woonstraat met de Lindelaan. ':links.length?'De Lindelaan verbindt de wijken achter de gracht. ':'Je ziet het deel van de stad rond je heen. ')+(streets.length?'Groen: opgave. ':'')+(alleys.length?'Goud: vondst. Blauw: bestemmingen voor je vondst. ':'')+(barriers.length?'Rood: hek op slot. Groen blokje: hek open. ':'')+(landmarks.some(l=>l.kind==='shop')?'Bruine ruit: Steenwerf-filiaal. ':'')+'Je bouwplaats bereik je via De Steenwerf.</p>';
 }

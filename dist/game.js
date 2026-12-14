@@ -435,6 +435,7 @@ async function interactSchoolPark(object){
  }catch{showToast('De schoolserver is niet bereikbaar. Probeer opnieuw.');}
  finally{schoolParkBusy=false;}
 }
+const parisShopById=id=>typeof id==='string'&&id.startsWith('steenwerf-')?w.canal.parisShops().find(shop=>shop.id===id):null;
 function target(){
  const local=pickAddress(player.x,player.z,lesson===streetLesson,state);
  if(local)return local;
@@ -442,6 +443,7 @@ function target(){
  for(const [id,r] of residentsById)if(r.node.visible&&(r.id!=='sam'||gatePassable()))zones.push([id,r.node.position.x,r.node.position.z,r.seated?1.64:1.48]);
  for(const r of w.canal.residents())zones.push(['bewoner:'+r.id,r.node.position.x,r.node.position.z,1.64]);
  if(lesson===streetLesson){
+  if(!schoolMode)for(const s of w.canal.parisShops())zones.push([s.id,s.x,s.z,1.22]);
   for(const o of parkObjects())zones.push([o.id,o.x,o.z,o.kind==='gate'?1.56:1.04]);
   for(const h of w.canal.waterlintHomes())zones.push([h.door.id,h.door.x,h.door.z,.90]);
   for(const o of waterlintObjects())zones.push([o.id,o.x,o.z,1.02]);
@@ -479,6 +481,8 @@ async function schoolFactoryAction(id){
 function use(){
  if(mode!=='play')return;
  const selected=target();
+ const branch=!schoolMode&&parisShopById(selected);
+ if(branch){openWorkshop(branch);return;}
  const trail=getParkObject(selected);
  if(trail){if(schoolMode)void interactSchoolPark(trail);else interactPark(trail);return;}
  const home=getWaterlintHomeDoor(selected);
@@ -745,7 +749,8 @@ function purchaseCityPart(part) {
   const control=document.querySelector(`[data-shop-part="${part.id}"] button:not([disabled])`);
   if(control)control.focus({preventScroll:true});else $('werf-to-yard').focus({preventScroll:true});
 }
-function openWorkshop() {
+function openWorkshop(branch) {
+  $('werf-title').textContent=branch?'De Steenwerf · '+branch.name:'Welkom bij De Steenwerf';
   try { wallet=restoreWerfState(JSON.parse(storage.getItem(WERF_KEY) || 'null')); } catch {}
   refreshWorkshop();
   cityClock.setMenuOpen(true);
@@ -906,6 +911,7 @@ function gameplay(dt,live=true,pad=null){
  w.canal.syncHomeDoors(openWaterlintHomes);
  const k=target(), button=$('use');
  let caption=k?labels[k]:null, routeHint=false;
+ if(!schoolMode&&parisShopById(k))caption='Open De Steenwerf';
  const parkObject=getParkObject(k);if(parkObject)caption=parkCaption(parkObject,factoryProgress()?.parklus);
  const home=getWaterlintHomeDoor(k);
  if(home)caption=(openWaterlintHomes.has(home.id)?'Sluit ':'Open ')+home.name;

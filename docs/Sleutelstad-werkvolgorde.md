@@ -558,3 +558,5 @@ grachtstrook ligt.
 
 ### Groot Parijs
 De overgetrokken kern blijft behouden. Zes nieuwe wijken sluiten via doorlopende straten en lussen aan: Les Halles, Marais, Montmartre, Canal Saint-Martin, Faubourg des Ateliers en Jardin du Luxembourg. Buurtplekken (boeken, telefoon, tablet, borden) krijgen in een schoolles de gekozen onderwerpen via de centrale vraagselectie. In vrij spelen is er per plek een korte demonstratie-opdracht. De proefblokken uit de gevelkit zijn echte Blender-modellen en verschijnen alleen dichtbij; gevels op afstand gebruiken eenvoudige volumes. De twaalf ateliers hebben in deze ronde nog geen speelbare binnenkant.
+
+**Vaste wijkregel:** een speelwijk krijgt een goed bereikbaar filiaal van De Steenwerf, herkenbaar aan het groen-crème uithangbord en een bruine ruit op de kaart. Alle zes Parijse buurten gebruiken dezelfde winkel, saldo en voorraad; geen afzonderlijke wijkprijzen of testportemonnees in schoollessen. Pas dit ook toe bij volgende wijken.

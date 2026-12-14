@@ -111,5 +111,32 @@ with sync_playwright() as pw:
  page.get_by_role('button',name=s['back'],exact=True).click()
  checkpoint(f['doorX'],f['waterZ']+3.64,math.pi,.12)
  shot('Industriewijk-voorerf.png')
+ # Open every branch, and verify a purchase stays in the same wallet at the next.
+ shops=page.evaluate("async()=>{const {PARIS_SHOPS}=await import('/paris-districts.js');return PARIS_SHOPS;}")
+ bought=None
+ for i,shop in enumerate(shops):
+  checkpoint(shop['x'],shop['z'],0,.02)
+  expect(page.locator('#use')).to_contain_text('Open De Steenwerf')
+  if i==0:
+   shot('Parijs-Steenwerf-filiaal.png')
+  page.keyboard.press('e')
+  dialog=page.get_by_role('dialog',name='De Steenwerf · '+shop['name'])
+  expect(dialog).to_be_visible()
+  balance=dialog.locator('#werf-balance')
+  if i==0:
+   card=dialog.locator('[data-shop-part=blind]')
+   buy=card.get_by_role('button',name='Koop',exact=False)
+   before=int(balance.inner_text().split()[0])
+   price=int(buy.inner_text().split()[2])
+   buy.click()
+   expect(dialog.get_by_role('status')).to_contain_text('gekocht')
+   expect(balance).to_have_text(f'{before-price} dukaten')
+   bought=(balance.inner_text(),card.inner_text())
+  else:
+   assert balance.inner_text()==bought[0]
+   assert dialog.locator('[data-shop-part=blind]').inner_text()==bought[1]
+  dialog.get_by_role('button',name='Terug naar de stad').click()
+  expect(dialog).to_be_hidden()
+ print('Steenwerf: zes filialen geopend, aankoop bleef bewaard bij wisselen.')
  assert not errors,errors
  print('WebGL: trap beklommen, Les Halles doorgelopen, vraag beantwoord, Faubourg bezocht, ateliers gecontroleerd. Gevelbestanden geladen:',len(assets))

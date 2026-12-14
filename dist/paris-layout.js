@@ -1,4 +1,4 @@
-import {PARIS_DISTRICTS,PARIS_NORTH_WATER,PARIS_STATIONS} from './paris-districts.js';
+import {PARIS_DISTRICTS,PARIS_NORTH_WATER,PARIS_STATIONS,PARIS_SHOPS} from './paris-districts.js';
 import {curveSamples} from './bends.js';
 import {roadRibbonFaces} from './world-junction.js';
 
@@ -199,7 +199,7 @@ export function planParisSlice(west,east){
  });
  return {name:'Parijs',surfaces:sliced,ground:{west:Math.max(west,ext.west),east:Math.min(east,ext.east),north:ext.north,south:ext.south},buildings:PARIS_BUILDINGS.filter(within),plants:fixtures.filter(within),
   landmarks:[...Object.values(PARIS_LANDMARKS),...PARIS_DISTRICTS.map(d=>({...d.center,label:d.name}))].filter(within),
-  districts:PARIS_DISTRICTS.filter(d=>within(d.center)),stations:PARIS_STATIONS.filter(within),stairs:within(PARIS_STAIRS)?PARIS_STAIRS:null};
+  districts:PARIS_DISTRICTS.filter(d=>within(d.center)),stations:PARIS_STATIONS.filter(within),shops:PARIS_SHOPS.filter(within),stairs:within(PARIS_STAIRS)?PARIS_STAIRS:null};
 }
 export function parisDistrictAt(x,z){
  if(Math.abs(x-PARIS_STAIRS.x)<7.8&&z<=PARIS_STAIRS.start+2.7&&z>=-193)return PARIS_DISTRICTS.find(d=>d.id==='montmartre');

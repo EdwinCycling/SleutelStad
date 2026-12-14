@@ -1,6 +1,7 @@
 import {mkdirSync,writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {PARIS_EXTENT,PARIS_DISTRICTS,PARIS_NORTH_WATER,PARIS_LINKS,PARIS_ROADS,PARIS_SEINE,PARIS_STAIR_ROUTE,PARIS_LANDMARKS,PARIS_BUILDINGS} from '../dist/paris-layout.js';
+import {PARIS_SHOPS} from '../dist/paris-districts.js';
 import {CANAL,canalChunk} from '../dist/canal-layout.js';
 import {PARKLUS_LINKS,PARKLUS_ROADS,PARKLUS_WATER,PARKLUS_PARK_PATHS,PARK_MARKS} from '../dist/parklus.js';
 
@@ -155,5 +156,9 @@ for(const [i,l] of PARIS_LINKS.entries()){
 paris+=poly(parisPoint,PARIS_STAIR_ROUTE,'#426f5f',5);
 const [lx,lz]=parisPoint(-161.61,-177);
 paris+=text(lx+18,lz,'Trap naar Montmartre',{size:15,weight:700,halo:true});
-paris+=text(76,980,'Turkoois: Seine en kanaal   ·   Groen: plein, route of herkenningspunt   ·   Bruine stip: atelier',{size:16,fill:muted});
+for(const {x,z} of PARIS_SHOPS){
+ const [u,v]=parisPoint(x,z);
+ paris+='<path d="M'+u+','+(v-6)+' l6,6 -6,6 -6,-6 z" fill="#844c2b" stroke="#fff5da" stroke-width="1.5"/>';
+}
+paris+=text(76,980,'Turkoois: Seine en kanaal   ·   Groen: herkenningspunt   ·   Bruine stip: atelier   ·   Bruine ruit: De Steenwerf',{size:16,fill:muted});
 writeFileSync(resolve(dir,'Sleutelstad-Parijs-kaart.svg'),svg(1160,1012,paris));
