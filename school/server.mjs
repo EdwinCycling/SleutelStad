@@ -1,3 +1,6 @@
+import {parkProgress,useParkAction,recordParkSchoolQuestion} from '../dist/parklus-quest.js';
+import {WATERLINT_CHEST} from '../dist/waterlint-hunt.js';
+import {schoolPlaceLabel,cityPlaceWaiting,normalizeCityVisits,recordCityVisit,LETTERPERS_PC,LETTERPERS_BOOK,LETTERPERS_KEY,LETTERPERS_DOOR} from '../dist/school/city-places.js';
 import {createServer} from 'node:http';
 import {randomBytes,randomInt,randomUUID,timingSafeEqual} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
@@ -40,7 +43,7 @@ function statusOf(s,u,clock){
  if(expired(lesson,clock))return {status:'ended',reason:'De eindtijd van deze les is bereikt.'};
  const assigned=Array.isArray(r.questions)&&r.questions.length?r.questions:lesson.questions||[];
  const done=r.done||[];
- if(r.finishedAt||assigned.length&&done.length>=assigned.length)return {status:'complete',lesson:lesson.title,endsAt:r.endsAt||null,serverNow:clock,done:done.length,total:assigned.length,points:r.points||0,questions:[]};
+ if(r.finishedAt||assigned.length&&done.length>=assigned.length)return {status:'complete',lesson:lesson.title,endsAt:r.endsAt||null,serverNow:clock,done:done.length,total:assigned.length,points:r.points||0,cityVisits:normalizeCityVisits(r.cityVisits),letterpers:r.letterpers??null,waterlintChest:r.waterlintChest===true,parklus:parkProgress(r.parklus),questions:[]};
  if(lesson.pausedAt)return {status:'paused',lesson:lesson.title,reason:'Je docent heeft de les gepauzeerd.',done:done.length,total:assigned.length||lesson.drawCount||0,points:r.points||0,remainingMs:r.startedAt?Math.max(0,r.pausedRemainingMs??((r.endsAt||clock)-clock)):null,serverNow:clock};
  if(!r.startedAt)return {status:r.approvalUntil>clock?'approved':'waiting',lesson:lesson.title,deadlineAt:lesson.deadlineAt||null};
  if(r.endsAt<=clock)return {status:'ended',reason:'De speeltijd is voorbij.'};
@@ -48,7 +51,7 @@ function statusOf(s,u,clock){
  const remaining=assigned.filter(q=>!done.includes(q.id));
  const options=remaining.map(({id,title,station,subject,level,depth,type,choices,visual,hint})=>({id,title,station,subject,level,depth,type,choices: type==='match' ? choices.map(c=>c.split(' — ')[0]) : choices, ...(type==='match'?{matches:lookup(id).choices.map((c,i)=>({label:c.split(' — ')[1],code:String(i)})).sort((a,b)=>a.label.localeCompare(b.label,'nl'))}:{}),visual,canHint:!!hint&&lesson.hints}));
  return {status:remaining.length?'playing':'complete',lesson:lesson.title,endsAt:r.endsAt,deadlineAt:lesson.deadlineAt||null,serverNow:clock,
- done:done.length,total:assigned.length,points:r.points||0,questions:lesson.free?options:options.slice(0,1)};
+ done:done.length,total:assigned.length,points:r.points||0,cityVisits:normalizeCityVisits(r.cityVisits),letterpers:r.letterpers??null,waterlintChest:r.waterlintChest===true,parklus:parkProgress(r.parklus),questions:lesson.free?options:options.slice(0,1)};
 }
 function overview(s,u,clock,{short=false}={}){
  const school=s.school?{id:s.school.id,name:s.school.name}:demoSchool;
@@ -360,7 +363,7 @@ export function schoolServer({db: demoDb=schoolStore(),clock=nowFloor,firebase=n
      assert(!r.startedAt,'Deze les is al gestart.');
      if(!l.deadlineAt)assert(Number.isInteger(body.minutes)&&body.minutes>=1&&body.minutes<=l.minutes,'De speeltijd mag niet langer zijn dan de les.');
      Object.assign(r,{pin:String(randomInt(100000,1000000)),approvalUntil:Math.min(l.deadlineAt||Infinity,time+5*60_000),attempts:0,minutes:l.deadlineAt?Math.ceil((l.deadlineAt-time)/60_000):body.minutes});
-    }else if(action==='unlock'||action==='answer'||action==='hint'){
+    }else if(['unlock','answer','hint','factory-action','park-action'].includes(action)){
      assert(u.role==='student','Alleen leerlingen kunnen spelen.',403);
      const r=[...s.requests].reverse().find(x=>x.studentId===u.id);
      const l=r&&s.lessons.find(l=>l.id===r.lessonId&&acceptsPlay(l,time));
@@ -371,6 +374,25 @@ export function schoolServer({db: demoDb=schoolStore(),clock=nowFloor,firebase=n
       Object.assign(r,{startedAt:time,endsAt:l.deadlineAt||time+r.minutes*60_000,minutes:l.deadlineAt?Math.ceil((l.deadlineAt-time)/60_000):r.minutes,pin:'',approvalUntil:0,pausedTotalMs:0,pausedAt:0,pausedRemainingMs:null,liveEvents:[]});
      }else{
       assert(!l.pausedAt&&r.startedAt&&r.endsAt>time,'De les staat stil, de speeltijd is voorbij of je bent nog niet gestart.',403);
+      if(action==='park-action'){
+       const result=useParkAction(r.parklus,body.id,{school:true});
+       assert(result,'Dit voorwerp is niet beschikbaar.',409);
+       assert(result.kind!=='locked','Je hebt nog niet de juiste sleutel.',409);
+       r.parklus=result.next;
+       return {play:statusOf(s,u,time)};
+      }
+      if(action==='factory-action'){
+       const next=body.id===LETTERPERS_KEY&&r.letterpers==='ready'?'key':body.id===LETTERPERS_DOOR&&r.letterpers==='key'?'open':null;
+       assert(next,'Het archief is op slot. Kijk bij de oude computer.',409);
+       r.letterpers=next;
+       return {play:statusOf(s,u,time)};
+      }
+      const place=Object.hasOwn(body,'place')?body.place:null;
+      if(place!==null){
+       assert(schoolPlaceLabel(place),'Onbekende opdrachtplek.');
+       assert(place!==LETTERPERS_BOOK||r.letterpers==='open','Het archief is nog op slot.',409);
+       assert(!cityPlaceWaiting(r.cityVisits,place),'Kom later terug voor een nieuwe vraag.',409);
+      }
       const assigned=Array.isArray(r.questions)&&r.questions.length?r.questions:l.questions||[];
       const q=assigned.find(q=>q.id===body.id);
       assert(q&&!r.done.includes(q.id)&&(l.free||assigned.find(q=>!r.done.includes(q.id))?.id===q.id),'Die vraag is nu niet aan de beurt.',403);
@@ -380,13 +402,19 @@ export function schoolServer({db: demoDb=schoolStore(),clock=nowFloor,firebase=n
       pushLiveEvent(r,{at:time,kind:'answer',correct,subject:q.subject,level:q.level,title:q.title,pointsEarned:correct?q.level*10:0});
       if(!correct)return {correct:false,feedback:'Nog niet. Probeer het nog een keer.'};
       r.done.push(q.id);r.points+=q.level*10;
+      if(place){
+       r.cityVisits=recordCityVisit(r.cityVisits,place);
+       const park=recordParkSchoolQuestion(r.parklus,place);if(park.length)r.parklus=park;
+       if(place===WATERLINT_CHEST.id)r.waterlintChest=true;
+       if(place===LETTERPERS_PC&&!r.letterpers)r.letterpers='ready';
+      }
       if(r.done.length===assigned.length)r.finishedAt=time;
       const earned=s.earned??={};earned[u.id]=Math.min(1_000_000,(earned[u.id]||0)+q.level*4);
       return {correct:true,feedback:q.explanation,play:statusOf(s,u,time)};
      }
     }else assert(false,'Deze actie bestaat niet.',404);
     return overview(s,u,time);
-   },{bank:!['unlock','answer','hint'].includes(action)});
+   },{bank:!['unlock','answer','hint','factory-action','park-action'].includes(action)});
    if(r.denied)return json(400,{error:r.denied});
    json(200,r.person?{...r,identityMode:firebase?'firebase':'demo'}:r);
   }catch(e){if(!e.status)console.warn(e.message);

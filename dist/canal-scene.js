@@ -1,38 +1,63 @@
+import {mountParis} from './paris-scene.js';
+import {parisBlocks} from './paris-layout.js';
+import {PARKLUS_QUEST,parkBlocks} from './parklus-quest.js';
+import {mountParkQuest} from './parklus-quest-scene.js';
+import {homeBlocks} from './waterlint-homes.js';
+import {mountModernHouse} from './modern-house-scene.js';
+import {mountParklus} from './parklus-scene.js';
+import {mountWaterlint} from './waterlint-scene.js';
+import {mountFactory} from './factory-scene.js';
+import {GARDEN_STYLES,villageGardenPlants} from './village-gardens.js';
+import {canalHouseDesign,GABLE_PROFILES} from './canal-house-kit.js';
 import {pathDistance} from './city-side-streets.js';
 import {addFindModel} from './city-find-models.js';
 import {alleyRevisitRemaining,findStage} from './city-find-alleys.js';
-import {advancePatrol,makePatrol,npcGroundHeight} from './npc-navigation.js';
+import {advanceShortChase,makePatrol,makeShortChase,npcGroundHeight} from './npc-navigation.js';
 import {CITY_LANE} from './city-network.js';
-import {plant,animate,prune} from './stadsnatuur.js';
+import {plant,plantPatches,animate,prune} from './stadsnatuur.js';
 import {CANAL,canalActiveIndexes,canalGetChunk,canalCanWalk,canalQuarterAt} from './canal-layout.js';
 import {upFacingSurfaceTriangles} from './neighborhood-transition.js';
 import {bouwdoos} from './bouwdoos-manifest.js';
 import {mountCharacter} from './city-characters.js';
 import {fromPhoneHunt} from './city-phone-hunt.js';
-export function mountCanal({T,scene,box,sign,mat,loadModel,gl}){
+export function mountCanal({T,scene,box,sign,mat,loadModel,gl,brickMat}){
  const active=new Map();
  let signature='',phoneAvailable=false,lastNature=-Infinity;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const streets=['LINDENGRACHT','KLINKERKADE','HOFKADE','OUDE SINGEL','WERFGRACHT'];
  function put(index){
   const area=canalGetChunk(index),group=new T.Group(),owned=[];
-  const district={area,group,owned,obstacles:[],resident:null};active.set(index,district);scene.add(group);
+  const district={area,group,owned,obstacles:[],resident:null,houseLeaves:new Map()};active.set(index,district);scene.add(group);
   const surfaceGroups=new Map();
   for(const s of area.surfaces){
    const key=s.color+':'+s.layer;
    if(!surfaceGroups.has(key))surfaceGroups.set(key,{...s,faces:[],pos:[]});
    const batch=surfaceGroups.get(key);
    batch.faces.push(s.points.map(([x,z])=>[x,s.y,z]));
-   batch.pos.push(...upFacingSurfaceTriangles(s.points,s.y));
+   if(s.park||s.paris){
+    const triangles=T.ShapeUtils.triangulateShape(s.points.map(([x,z])=>new T.Vector2(x,z)),[]);
+    for(const [a,b,c] of triangles){
+     const p=s.points,ax=p[b][0]-p[a][0],az=p[b][1]-p[a][1],bx=p[c][0]-p[a][0],bz=p[c][1]-p[a][1];
+     for(const i of (az*bx-ax*bz>0?[a,b,c]:[a,c,b]))batch.pos.push(p[i][0],s.y,p[i][1]);
+    }
+   }else batch.pos.push(...upFacingSurfaceTriangles(s.points,s.y));
   }
   for(const {color,layer,faces,pos} of surfaceGroups.values()){
    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.computeVertexNormals();
    const surface=new T.Mesh(g,mat(color));surface.receiveShadow=true;surface.userData.groundFaces=faces;surface.userData.groundOrder=-99+layer*.1;group.add(surface);owned.push(g);
   }
   const b=(x,y,z,a,h,c,color)=>box(x,y,z,a,h,c,color,false,group);
+  if(area.factory)district.factory=mountFactory(area.factory,{T,group,owned,box,sign,loadModel,gl,brickMat});
+  if(area.waterlint)district.waterlint=mountWaterlint(area.waterlint,{T,group,owned,box,sign,loadModel,gl,mat,obstacles:district.obstacles});
+  if(area.parklus){
+   mountParklus(area.parklus,{T,group,owned,box,sign,loadModel,gl,obstacles:district.obstacles});
+   district.parkThings=PARKLUS_QUEST.filter(o=>o.x<=area.spine[0][0]&&o.x>area.spine.at(-1)[0]);
+   district.parkQuest=mountParkQuest(district.parkThings,{T,group,owned,box,mat,sign,obstacles:district.obstacles});
+  }
+  if(area.paris)district.paris=mountParis(area.paris,{T,group,owned,box,mat,sign,loadModel,gl,obstacles:district.obstacles});
   const {quarter:q,spine}=area, xLo=spine.at(-1)[0],xHi=spine[0][0];
   const adventure=area.network.find(street=>street.station),alley=area.network.find(street=>street.mission);
-  const zLo=q.z-q.depth-6.7,zHi=Math.max(Math.max(...spine.map(p=>p[1]))+10, alley?Math.max(...alley.points.map(p=>p[1]))+5:-Infinity);
+  const zLo=q.z-q.depth-6.7,zHi=Math.max(Math.max(...spine.map(p=>p[1]))+10, alley?Math.max(...alley.points.map(p=>p[1]))+5:-Infinity,area.factory?area.factory.back+2:-Infinity,area.waterlint?.extent[3]??-Infinity,...(area.parklus?.surfaces??[]).map(s=>Math.max(...s.points.map(p=>p[1]))+1.5));
   if(area.network.length){
    const laneZ=Math.min(...area.network.flatMap(l=>l.points.map(p=>p[1])))-(index>=3?44:4.5);
    b((xLo+xHi)/2,-.11,(laneZ+zLo+.5)/2,xHi-xLo,.20,zLo+.5-laneZ,'#8e9b75').castShadow=false;
@@ -49,14 +74,56 @@ export function mountCanal({T,scene,box,sign,mat,loadModel,gl}){
    for(let p=-2.84;p<=2.84;p+=.248)b(x,.071,z+p,2*half-.13,.008,.021,'#8e7862').castShadow=false;
   }
   for(const p of area.parcels){
-   const facade=['#b4785e','#bfa187','#b18b67','#b1a38b','#a67b71'][p.facade];
-   const width=index===0?2.40:2.40+((p.facade+p.roof)%2)*.38,depth=2.82+p.roof*.16;
+   if(p.architecture==='modern'){
+    const home=area.waterlint?.homes.find(h=>h.id===p.id);
+    const leaf=mountModernHouse(p,{T,group,owned,box,home});
+    if(leaf)district.houseLeaves.set(p.id,leaf);
+    continue;
+   }
+   const design=canalHouseDesign(p,index);
+   const facade=design?.brick??['#b4785e','#bfa187','#b18b67','#b1a38b','#a67b71'][p.facade];
+   const width=p.parcelWidth??(index===0?2.40:2.40+((p.facade+p.roof)%2)*.38),depth=p.parcelDepth??(2.82+p.roof*.16);
    const floors=Math.min(p.floors,2),height=3.2*floors;
-   b(p.x,height/2,p.z-(index===0?p.facing*.14:0),width,height,depth-(index===0?.18:0),facade);
+   const facadeRecess=(design?.kind||design?.row) ? .38 : 0;
+   // Leave the actual window and door recess visible in front of this solid shell.
+   b(p.x,height/2,p.z-p.facing*(facadeRecess?facadeRecess/2:index===0?.14:0),
+    width,height,depth-(facadeRecess|| (index===0?.18:0)),facade);
    const cap=b(p.x,height+.12,p.z,width+.16,.24,depth+.2,'#888071');
    const front=p.z+p.facing*(depth/2+.065);
-   const detailedFacade=index===0||p.street==='woonstraat'||p.street==='zijhof'||(adventure&&p.facing===-1);
-   const mainDetail=gl&&p.street!=='zijhof';
+   const detailedFacade=index===0||Boolean(design?.kind)||p.street==='woonstraat'||p.street==='zijhof'||(adventure&&p.facing===-1);
+   const mainDetail=gl&&!p.parkHouse&&p.street!=='zijhof'&&(!design?.kind||index===0);
+   if(design?.kind){
+    const points=GABLE_PROFILES[design.kind].map(([x,y])=>[x*width,y*design.rise]);
+    const shape=new T.Shape();
+    shape.moveTo(points[0][0],-.08);
+    for(const [x,y] of points)shape.lineTo(x,y);
+    shape.lineTo(points.at(-1)[0],-.08);shape.closePath();
+    const geometry=new T.ExtrudeGeometry(shape,{depth:.19,bevelEnabled:false,steps:1});
+    const gable=new T.Mesh(geometry,mat(facade));owned.push(geometry);
+    gable.position.set(p.x,height,front-p.facing*.02);
+    gable.rotation.y=p.facing===1?0:Math.PI;
+    gable.castShadow=true;gable.receiveShadow=true;gable.userData.renderRealGeometry=true;group.add(gable);
+    for(let i=1;i<points.length;i++){
+     const [a,y]=points[i-1],[c,h]=points[i],tail=Math.hypot(c-a,h-y);
+     const stone=b(p.x+(a+c)/2,height+(y+h)/2,front+p.facing*.10,tail+.024,.06,.24,design.trim);
+     stone.rotation.z=Math.atan2(h-y,c-a);
+    }
+    if(design.kind!=='lijstgevel'){
+     const at=front+p.facing*.205;
+     b(p.x,height+.55,at,.35,.47,.06,design.trim);
+     b(p.x,height+.56,at+p.facing*.041,.24,.34,.026,'#476260');
+     b(p.x,height+.56,at+p.facing*.062,.025,.34,.022,'#c7b3a0');
+     b(p.x,height+design.rise-.20,at,.10,.10,.28,'#4e493e');
+    }else b(p.x,height+.08,front+p.facing*.12,width+.06,.12,.27,design.trim);
+   }
+   if(design?.row){
+    b(p.x,.08,front+p.facing*.27,width-.13,.15,.57,design.sill);
+    b(p.x-width/2+.032,height/2,front+p.facing*.13,.045,height,.12,design.sill);
+    const gutter=b(p.x,height+.06,front+p.facing*.19,width,.075,.09,'#484f4c');
+    gutter.castShadow=false;
+    const pipe=b(p.x+width*.43,height/2,front+p.facing*.21,.066,height,.066,'#555855');
+    pipe.castShadow=false;
+   }
    if(p.street==='zijhof'){
     const threshold=b(p.x,.075,front+.18,1.58,.15,.39,'#9b8c76');
     threshold.castShadow=false;
@@ -72,11 +139,13 @@ export function mountCanal({T,scene,box,sign,mat,loadModel,gl}){
      }
     }
    }
-   if(detailedFacade){
-    const type=p.roof===1?'mansarde':'dakpannen', roof=bouwdoos.modules[type];
+   if(detailedFacade||design?.kind){
+    const type=design?.roof??(p.roof===1?'mansarde':'dakpannen'), roof=bouwdoos.modules[type];
     loadModel('bouwdoos/'+(mainDetail?roof.glb:roof.lite)).then(child=>{
      if(active.get(index)!==district)return;
-     child.position.set(p.x,height,p.z);child.scale.z=(depth+.20)/5.232;group.add(child);cap.visible=false;
+     child.position.set(p.x,height,p.z-(design?.kind?p.facing*.09:0));child.scale.x=width/2.4;child.scale.z=(depth+.20)/5.232;
+     if(design?.kind)child.scale.y=type==='platdak'?.38:.70;
+     group.add(child);cap.visible=false;
     }).catch(()=>{});
    }
    if(adventure&&p.facing===-1){
@@ -91,16 +160,22 @@ export function mountCanal({T,scene,box,sign,mat,loadModel,gl}){
     }
    }
    for(let n=0;n<floors;n++){
-    const type=p.door%3, id=n?(type===1?'balkon':'boven'):(type===0?'raam':type===1?'pui':'deur'),model=bouwdoos.modules[id];
+    const type=design?.row?2:p.door%3, id=n?(type===1?'balkon':'boven'):(type===0?'raam':type===1?'pui':'deur'),model=bouwdoos.modules[id];
     const y=n*3.2, fallback=[];
-    if(detailedFacade)b(p.x,y+1.60,front-p.facing*.12,1.52,1.62,.038,'#2e4d4d');
+    if(detailedFacade)b(p.x,y+1.60,front-p.facing*(facadeRecess ? .39 : .12),1.52,1.62,.038,'#2e4d4d');
     for(const dx of [-.54,.54]){
      fallback.push(b(p.x+dx,y+1.63,front,.65,1.15,.095,'#d7c8b1'));
      fallback.push(b(p.x+dx,y+1.65,front+p.facing*.06,.53,.98,.061,p.roof%2?'#8a9a91':'#7b8e86'));
     }
     if(detailedFacade)loadModel('bouwdoos/'+(mainDetail?model.glb:model.lite)).then(child=>{
      if(active.get(index)!==district)return;
-     child.position.set(p.x,y,front);child.rotation.y=p.facing===1?0:Math.PI;group.add(child);
+     child.position.set(p.x,y,front);child.rotation.y=p.facing===1?0:Math.PI;child.scale.x=width/2.4;
+     if(design?.row&&n===0)child.traverse(part=>{
+      if(part.isMesh&&/^Lak(?:\b|_)/i.test(part.material?.name??'')&&part.material?.color){
+       part.material=part.material.clone();part.material.color.set(design.door);owned.push(part.material);
+      }
+     });
+     group.add(child);
      for(const mesh of fallback)mesh.visible=false;
     }).catch(()=>{});
    }
@@ -167,7 +242,7 @@ export function mountCanal({T,scene,box,sign,mat,loadModel,gl}){
     part(0,1.06,0,.39,.61,.26,'#4d5267');part(0,1.54,0,.29,.30,.30,'#675d6f');
     for(const x of [-.11,.11])part(x,.40,0,.16,.80,.19,'#40505d');
     const [u,v]=patrol.waypoints[0];node.position.set(u,.086,v);
-    district.thief={id:patrol.id,node,actor:mountCharacter(node,proxy,'zakkenroller',{webgl:gl}),course:makePatrol(patrol.waypoints,patrol.speed)};
+    district.thief={id:patrol.id,node,chase:makeShortChase(),actor:mountCharacter(node,proxy,'zakkenroller',{webgl:gl}),course:makePatrol(patrol.waypoints,patrol.speed)};
    }
   }
   if(alley){
@@ -243,6 +318,24 @@ export function mountCanal({T,scene,box,sign,mat,loadModel,gl}){
    const [,zBack]=area.network.find(street=>street.kind==='woonstraat').points[3];
    plant(group,{kind:'woonstraat',n:index,x:(xLo+xHi)/2,z:zBack},gl);
   }
+  for(const plot of area.gardens){
+   const {x,z,width,depth,kind}=plot,style=GARDEN_STYLES[plot.style],shared=kind==='buurttuin';
+   const turf=b(x,.024,z,width,.049,depth,style.ground);turf.castShadow=false;
+   const bed=b(x+(shared?.18:0),.081,z,shared?width-.52:width-.11,.068,depth-.12,style.soil);bed.castShadow=false;
+   const curb=(u,v,a,c)=>{const edge=b(u,.075,v,a,.087,c,style.edge);edge.castShadow=false;};
+   for(const side of [-1,1]){
+    curb(x+side*(width/2-.039),z,.077,depth);
+    curb(x,z+side*(depth/2-.038),width,.075);
+   }
+   if(shared){
+    // Worn stepping stones and a low rural fence, not a barrier on the pavement.
+    for(let i=0;i<4;i++){const stone=b(x-width*.28+.034*(i%2),.061,z+(i-1.5)*.37,.37,.034,.26,i%2?'#b8aa93':'#a79a83');stone.rotation.y=(i-1.5)*.06;stone.castShadow=false;}
+    const back=z-depth/2+.12,wood='#857159';
+    for(const side of [-1,1])b(x+side*(width/2-.12),.32,back,.086,.63,.084,wood);
+    for(const y of [.23,.43])b(x,y,back,width-.19,.063,.049,'#a39175');
+   }
+  }
+  plantPatches(group,area.gardens.flatMap(villageGardenPlants),gl);
   const accent=q.kind==='hof'?'#6c5947':q.kind==='markt'?'#754d41':'#506451';
   for(const [k,[a,z0]] of q.entries.entries()){
    const xx=a+(k===0?.94:-.94),zz=z0-.65;
@@ -326,18 +419,21 @@ export function mountCanal({T,scene,box,sign,mat,loadModel,gl}){
   if(signature===next)return;
   signature=next;
   for(const [i,d] of active)if(!wanted.includes(i)){
-   d.resident?.node.userData.actor.dispose();d.thief?.actor.dispose();prune(d.group);scene.remove(d.group);for(const node of d.owned)node.dispose?.();active.delete(i);
+   d.paris?.dispose();d.resident?.node.userData.actor.dispose();d.thief?.actor.dispose();prune(d.group);scene.remove(d.group);for(const node of d.owned)node.dispose?.();active.delete(i);
   }
   for(const index of wanted)if(!active.has(index))put(index);
   lastNature=-Infinity;
  }
  return {
-  update,allows:(x,z,gate)=>gate&&canalCanWalk(x,z)&&![...active.values()].some(d=>d.obstacles.some(o=>Math.hypot(x-o.x,z-o.z)<o.radius+.22)),
+  update,allows:(x,z,gate,state,openHomes)=>gate&&canalCanWalk(x,z)&&![...active.values()].some(d=>d.factory?.blocks(x,z,state)||parisBlocks(d.area.paris,x,z)||parkBlocks(d.parkThings??[],x,z,state?.parklus)||d.area.waterlint?.homes.some(h=>homeBlocks(h,x,z,openHomes?.has(h.id)))||d.obstacles.some(o=>Math.hypot(x-o.x,z-o.z)<o.radius+.22)),
   animateNature(x,z,seconds){
    const t=reduced.matches?0:seconds;
    if(seconds-lastNature<1/(gl?24:10))return;
    lastNature=seconds;
-   for(const d of active.values())if(d.group.userData.garden)animate(d.group,x,z,t,gl);
+   for(const d of active.values()){
+    if(d.group.userData.garden)animate(d.group,x,z,t,gl);
+    d.factory?.animate(t);d.waterlint?.animate(t);d.paris?.animate(x,z,t);
+   }
   },
   alleyTargets(state,enabled=true){
    const targets=[];
@@ -357,14 +453,23 @@ export function mountCanal({T,scene,box,sign,mat,loadModel,gl}){
    }
    return targets;
   },
-  stations:()=>[...active.values()].flatMap(d=>d.station?[d.station]:[]),
+  parkThings:()=>[...active.values()].flatMap(d=>d.parkThings??[]),
+  syncParkQuest(progress,school){for(const d of active.values())d.parkQuest?.sync(progress,school);},
+  waterlintHomes:()=>active.get(0)?.area.waterlint?.homes??[],
+  syncHomeDoors(open){for(const [id,leaf] of active.get(0)?.houseLeaves??[])leaf.rotation.y=open.has(id)?1.36:0;},
+  waterlintActive:()=>Boolean(active.get(0)?.waterlint),
+  syncWaterlint(state,school,play){active.get(0)?.waterlint?.sync(state,school,play);},
+  factories:()=>[...active.values()].flatMap(d=>d.area.factory?[d.area.factory]:[]),
+  syncFactories(state){for(const d of active.values())d.factory?.sync(state);},
+  stations:()=>[...active.values()].flatMap(d=>[d.station,...(d.area.paris?.stations??[]),d.area.factory?.station,d.area.factory?.yard?.station,d.area.waterlint?.station,d.area.parklus?.station,...(d.area.waterlint?.homes.map(h=>h.station)??[]),...(d.area.factory?.route?.stations??[])].filter(Boolean)),
   thieves:()=>[...active.values()].flatMap(d=>d.thief?[d.thief]:[]),
-  animateThieves(dt,x,z){
+  animateThieves(dt,x,z,used=[]){
    for(const d of active.values()){
     const t=d.thief;if(!t)continue;
     const distance=Math.hypot(x-t.node.position.x,z-t.node.position.z);
-    if(distance>24)continue;
-    const step=advancePatrol(t.course,dt,(u,v)=>canalCanWalk(u,v)&&!d.obstacles.some(o=>Math.hypot(o.x-u,o.z-v)<o.radius+.25));
+    if(distance>24&&t.chase.phase==='patrol')continue;
+    const step=advanceShortChase(t.chase,t.course,dt,{x,z},(u,v)=>canalCanWalk(u,v)&&Math.hypot(x-u,z-v)>=.5&&
+     !d.obstacles.some(o=>Math.hypot(o.x-u,o.z-v)<o.radius+.25),!used.includes(t.id));
     t.node.position.set(step.x,npcGroundHeight(step.x,step.z,d.area.surfaces),step.z);
     if(step.speed>0)t.node.rotation.y=Math.atan2(step.dx,step.dz);
     t.actor.update(dt,{distance,speed:step.speed});

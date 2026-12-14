@@ -19,6 +19,9 @@ def record(target, namespace, item, source):
 for item in city['items']:
     target = {'personages':'Personages', 'straat': 'Stad en straten', 'groen': 'Flora en fauna', 'dieren': 'Flora en fauna'}.get(item['family'], 'Gebouwen en interieur')
     record(target, 'stad', item, 'dist/catalogus/index.json')
+paris = json.loads((dist / 'models/paris/manifest.json').read_text())
+for item in paris['assets'].values():
+    record('Gebouwen en interieur', 'parijs', item, 'dist/models/paris/manifest.json')
 for id, item in farm['assets'].items():
     record('Kinderboerderij', 'erf', {**item, 'id': id, 'name': id.replace('-', ' '), 'source': farm['source']}, 'dist/models/dierenwerf/manifest.json')
 for id, name, ports in (('pad-recht','Rechte padtegel',['W','E']),('pad-hoek','Bochttegel',['W','N'])):

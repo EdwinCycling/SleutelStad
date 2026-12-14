@@ -1,3 +1,9 @@
+import {parisHeight} from './paris-layout.js';
+import {PARKLUS_QUEST,parkProgress,parkCaption,parkVisible,useParkAction} from './parklus-quest.js';
+import {inWaterlintHome,atWaterlintThreshold} from './waterlint-homes.js';
+import {WATERLINT_CHEST,waterlintTargets,useWaterlintFind} from './waterlint-hunt.js';
+import {schoolPlaceLabel,cityPlaceWaiting,LETTERPERS_KEY} from './school/city-places.js';
+import {factoryRouteActions,useFactoryRoute} from './factory-route.js';
 import {alleyQuestion,noteOtherCityQuestion,useAlleyFind} from './city-find-alleys.js';
 import {sideStreetTheft} from './city-adventure-streets.js';
 import {seedFarmProfile,FARM_PLAYER} from './steenwerf-boerderij.js';
@@ -14,7 +20,7 @@ import {
 import {cityAllowsPoint,cityDistrict,TRAMREMISE,TRAM_SURFACES,ARRIVAL_SURFACES} from './neighborhood-transition.js';
 import {makeWorld} from './world.js';
 import {PHONE_HUNT,fromPhoneHunt,phoneHuntStep,phoneHuntTarget} from './city-phone-hunt.js';
-import {advancePatrol,boxAtNPC,makePatrol,npcGroundHeight} from './npc-navigation.js';
+import {advancePatrol,advanceShortChase,boxAtNPC,makePatrol,makeShortChase,npcClearSegment,npcGroundHeight} from './npc-navigation.js';
 import {allowTestGateSetting,GATE_TEST_KEY,testGateApproach,testGateIsPassable} from './city-test-gates.js';
 import {CITY_ADDRESSES,pickAddress,doorBlocks,assigned,solveAddress} from './city-addresses.js';
 import { RADAR_POST, isRoundObstacle } from './neighborhood-fixtures.js';
@@ -37,11 +43,11 @@ function tickSchoolTime(){
  const display=left?Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):'Tijd voorbij';
  if(schoolTimeText.textContent!==display)schoolTimeText.textContent=display;
 }
-const schoolPlaces={pc:'de bibliotheek-pc',wall:'het wandscherm',bus:'de bushalte',office:'het Stadsatelier',home:'het Lindehuis',market:'de Boekenmarkt',maproom:'het Kaartenhuis'};
+const factoryProgress=()=>schoolMode?schoolPlay:state;
 async function checkSchool(){
  const r=await fetch('/school/api/view',{cache:'no-store'});
  const v=await r.json();
- if(!r.ok||v.person?.role!=='student'||!(v.play?.status==='playing'||mode==='school-task'&&v.play?.status==='complete')){location.replace('/school/mijn-school.html');return false;}
+ if(!r.ok||v.person?.role!=='student'||!['playing','complete'].includes(v.play?.status)){location.replace('/school/mijn-school.html');return false;}
  schoolPlay=v.play;
  schoolTimerSample=schoolPlay.status==='playing'&&schoolPlay.deadlineAt?{remaining:Math.max(0,schoolPlay.endsAt-schoolPlay.serverNow),sampledAt:performance.now()}:null;
  if(schoolTime)schoolTime.hidden=!schoolTimerSample;
@@ -49,7 +55,10 @@ async function checkSchool(){
  return true;
 }
 function schoolTask(place){
- if(!schoolPlay?.questions.some(q=>q.station===place)){showToast('Hier wacht geen opdracht. Je volgende opdracht: '+schoolPlaces[schoolPlay?.questions[0]?.station]);return;}
+ if(!schoolPlaceLabel(place))return;
+ if(schoolPlay?.status==='complete'){showToast('Je hebt alle vragen van deze les beantwoord.');return;}
+ if(cityPlaceWaiting(schoolPlay?.cityVisits,place)){showToast('Kom later terug voor een nieuwe vraag.');return;}
+ if(!schoolPlay?.questions?.length){showToast('Hier wacht nu geen opdracht.');return;}
  change('school-task');
  const card=$('card');
  card.innerHTML='<a href="/school/mijn-school.html">Terug naar mijn school</a><button type="button" id="school-close">Verder in de stad</button><iframe title="Opdracht van je school" id="school-task-frame"></iframe>';
@@ -79,7 +88,7 @@ try{w=makeWorld($('world'));}catch(e){$('start').disabled=true;$('card').querySe
 
 const spawn={x:-8.1,z:4.7,y:1.67,yaw:0,pitch:0}, input=new Set(), player={...spawn};
 let cityPosition=null,positionChanged=false;
-let currentDistrict='bibliotheekstraat',openAddresses=new Set();
+let currentDistrict='bibliotheekstraat',openAddresses=new Set(),openWaterlintHomes=new Set();
 const localGateSetting=allowTestGateSetting(location.hostname);
 let autoGates=false,temporaryGateOpen=false;
 try{autoGates=localGateSetting&&sessionStorage.getItem(GATE_TEST_KEY)==='1';}catch{}
@@ -91,7 +100,7 @@ const worldMapDialog=$('city-world-map');
 function openCityWorldMap(){
  if(mode!=='play'||worldMapDialog.open)return;
  input.clear();dragging=null;cityClock.setMenuOpen(true);
- $('city-world-map-body').innerHTML=cityMapMarkup(player,state);
+ $('city-world-map-body').innerHTML=cityMapMarkup(player,schoolMode?{...state,parklus:schoolPlay?.parklus}:state);
  worldMapDialog.showModal();
 }
 worldMapDialog.addEventListener('close',()=>{cityClock.setMenuOpen(false);input.clear();$('stage').focus({preventScroll:true});});
@@ -138,10 +147,18 @@ cityEntry.type='button';cityEntry.className='ss-button ss-button-primary ss-city
 cityEntry.setAttribute('aria-label','Mijn stad: spullen, opdrachten en voortgang');
 if(!schoolMode)document.querySelector('.metrics')?.append(cityEntry);
 
+const parkOverview=()=>{
+ const have=parkProgress(state.parklus);
+ if(lesson!==streetLesson||(!have.length&&!w.canal.parkThings().length))return [];
+ return PARKLUS_QUEST.filter(o=>o.key||o.schoolLabel).map(o=>({
+  id:o.id,title:o.label,subject:'Speurtocht',level:o.kind==='mailbox'?2:1,station:'Parklus',
+  done:have.includes(o.id),available:!o.key||have.includes(o.key),hintEnabled:false,reward:o.reward??0
+ }));
+};
 const cityPanel=mountMyCity({clock:cityClock,profileEnabled:profiles.enabled,profileName:()=>profiles.current?.name||'',onSwitchProfile:()=>{cityClock.setPlaying(false);flushCityPosition();profiles.clear();mode='title';positionChanged=false;titleScreen();},onOpen:()=>{input.clear();dragging=null;},onClose:()=>{input.clear();dragging=null;},getSnapshot:()=>{
   try{wallet=restoreWerfState(JSON.parse(storage.getItem(WERF_KEY)||'null'));}catch{}
   const open=todo();const openIds=new Set(open.map(q=>q.id));
-  return {wallet,assignments:questions.map(q=>({id:q.id,title:q.title,subject:q.subject,level:q.level,station:q.station,done:completed.has(q.id),available:openIds.has(q.id),next:open[0]?.station,hintEnabled:Boolean(lesson.hints&&q.hint),reward:q.level*10})).concat(lesson===streetLesson?CITY_ADDRESSES.map(a=>({...a.case,station:a.label+' · '+a.device,done:assigned(state,a.case),available:a.id==='office'||gatePassable(),hintEnabled:lesson.hints})):[]).concat(lesson===streetLesson?MARKET_CASES.map(q=>({...q,station:'Boekenmarkt · leestafel',done:assigned(state,q),available:state.open,hintEnabled:lesson.hints})):[]).concat(lesson===streetLesson&&state.phoneHunt?[{id:PHONE_HUNT.id,title:state.phoneHunt===2?PHONE_HUNT.title:'Breng de telefoon naar de boekenkraam',subject:'Speurtocht',level:1,station:'Boekenmarkt',done:state.phoneHunt===2,available:true,reward:PHONE_HUNT.reward}]:[]),time:cityClock.read()};
+  return {wallet,assignments:questions.map(q=>({id:q.id,title:q.title,subject:q.subject,level:q.level,station:q.station,done:completed.has(q.id),available:openIds.has(q.id),next:open[0]?.station,hintEnabled:Boolean(lesson.hints&&q.hint),reward:q.level*10})).concat(lesson===streetLesson?CITY_ADDRESSES.map(a=>({...a.case,station:a.label+' · '+a.device,done:assigned(state,a.case),available:a.id==='office'||gatePassable(),hintEnabled:lesson.hints})):[]).concat(lesson===streetLesson?MARKET_CASES.map(q=>({...q,station:'Boekenmarkt · leestafel',done:assigned(state,q),available:state.open,hintEnabled:lesson.hints})):[]).concat(lesson===streetLesson&&state.phoneHunt?[{id:PHONE_HUNT.id,title:state.phoneHunt===2?PHONE_HUNT.title:'Breng de telefoon naar de boekenkraam',subject:'Speurtocht',level:1,station:'Boekenmarkt',done:state.phoneHunt===2,available:true,reward:PHONE_HUNT.reward}]:[]).concat(parkOverview()),time:cityClock.read()};
 }});
 cityEntry.addEventListener('click',()=>cityPanel.open());
 window.addEventListener('storage',event=>{if(event.key===profiles.keyFor(WERF_KEY)){try{wallet=restoreWerfState(JSON.parse(event.newValue||'null'));}catch{}cityEntry.textContent=cityStatus();}});
@@ -157,14 +174,14 @@ function sync(){
  $('objective').textContent=lesson===streetLesson&&state.phoneHunt===1?'Breng de telefoon naar de Boekenmarkt · gebruik de radar':gatePassable()?(player.x<w.canal.entryX?(w.canal.quarterAt(player.x,player.z)?w.canal.quarterAt(player.x,player.z).name+' · twee doorgangen terug naar de kade':'Verken de Lindengracht · terug via Wisselplein'):cityDistrict(player.z)==='tramremise'?(state.open?'Verken de Tramremise · routeoverzicht bij het eindpunt':'Verken de Tramremise · ga via Wisselplein naar de Lindengracht'):'Loop door naar de Tramremise'):state.stolen?'Haal je sleutel terug bij het bankje':state.done?'Gebruik je sleutel bij de wijkpoort':((state.step+1)+'/'+questions.length+' · '+nextText());
  if(schoolMode&&schoolPlay){
   $('score').textContent=schoolPlay.points;
-  $('objective').textContent='Schoolles · Ga naar '+(schoolPlaces[schoolPlay.questions[0]?.station]||'je opdracht');
+  $('objective').textContent=schoolPlay.status==='complete'?'Les afgerond · Je kunt nog rondlopen':'Schoolles · Zoek een opdrachtplek in de stad';
  }
  w.stash.visible=state.stolen;w.canal.setPhoneAvailable(lesson===streetLesson&&!state.phoneHunt);
 }
 function start(l=streetLesson){
  cityClock.activity();lesson=l;questions=l.questions;completed.clear();const routeSave=loadRouteSave(storage,lesson);for(const id of routeSave.completed)completed.add(id);shopNudgePending=shouldNudgeCityShop({streetRoute:l===streetLesson,rewardDone:wallet.cityRewardDone,completedCount:completed.size});hintsSeen.clear();
  $('routeTag').textContent=l===streetLesson?'01 / DE BIBLIOTHEEKSTRAAT':'GROEP '+l.group+' · CA. '+l.minutes+' MIN';
- openAddresses.clear();temporaryGateOpen=false;state=routeSave.game?Object.assign(fresh(),routeSave.game):fresh();if(!routeSave.game)state.step=completed.size;if(!routeSave.game&&state.step===questions.length)earn(state,questions.length);if(routeSave.legacy)state.scoreKnown=false;bonus=routeSave.game?routeSave.bonus||0:0;restoreCityPosition(routeSave);if(routeSave.legacy)saveLessonState();input.clear();currentDistrict='bibliotheekstraat';sync();change('play');scan();
+ openAddresses.clear();openWaterlintHomes.clear();temporaryGateOpen=false;state=routeSave.game?Object.assign(fresh(),routeSave.game):fresh();if(!routeSave.game)state.step=completed.size;if(!routeSave.game&&state.step===questions.length)earn(state,questions.length);if(routeSave.legacy)state.scoreKnown=false;bonus=routeSave.game?routeSave.bonus||0:0;restoreCityPosition(routeSave);if(routeSave.legacy)saveLessonState();input.clear();currentDistrict='bibliotheekstraat';sync();change('play');scan();
  if(cityPosition)gameplay(0,false);
  if(!cityPosition||state.phoneHunt===1)showToast(lesson===streetLesson&&state.phoneHunt===1?PHONE_HUNT.clue:nextText()+'.',state.phoneHunt===1?12:4.4);
 }
@@ -220,7 +237,7 @@ function pause(){
 const dist=(x,z)=>Math.hypot(player.x-x,player.z-z);
 const publicGround=[...ARRIVAL_SURFACES,...TRAM_SURFACES];
 const patrols=[
- {node:w.thief,course:makePatrol([[.68,-9.22],[1.76,-10.28],[1.16,-12.1],[-.64,-13.1],[-1.27,-10.64]],1.37)},
+ {node:w.thief,chase:makeShortChase(),course:makePatrol([[.68,-9.22],[1.76,-10.28],[1.16,-12.1],[-.64,-13.1],[-1.27,-10.64]],1.37)},
  ...w.residents.filter(r=>!r.seated).map(r=>({node:r.node,course:makePatrol(r.path,r.speed),resident:r}))
 ];
 const residentsById=new Map(w.residents.map(r=>['bewoner:'+r.id,r]));
@@ -230,14 +247,16 @@ function npcFixedOverlap(x,z){
 }
 const observePeople=localGateSetting&&new URLSearchParams(location.search).get('testpersonen')==='1';
 function moveCityPeople(dt){
- for(const {node,course,resident} of patrols){
-  const step=advancePatrol(course,resident?.pauseUntil>now?0:dt,(x,z)=>{
+ for(const {node,course,resident,chase} of patrols){
+  const walkable=(x,z)=>{
    if(!cityAllowsPoint(x,z,resident?.id==='sam'||gatePassable()))return false;
-   if(npcFixedOverlap(x,z))return false;
+   if(npcFixedOverlap(x,z)||CITY_ADDRESSES.some(a=>doorBlocks(a.door,x,z,openAddresses.has(a.id))))return false;
    if(patrols.some(a=>a.node!==node&&Math.hypot(x-a.node.position.x,z-a.node.position.z)<.55))return false;
    if(Math.hypot(x-player.x,z-player.z)<.50)return false;
    return true;
-  });
+  };
+  const step=chase?advanceShortChase(chase,course,dt,player,walkable,!state.hit):
+   advancePatrol(course,resident?.pauseUntil>now?0:dt,walkable);
   node.position.set(step.x,npcGroundHeight(step.x,step.z,publicGround),step.z);
   if(step.speed){
    const angle=Math.atan2(step.dx,step.dz),delta=angle-node.rotation.y;
@@ -257,9 +276,9 @@ function moveCityPeople(dt){
  if(observePeople)$('world').dataset.kadeProef=JSON.stringify(quay.map(r=>({
   id:r.id,x:r.node.position.x,y:r.node.position.y,z:r.node.position.z,yaw:r.node.rotation.y,motion:r.node.userData.actor.motion
  })));
- if(observePeople)$('world').dataset.npcProef=JSON.stringify(patrols.map(({node,resident})=>{
+ if(observePeople)$('world').dataset.npcProef=JSON.stringify(patrols.map(({node,resident,chase})=>{
   const {x,y,z}=node.position;
-  return {id:resident?.id??'dief',x,y,z,ground:npcGroundHeight(x,z,publicGround),overlap:npcFixedOverlap(x,z)};
+  return {id:resident?.id??'dief',x,y,z,ground:npcGroundHeight(x,z,publicGround),overlap:npcFixedOverlap(x,z),phase:chase?.phase};
  }));
 }
 const getAlleyTarget=id=>typeof id==='string'&&id.startsWith('steegvondst-')?w.canal.alleyTargets(state).find(s=>s.id===id):null;
@@ -305,6 +324,117 @@ function interactAlleyFind(target,answer){
  $('leave').onclick=closePrompt;$('alley-back').onclick=closePrompt;$('alley-back').focus();
 }
 const getStreetStation=id=>typeof id==='string'&&id.startsWith('straat-')?w.canal.stations().find(s=>s.id===id):null;
+function findFactoryAction(id){
+ for(const f of w.canal.factories()){
+  const action=factoryRouteActions(f.route,factoryProgress()).find(a=>a.id===id);
+  if(action)return {f,action};
+ }
+}
+function getWaterlintHomeDoor(id){
+ return typeof id==='string'&&id.startsWith('deur-waterlint-')?w.canal.waterlintHomes().find(h=>h.door.id===id):null;
+}
+function stationReachable(station){
+ const home=w.canal.waterlintHomes().find(h=>h.station===station);
+ if(home)return inWaterlintHome(home,player.x,player.z);
+
+ const f=w.canal.factories().find(p=>p.station===station||p.route?.stations.includes(station));
+ if(!f)return true;
+ return player.x>f.left&&player.x<f.right&&player.z>f.front&&player.z<f.back&&
+  ![...(f.route?.walls??[]).map(b=>b.z)].some(z=>(player.z-z)*(station.z-z)<0);
+}
+const waterlintObjects=()=>w.canal.waterlintActive()?waterlintTargets(state,schoolMode):[];
+const getWaterlintObject=id=>typeof id==='string'&&id.startsWith('waterlint-')?waterlintObjects().find(o=>o.id===id):null;
+function interactWaterlint(id,answer){
+ const before=state.waterlint,score=state.score,result=useWaterlintFind(state,id,answer,profiles.current?.name);
+
+ if(!result)return;
+ if(result.kind==='locked'){showToast('De brugwachterskist zit op slot. Zoek in de wijk naar een koperen sleutel.',8);return;}
+ if(result.kind==='wrong'){
+  const option=$('card').querySelector('[data-waterlint-answer="'+answer+'"]');
+  if(option)option.disabled=true;
+  $('waterlint-feedback').textContent='Nog niet. Reken eerst de volle zakjes uit.';
+  $('card').querySelector('[data-waterlint-answer]:not(:disabled)')?.focus();return;
+ }
+ if(result.kind==='quiz'){
+  change('puzzle');
+  const q=result.question;
+  $('card').innerHTML=screenHeader('Waterlint','Opdracht')+'<div class="screen-content"><h2>De brugwachterskist</h2><p>'+esc(q.prompt)+
+   '</p><div class="answers">'+q.answers.map((a,i)=>'<button data-waterlint-answer="'+i+'">'+a+'</button>').join('')+
+   '</div><p role="status" id="waterlint-feedback"></p></div>';
+  $('leave').onclick=closePrompt;
+  $('card').querySelectorAll('[data-waterlint-answer]').forEach((el,i)=>el.onclick=()=>interactWaterlint(id,i));
+  $('card').querySelector('[data-waterlint-answer]')?.focus();return;
+ }
+ if(!saveLessonState()){
+  if(before)state.waterlint=before;else delete state.waterlint;
+  state.score=score;showToast('Opslaan lukt niet. Probeer opnieuw.');return;
+ }
+ sync();w.canal.syncWaterlint(state,false);
+ change('puzzle');
+ $('card').innerHTML=screenHeader('Waterlint','Vondst')+'<div class="screen-content"><h2>'+
+  esc(result.kind==='open'?'De penning van de brugwachter':result.found.label)+'</h2><p>'+
+  esc(result.kind==='open'?'Je hebt de kist geopend en de buurtpenning gevonden. +'+result.found.reward+' B-punten.':result.found.clue)+
+  '</p><div class="line"><button class="primary" id="waterlint-back">Terug naar de wijk</button></div></div>';
+ $('leave').onclick=closePrompt;$('waterlint-back').onclick=closePrompt;$('waterlint-back').focus();
+}
+const parkObjects=()=>w.canal.parkThings().filter(o=>parkVisible(o,factoryProgress()?.parklus,schoolMode));
+const getParkObject=id=>typeof id==='string'&&id.startsWith('parklus-')?parkObjects().find(o=>o.id===id):null;
+function parkCard(title,message){
+ change('puzzle');
+ $('card').innerHTML=screenHeader('Parklus','Vondst')+'<div class="screen-content"><h2>'+esc(title)+'</h2><p>'+esc(message)+
+  '</p><div class="line"><button class="primary" id="park-back">Verder in het park</button></div></div>';
+ $('leave').onclick=closePrompt;$('park-back').onclick=closePrompt;$('park-back').focus();
+}
+function interactPark(object,answer){
+ const before=state.parklus,score=state.score;
+ const result=useParkAction(before,object.id,{answer,seed:profiles.current?.name});
+ if(!result)return;
+ if(result.kind==='locked'){
+  showToast('Dit hek zit op slot. '+object.fallback,8);return;
+ }
+ if(result.kind==='wrong'){
+  const option=$('card').querySelector('[data-park-answer="'+answer+'"]');
+  if(option)option.disabled=true;
+  $('park-feedback').textContent='Nog niet. Bekijk de aanwijzing nog eens.';
+  $('card').querySelector('[data-park-answer]:not(:disabled)')?.focus();return;
+ }
+ if(result.kind==='quiz'){
+  change('puzzle');
+  const q=result.q;
+  $('card').innerHTML=screenHeader(object.label,'Opdracht')+'<div class="screen-content"><h2>'+esc(q.title)+'</h2><p>'+esc(q.prompt)+
+   '</p><div class="answers">'+q.answers.map((a,i)=>'<button data-park-answer="'+i+'">'+esc(a)+'</button>').join('')+
+   '</div><p role="status" id="park-feedback"></p></div>';
+  $('leave').onclick=closePrompt;$('card').querySelectorAll('[data-park-answer]').forEach((el,i)=>el.onclick=()=>interactPark(object,i));
+  $('card').querySelector('[data-park-answer]')?.focus();return;
+ }
+ state.parklus=result.next;
+ if(result.kind==='correct')state.score+=object.reward;
+ if(!saveLessonState()){
+  state.score=score;if(before)state.parklus=before;else delete state.parklus;
+  showToast('Opslaan lukt niet. Probeer opnieuw.');return;
+ }
+ sync();w.canal.syncParkQuest(state.parklus,false);
+ if(result.kind==='opened'){showToast(object.label+' open. Je kunt erdoor.',6);return;}
+ if(result.kind==='correct'){parkCard(object.kind==='mailbox'?'Zilveren sleutel gevonden':'Kompasproef gelukt',result.q.explanation+' +'+object.reward+' B-punten.');return;}
+ parkCard(object.label,object.clue);
+}
+let schoolParkBusy=false;
+async function interactSchoolPark(object){
+ if(object.schoolLabel){schoolTask(object.id);return;}
+ if(schoolParkBusy)return;
+ const result=useParkAction(schoolPlay?.parklus,object.id,{school:true});
+ if(!result)return;
+ if(result.kind==='locked'){showToast('Dit hek zit op slot. '+object.fallback,8);return;}
+ schoolParkBusy=true;
+ try{
+  const response=await fetch('/school/api/park-action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:object.id})});
+  const payload=await response.json();
+  if(!response.ok){showToast(payload.error);return;}
+  schoolPlay=payload.play;w.canal.syncParkQuest(schoolPlay.parklus,true);
+  showToast(result.kind==='opened'?object.label+' open. Je kunt erdoor.':object.clue,9);
+ }catch{showToast('De schoolserver is niet bereikbaar. Probeer opnieuw.');}
+ finally{schoolParkBusy=false;}
+}
 function target(){
  const local=pickAddress(player.x,player.z,lesson===streetLesson,state);
  if(local)return local;
@@ -312,8 +442,15 @@ function target(){
  for(const [id,r] of residentsById)if(r.node.visible&&(r.id!=='sam'||gatePassable()))zones.push([id,r.node.position.x,r.node.position.z,r.seated?1.64:1.48]);
  for(const r of w.canal.residents())zones.push(['bewoner:'+r.id,r.node.position.x,r.node.position.z,1.64]);
  if(lesson===streetLesson){
-  if(!schoolMode)for(const a of w.canal.alleyTargets(state))zones.push([a.id,a.x,a.z,1.42]);
-  if(!schoolMode)for(const station of w.canal.stations())zones.push([station.id,station.x,station.z,1.53]);
+  for(const o of parkObjects())zones.push([o.id,o.x,o.z,o.kind==='gate'?1.56:1.04]);
+  for(const h of w.canal.waterlintHomes())zones.push([h.door.id,h.door.x,h.door.z,.90]);
+  for(const o of waterlintObjects())zones.push([o.id,o.x,o.z,1.02]);
+  for(const a of w.canal.alleyTargets(state))if(!schoolMode||a.key==='item')zones.push([a.id,a.x,a.z,1.42]);
+  for(const station of w.canal.stations())if(stationReachable(station))zones.push([station.id,station.x,station.z,1.53]);
+  for(const f of w.canal.factories())for(const a of factoryRouteActions(f.route,factoryProgress())){
+   if(a===f.route.key&&player.z<f.route.walls[0].z)continue;
+   zones.push([a.id,a.x,a.z,a===f.route.key?1.06:1.55]);
+  }
   const anchors=fromPhoneHunt();
   if(!state.phoneHunt&&w.canal.phoneReady())zones.push(['telefoon',anchors.phone.x,anchors.phone.z,1.79]);
   if(marketDesk&&w.canal.loaded().includes(1))zones.push(['market-case',marketDesk.x,marketDesk.z,1.60]);
@@ -323,9 +460,35 @@ function target(){
  if(state.stolen)zones.unshift(['stash',3.85,-10,1.65]);
  return zones.filter(([k,x,z,d])=>dist(x,z)<d&&(k!=='gate'||(!gatePassable()&&player.z>-19))).sort((a,b)=>dist(a[1],a[2])-dist(b[1],b[2]))[0]?.[0];
 }
+let schoolFactoryBusy=false;
+async function schoolFactoryAction(id){
+ if(schoolFactoryBusy)return;
+ if(id!==LETTERPERS_KEY&&schoolPlay?.letterpers!=='key'){
+  showToast('Archief op slot. Kijk bij de oude computer in de werkplaats.',8);return;
+ }
+ schoolFactoryBusy=true;
+ try{
+  const r=await fetch('/school/api/factory-action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});
+  const payload=await r.json();
+  if(!r.ok){showToast(payload.error);return;}
+  schoolPlay=payload.play;w.canal.syncFactories(schoolPlay);scan();
+  showToast(id===LETTERPERS_KEY?'Archiefsleutel gevonden! Die past op de deur met het bord Archief.':'Het archief is open.');
+ }catch{showToast('De schoolserver is niet bereikbaar. Probeer opnieuw.');}
+ finally{schoolFactoryBusy=false;}
+}
 function use(){
  if(mode!=='play')return;
  const selected=target();
+ const trail=getParkObject(selected);
+ if(trail){if(schoolMode)void interactSchoolPark(trail);else interactPark(trail);return;}
+ const home=getWaterlintHomeDoor(selected);
+ if(home){
+  if(openWaterlintHomes.has(home.id)){
+   if(atWaterlintThreshold(home,player.x,player.z)){showToast('Stap even uit de deuropening.');return;}
+   openWaterlintHomes.delete(home.id);
+  }else openWaterlintHomes.add(home.id);
+  w.canal.syncHomeDoors(openWaterlintHomes);return;
+ }
  if(schoolMode){
   if(selected?.address&&selected.action==='door'){
    const a=selected.address;
@@ -333,12 +496,31 @@ function use(){
    if(openAddresses.has(a.id))openAddresses.delete(a.id);else openAddresses.add(a.id);return;
   }
   const station=selected?.address?.id||(selected==='market-case'?'market':selected);
-  if(station&&Object.hasOwn(schoolPlaces,station))schoolTask(station);
+  const factory=findFactoryAction(selected);
+  if(factory){void schoolFactoryAction(factory.action.id);return;}
+  if(schoolPlaceLabel(station))schoolTask(station);
   else if(station==='pole')scan();
   return;
  }
+ if(getWaterlintObject(selected)){interactWaterlint(selected);return;}
  const alley=getAlleyTarget(selected);if(alley){interactAlleyFind(alley);return;}
+ const factory=findFactoryAction(selected);
+ if(factory){
+  const before=state.letterpers,result=useFactoryRoute(factory.f.route,state,selected);
+  if(result==='locked'){showToast('Archief op slot. Kijk bij de oude computer in de werkplaats.',8);return;}
+  if(!saveLessonState()){
+   if(before)state.letterpers=before;else delete state.letterpers;
+   showToast('Opslaan lukt niet. Probeer opnieuw.');return;
+  }
+  w.canal.syncFactories(factoryProgress());scan();
+  showToast(result==='key'?'Archiefsleutel gevonden! Die past op de deur met het bord Archief.':'Het archief is open. Zoek het boek op de tafel.',8);
+  return;
+ }
  const station=getStreetStation(selected);
+ if(station?.schoolOnly){
+  if(w.canal.waterlintHomes().some(h=>h.station===station)){showToast('Hier verschijnt een opdracht als je in een schoolles speelt.');return;}
+  openCityWorldMap();return;
+ }
  if(station){if(assigned(state,station.case))showToast('Deze straatopdracht heb je al opgelost.');else {change('puzzle');openAddressCase(station);}return;}
  const resident=getResident(selected);
  if(resident){
@@ -655,7 +837,7 @@ addEventListener('keydown',e=>{
  if(k==='m'&&mode==='play'&&!e.repeat){e.preventDefault();openCityWorldMap();return;}
  if(k==='i'&&!schoolMode&&mode==='play'&&!e.repeat){e.preventDefault();cityPanel.open();return;}
  if(mode==='play'||((mode==='pc'||mode==='puzzle'||mode==='pause')&&k==='escape'))e.preventDefault();
- if(k==='escape'&&!e.repeat){if(mode==='pc'||mode==='puzzle'||mode==='school-task')change('play');else pause();return;}
+ if(k==='escape'&&!e.repeat){if(mode==='school-task')$('school-close')?.click();else if(mode==='pc'||mode==='puzzle')change('play');else pause();return;}
  if(mode!=='play')return;
  if(k==='e'&&!e.repeat)use();else if(k==='r'&&!e.repeat)scan();else {input.add(k);if(!e.repeat&&k!=='e'&&k!=='r')gameplay(.055);}
 });
@@ -672,8 +854,8 @@ surface.addEventListener('pointerdown',e=>{cityClock.activity();if(mode!=='play'
 surface.addEventListener('pointermove',e=>{if(mode!=='play'||!dragging)return;player.yaw-=(e.clientX-dragging.x)*.006;player.pitch=Math.max(-.55,Math.min(.55,player.pitch-(e.clientY-dragging.y)*.004));dragging={x:e.clientX,y:e.clientY};});
 for(const type of ['pointerup','pointercancel','lostpointercapture'])surface.addEventListener(type,()=>dragging=null);
 function canWalk(x,z,gate=gatePassable(),liveDoors=true){
- if(!cityAllowsPoint(x,z,gate)){if(!w.canal.allows(x,z,gate))return false;}
- if(x<w.canal.entryX&&!w.canal.allows(x,z,gate))return false;
+ if(!cityAllowsPoint(x,z,gate)){if(!w.canal.allows(x,z,gate,factoryProgress(),liveDoors?openWaterlintHomes:undefined))return false;}
+ if(x<w.canal.entryX&&!w.canal.allows(x,z,gate,factoryProgress(),liveDoors?openWaterlintHomes:undefined))return false;
  if(CITY_ADDRESSES.some(a=>doorBlocks(a.door,x,z,liveDoors&&openAddresses.has(a.id))))return false;
  return !w.walls.some(b=>Math.abs(x-b.x)<b.a/2+.24&&Math.abs(z-b.z)<b.c/2+.24) &&
    !w.roundObstacles.some(obstacle=>isRoundObstacle(x,z,obstacle));
@@ -690,13 +872,15 @@ function gameplay(dt,live=true,pad=null){
  const x=player.x+(-Math.sin(player.yaw)*f+Math.cos(player.yaw)*t)*speed;
  const z=player.z+(-Math.cos(player.yaw)*f-Math.sin(player.yaw)*t)*speed;
  if(canWalk(x,player.z))player.x=x;if(canWalk(player.x,z))player.z=z;
- if(live&&!state.hit&&dist(w.thief.position.x,w.thief.position.z)<1.65){
+ player.y=spawn.y+parisHeight(player.x,player.z);
+ if(live&&!state.hit&&dist(w.thief.position.x,w.thief.position.z)<1.65&&npcClearSegment(w.thief.position,player,(x,z)=>canWalk(x,z))){
   const result=theft(state);saveLessonState();sync();scan();showToast(result==='key'?'Sleutel gestolen! Je kunt hem terugpakken bij het bankje.':'Zakkenroller! Je verliest maximaal 10 B-punten.');
  }
  w.canal.update(player.x,gatePassable());
  if(live&&!schoolMode&&lesson===streetLesson){
-  w.canal.animateThieves(dt,player.x,player.z);
-  const thief=w.canal.thieves().find(t=>!state.streetThefts?.includes(t.id)&&dist(t.node.position.x,t.node.position.z)<1.07);
+  w.canal.animateThieves(dt,player.x,player.z,state.streetThefts);
+  const thief=w.canal.thieves().find(t=>!state.streetThefts?.includes(t.id)&&dist(t.node.position.x,t.node.position.z)<1.07&&
+   npcClearSegment(t.node.position,player,(x,z)=>canWalk(x,z)));
   if(thief){
    const score=state.score,previous=state.streetThefts,loss=sideStreetTheft(state,thief.id);
    if(!saveLessonState()){
@@ -704,7 +888,7 @@ function gameplay(dt,live=true,pad=null){
    }else{sync();scan();showToast(loss?'Zakkenroller! Je verliest '+loss+' B-punten, maar houdt je sleutels.':'Zakkenroller! Je houdt je sleutels.');}
   }
  }
- if(schoolMode||lesson!==streetLesson)w.canal.alleyTargets(state,false);
+ if(lesson!==streetLesson)w.canal.alleyTargets(state,false);
  if(live)rememberCityPosition();
  const q=w.canal.quarterAt(player.x,player.z);
  const district=q?'hof:'+q.name:player.x<w.canal.entryX?'lindengracht':cityDistrict(player.z);
@@ -716,21 +900,34 @@ function gameplay(dt,live=true,pad=null){
   if(district==='lindengracht')showToast('Lindengracht · Steek over via de brug en volg de kade.');
   if(district==='tramremise')showToast('Welkom bij de Tramremise. Je kunt via dezelfde poort terug.');
  }
+ w.canal.syncFactories(factoryProgress());
+ w.canal.syncWaterlint(state,schoolMode,schoolPlay);
+ w.canal.syncParkQuest(factoryProgress()?.parklus,schoolMode);
+ w.canal.syncHomeDoors(openWaterlintHomes);
  const k=target(), button=$('use');
  let caption=k?labels[k]:null, routeHint=false;
+ const parkObject=getParkObject(k);if(parkObject)caption=parkCaption(parkObject,factoryProgress()?.parklus);
+ const home=getWaterlintHomeDoor(k);
+ if(home)caption=(openWaterlintHomes.has(home.id)?'Sluit ':'Open ')+home.name;
+ const waterFind=getWaterlintObject(k);
+ if(waterFind)caption=waterFind===WATERLINT_CHEST?((schoolMode||state.waterlint?.includes('waterlint-sleutel'))?'Open de brugwachterskist':'Bekijk de brugwachterskist'):waterFind.prompt;
+ const factory=findFactoryAction(k);
+ if(factory)caption=factory.action===factory.f.route.key?'Pak de archiefsleutel':factoryProgress()?.letterpers==='key'?'Open het archief':'Bekijk de archiefdeur';
  if(k==='telefoon')caption='Bekijk de gevonden telefoon';
  if(k==='market-case')caption=marketNext(state)?'Doe de puzzels bij de leestafel':'Je kaartsleutel is verdiend';
  if(k==='boekenkraam')caption='Geef de telefoon terug';
  const resident=getResident(k);if(resident)caption='Vraag '+resident.name+' de weg';
  const alleyTarget=getAlleyTarget(k);if(alleyTarget)caption=alleyTarget.revisit&&alleyTarget.remaining?'Nog even op pad · '+alleyTarget.mission.name:alleyTarget.revisit&&alleyTarget.key!=='item'?'Nieuwe leervraag · '+alleyTarget.label:alleyTarget.key==='item'?'Pak op: '+alleyTarget.label:alleyTarget.mission.verb+' · '+alleyTarget.label;
- const streetStation=getStreetStation(k);if(streetStation)caption=assigned(state,streetStation.case)?'Straatopdracht al opgelost':'Bekijk '+streetStation.label.toLowerCase();
+ const streetStation=getStreetStation(k);if(streetStation)caption=streetStation.schoolOnly?'Bekijk '+(streetStation.label==='tablet'?'de ':'het ')+streetStation.label:assigned(state,streetStation.case)?'Straatopdracht al opgelost':'Bekijk '+streetStation.label.toLowerCase();
  if(k?.address){
   const {address,action}=k;
   if(action==='door')caption=(openAddresses.has(address.id)?'Sluit':'Open')+' de deur van het '+address.label;
   else if(action==='screen')caption='Gebruik de '+address.device+' van het '+address.label;
   else caption=address.id==='office'?'Bestelling al verstuurd':address.id==='home'?'Tablet-opdracht is klaar':'Kaartopdracht is klaar';
  }
- if(k&&Object.hasOwn(stopPositions,k)){
+ const schoolSpot=schoolMode&&(k?.action==='screen'?k.address.id:!k?.address&&(k==='market-case'?'market':k));
+ if(schoolPlaceLabel(schoolSpot))caption=schoolPlay?.status==='complete'?null:cityPlaceWaiting(schoolPlay?.cityVisits,schoolSpot)?'Kom later terug':'Open opdracht · '+schoolPlaceLabel(schoolSpot);
+ if(!schoolMode&&k&&Object.hasOwn(stopPositions,k)){
   const decision=decide(k);
   if(decision.action==='route'){caption=lesson.free?'Bekijk de open opdrachten':'Eerst naar '+shortStops[decision.next];routeHint=true;}
   if(decision.action==='done'){caption=null;}
@@ -758,7 +955,7 @@ function map(){
  if(lesson===streetLesson)for(const a of CITY_ADDRESSES)if(!assigned(state,a.case)&&(a.id==='office'||gatePassable()))dot(a.door.x,a.door.z,'#e0c195',.45);
  if(lesson===streetLesson&&!schoolMode){
   for(const a of w.canal.alleyTargets(state))if(!a.remaining&&(!a.revisit||a.key!=='item'))dot(a.x,a.z,a.key==='item'?'#ffdb93':'#a3dbff',.39);
-  for(const a of w.canal.stations())if(!assigned(state,a.case))dot(a.x,a.z,'#b7ff99',.50);
+  for(const a of w.canal.stations())if(a.schoolOnly||!assigned(state,a.case))dot(a.x,a.z,a.schoolOnly?'#9ccfff':'#b7ff99',.50);
   for(const t of w.canal.thieves())if(!state.streetThefts?.includes(t.id))dot(t.node.position.x,t.node.position.z,'#ffb464',.40);
  }
  if(lesson===streetLesson&&marketDesk&&marketNext(state))dot(marketDesk.x,marketDesk.z,'#b7ff99',.50);

@@ -1,0 +1,2231 @@
+{
+  "family": "fabriek",
+  "version": "1.0.0",
+  "grid": [
+    2.4,
+    3.2,
+    2.4
+  ],
+  "units": "m",
+  "up": "+Y",
+  "front": "+Z",
+  "yaw": "degrees",
+  "origin": "Eigen Blender-geometrie, zelfgemaakte metselwerkkaarten en naar mesh geconverteerde DejaVu Serif Bold-letters.",
+  "recipes": "recepten.json",
+  "assets": {
+    "wand": {
+      "id": "fabriek.wand",
+      "version": "1.0.0",
+      "category": "Gebouwen en interieur",
+      "units": "m",
+      "up": "+Y",
+      "front": "+Z",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "source": "Sleutelfabriek.blend",
+      "bundle": "Sleutelstad-Fabriek.zip",
+      "variants": {
+        "full": {
+          "path": "web/wand.glb",
+          "bytes": 549616,
+          "triangles": 792,
+          "sha256": "30310078e5dc23c66ca97dda0d42f267bb14e4b2efb733e1328f5b2021c16075",
+          "bounds": {
+            "min": [
+              -1.2,
+              0,
+              0
+            ],
+            "max": [
+              1.2,
+              3.2,
+              0.406
+            ],
+            "size": [
+              2.4,
+              3.2,
+              0.406
+            ]
+          },
+          "materials": [
+            {
+              "name": "Waalformaat",
+              "color": "#ffffff",
+              "map": 768,
+              "normal": 768
+            },
+            {
+              "name": "Hardsteen",
+              "color": "#55565a",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Zandsteen",
+              "color": "#d8be99",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Gietijzer",
+              "color": "#1a3437",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Zink",
+              "color": "#667577",
+              "map": null,
+              "normal": null
+            }
+          ]
+        },
+        "lite": {
+          "path": "web/wand-Lite.glb",
+          "bytes": 63724,
+          "triangles": 216,
+          "sha256": "d89b288205e25fbf6f0cff576b8b247a03fdc29e25796f0255219238c6d94310",
+          "bounds": {
+            "min": [
+              -1.2,
+              0,
+              0
+            ],
+            "max": [
+              1.2,
+              3.2,
+              0.406
+            ],
+            "size": [
+              2.4,
+              3.2,
+              0.406
+            ]
+          },
+          "materials": [
+            {
+              "name": "Waalformaat",
+              "color": "#ffffff",
+              "map": 384,
+              "normal": null
+            },
+            {
+              "name": "Hardsteen",
+              "color": "#55565a",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Zandsteen",
+              "color": "#d8be99",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Gietijzer",
+              "color": "#1a3437",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Zink",
+              "color": "#667577",
+              "map": null,
+              "normal": null
+            }
+          ]
+        }
+      },
+      "preview": "Werkhal.jpg",
+      "sockets": {
+        "left": [
+          -1.2,
+          0,
+          0
+        ],
+        "right": [
+          1.2,
+          0,
+          0
+        ],
+        "base": [
+          0,
+          0,
+          0
+        ],
+        "top": [
+          0,
+          3.2,
+          0
+        ]
+      },
+      "bounds": {
+        "min": [
+          -1.2,
+          0,
+          0
+        ],
+        "max": [
+          1.2,
+          3.2,
+          0.406
+        ],
+        "size": [
+          2.4,
+          3.2,
+          0.406
+        ]
+      },
+      "collision": {
+        "type": "box",
+        "center": [
+          0,
+          1.6,
+          0.15
+        ],
+        "size": [
+          2.4,
+          3.2,
+          0.3
+        ],
+        "state": "closed"
+      }
+    },
+    "glas": {
+      "id": "fabriek.glas",
+      "version": "1.0.0",
+      "category": "Gebouwen en interieur",
+      "units": "m",
+      "up": "+Y",
+      "front": "+Z",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "source": "Sleutelfabriek.blend",
+      "bundle": "Sleutelstad-Fabriek.zip",
+      "variants": {
+        "full": {
+          "path": "web/glas.glb",
+          "bytes": 728836,
+          "triangles": 3152,
+          "sha256": "5992cc024cc4502f2ab317d26ae6c6eb11c16beb2f8c1f33badbdd07cabf22f4",
+          "bounds": {
+            "min": [
+              -1.2,
+              0,
+              0
+            ],
+            "max": [
+              1.2,
+              3.2,
+              0.42
+            ],
+            "size": [
+              2.4,
+              3.2,
+              0.42
+            ]
+          },
+          "materials": [
+            {
+              "name": "Waalformaat",
+              "color": "#ffffff",
+              "map": 768,
+              "normal": 768
+            },
+            {
+              "name": "Hardsteen",
+              "color": "#55565a",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Zandsteen",
+              "color": "#d8be99",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Vormsteen0",
+              "color": "#a35230",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Vormsteen1",
+              "color": "#8f3f28",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Vormsteen2",
+              "color": "#b5613d",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Vormsteen3",
+              "color": "#953c21",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Schaduw",
+              "color": "#091b1f",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Getrokken glas1",
+              "color": "#628695",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Getrokken glas2",
+              "color": "#74949d",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Getrokken glas3",
+              "color": "#446672",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Getrokken glas0",
+              "color": "#4f737d",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Gietijzer",
+              "color": "#1a3437",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Zink",
+              "color": "#667577",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Messing",
+              "color": "#dcac56",
+              "map": null,
+              "normal": null
+            }
+          ]
+        },
+        "lite": {
+          "path": "web/glas-Lite.glb",
+          "bytes": 128408,
+          "triangles": 1080,
+          "sha256": "2cc47ed6b68fae4d62269cffac53e0e83cefe005095d9044980f58c6d473704f",
+          "bounds": {
+            "min": [
+              -1.2,
+              0,
+              0
+            ],
+            "max": [
+              1.2,
+              3.2,
+              0.42
+            ],
+            "size": [
+              2.4,
+              3.2,
+              0.42
+            ]
+          },
+          "materials": [
+            {
+              "name": "Waalformaat",
+              "color": "#ffffff",
+              "map": 384,
+              "normal": null
+            },
+            {
+              "name": "Hardsteen",
+              "color": "#55565a",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Zandsteen",
+              "color": "#d8be99",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Vormsteen0",
+              "color": "#a35230",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Vormsteen1",
+              "color": "#8f3f28",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Vormsteen2",
+              "color": "#b5613d",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Vormsteen3",
+              "color": "#953c21",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Schaduw",
+              "color": "#091b1f",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Getrokken glas1",
+              "color": "#628695",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Getrokken glas2",
+              "color": "#74949d",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Getrokken glas3",
+              "color": "#446672",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Getrokken glas0",
+              "color": "#4f737d",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Gietijzer",
+              "color": "#1a3437",
+              "map": null,
+              "normal": null
+            }
+          ]
+        }
+      },
+      "preview": "Werkhal.jpg",
+      "sockets": {
+        "left": [
+          -1.2,
+          0,
+          0
+        ],
+        "right": [
+          1.2,
+          0,
+          0
+        ],
+        "base": [
+          0,
+          0,
+          0
+        ],
+        "top": [
+          0,
+          3.2,
+          0
+        ]
+      },
+      "bounds": {
+        "min": [
+          -1.2,
+          0,
+          0
+        ],
+        "max": [
+          1.2,
+          3.2,
+          0.42
+        ],
+        "size": [
+          2.4,
+          3.2,
+          0.42
+        ]
+      },
+      "collision": {
+        "type": "box",
+        "center": [
+          0,
+          1.6,
+          0.15
+        ],
+        "size": [
+          2.4,
+          3.2,
+          0.3
+        ],
+        "state": "closed"
+      }
+    },
+    "entree": {
+      "id": "fabriek.entree",
+      "version": "1.0.0",
+      "category": "Gebouwen en interieur",
+      "units": "m",
+      "up": "+Y",
+      "front": "+Z",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "source": "Sleutelfabriek.blend",
+      "bundle": "Sleutelstad-Fabriek.zip",
+      "variants": {
+        "full": {
+          "path": "web/entree.glb",
+          "bytes": 667444,
+          "triangles": 2492,
+          "sha256": "dcd067cc1e28b0e3b9368eaff345a0cde9f71585ee74b74a33b69da7bc161136",
+          "bounds": {
+            "min": [
+              -1.2,
+              0,
+              0
+            ],
+            "max": [
+              1.2,
+              3.2,
+              0.824
+            ],
+            "size": [
+              2.4,
+              3.2,
+              0.824
+            ]
+          },
+          "materials": [
+            {
+              "name": "Waalformaat",
+              "color": "#ffffff",
+              "map": 768,
+              "normal": 768
+            },
+            {
+              "name": "Hardsteen",
+              "color": "#55565a",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Zandsteen",
+              "color": "#d8be99",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Schaduw",
+              "color": "#091b1f",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Getrokken glas1",
+              "color": "#628695",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Getrokken glas2",
+              "color": "#74949d",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Getrokken glas3",
+              "color": "#446672",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Gietijzer",
+              "color": "#1a3437",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Petrol",
+              "color": "#0b6056",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Groenlijst",
+              "color": "#2e8679",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Messing",
+              "color": "#dcac56",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Zink",
+              "color": "#667577",
+              "map": null,
+              "normal": null
+            }
+          ]
+        },
+        "lite": {
+          "path": "web/entree-Lite.glb",
+          "bytes": 103672,
+          "triangles": 716,
+          "sha256": "dabe99523435e3347adfa8a8de19abc34c712df3a473e1c233ab728c3fbc3fbb",
+          "bounds": {
+            "min": [
+              -1.2,
+              0,
+              0
+            ],
+            "max": [
+              1.2,
+              3.2,
+              0.824
+            ],
+            "size": [
+              2.4,
+              3.2,
+              0.824
+            ]
+          },
+          "materials": [
+            {
+              "name": "Waalformaat",
+              "color": "#ffffff",
+              "map": 384,
+              "normal": null
+            },
+            {
+              "name": "Hardsteen",
+              "color": "#55565a",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Zandsteen",
+              "color": "#d8be99",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Schaduw",
+              "color": "#091b1f",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Getrokken glas1",
+              "color": "#628695",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Getrokken glas2",
+              "color": "#74949d",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Getrokken glas3",
+              "color": "#446672",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Gietijzer",
+              "color": "#1a3437",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Petrol",
+              "color": "#0b6056",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Groenlijst",
+              "color": "#2e8679",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Messing",
+              "color": "#dcac56",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Zink",
+              "color": "#667577",
+              "map": null,
+              "normal": null
+            }
+          ]
+        }
+      },
+      "preview": "Ingang.jpg",
+      "sockets": {
+        "left": [
+          -1.2,
+          0,
+          0
+        ],
+        "right": [
+          1.2,
+          0,
+          0
+        ],
+        "base": [
+          0,
+          0,
+          0
+        ],
+        "top": [
+          0,
+          3.2,
+          0
+        ],
+        "sign": [
+          0,
+          2.991,
+          0.3
+        ]
+      },
+      "bounds": {
+        "min": [
+          -1.2,
+          0,
+          0
+        ],
+        "max": [
+          1.2,
+          3.2,
+          0.824
+        ],
+        "size": [
+          2.4,
+          3.2,
+          0.824
+        ]
+      },
+      "collision": {
+        "type": "box",
+        "center": [
+          0,
+          1.6,
+          0.15
+        ],
+        "size": [
+          2.4,
+          3.2,
+          0.3
+        ],
+        "state": "closed"
+      },
+      "opening": {
+        "width": 1.304,
+        "height": 2.07,
+        "threshold": 0.05
+      }
+    },
+    "laadpoort": {
+      "id": "fabriek.laadpoort",
+      "version": "1.0.0",
+      "category": "Gebouwen en interieur",
+      "units": "m",
+      "up": "+Y",
+      "front": "+Z",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "source": "Sleutelfabriek.blend",
+      "bundle": "Sleutelstad-Fabriek.zip",
+      "variants": {
+        "full": {
+          "path": "web/laadpoort.glb",
+          "bytes": 746112,
+          "triangles": 3596,
+          "sha256": "7fd8e893278a003b8ee33861a3dc7fc9864723c94fcd5b5554867cea030b4dcd",
+          "bounds": {
+            "min": [
+              -1.2,
+              0,
+              0
+            ],
+            "max": [
+              1.2,
+              3.2,
+              0.406
+            ],
+            "size": [
+              2.4,
+              3.2,
+              0.406
+            ]
+          },
+          "materials": [
+            {
+              "name": "Waalformaat",
+              "color": "#ffffff",
+              "map": 768,
+              "normal": 768
+            },
+            {
+              "name": "Hardsteen",
+              "color": "#55565a",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Zandsteen",
+              "color": "#d8be99",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Gietijzer",
+              "color": "#1a3437",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Oker",
+              "color": "#e08f29",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Honing",
+              "color": "#eeab45",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Messing",
+              "color": "#dcac56",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Getrokken glas0",
+              "color": "#4f737d",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Getrokken glas1",
+              "color": "#628695",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Getrokken glas2",
+              "color": "#74949d",
+              "map": null,
+              "normal": null
+            }
+          ]
+        },
+        "lite": {
+          "path": "web/laadpoort-Lite.glb",
+          "bytes": 107088,
+          "triangles": 804,
+          "sha256": "1c4997c5b8cb9abf324431b8a7dd9b8a9622454ed1193b725741f02b17f11878",
+          "bounds": {
+            "min": [
+              -1.2,
+              0,
+              0
+            ],
+            "max": [
+              1.2,
+              3.2,
+              0.406
+            ],
+            "size": [
+              2.4,
+              3.2,
+              0.406
+            ]
+          },
+          "materials": [
+            {
+              "name": "Waalformaat",
+              "color": "#ffffff",
+              "map": 384,
+              "normal": null
+            },
+            {
+              "name": "Hardsteen",
+              "color": "#55565a",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Zandsteen",
+              "color": "#d8be99",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Gietijzer",
+              "color": "#1a3437",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Oker",
+              "color": "#e08f29",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Honing",
+              "color": "#eeab45",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Getrokken glas0",
+              "color": "#4f737d",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Getrokken glas1",
+              "color": "#628695",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Getrokken glas2",
+              "color": "#74949d",
+              "map": null,
+              "normal": null
+            }
+          ]
+        }
+      },
+      "preview": "Werkhal.jpg",
+      "sockets": {
+        "left": [
+          -1.2,
+          0,
+          0
+        ],
+        "right": [
+          1.2,
+          0,
+          0
+        ],
+        "base": [
+          0,
+          0,
+          0
+        ],
+        "top": [
+          0,
+          3.2,
+          0
+        ]
+      },
+      "bounds": {
+        "min": [
+          -1.2,
+          0,
+          0
+        ],
+        "max": [
+          1.2,
+          3.2,
+          0.406
+        ],
+        "size": [
+          2.4,
+          3.2,
+          0.406
+        ]
+      },
+      "collision": {
+        "type": "box",
+        "center": [
+          0,
+          1.6,
+          0.15
+        ],
+        "size": [
+          2.4,
+          3.2,
+          0.3
+        ],
+        "state": "closed"
+      },
+      "opening": {
+        "width": 1.888,
+        "height": 2.6,
+        "threshold": 0.036
+      }
+    },
+    "hoek": {
+      "id": "fabriek.hoek",
+      "version": "1.0.0",
+      "category": "Gebouwen en interieur",
+      "units": "m",
+      "up": "+Y",
+      "front": "+Z",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "source": "Sleutelfabriek.blend",
+      "bundle": "Sleutelstad-Fabriek.zip",
+      "variants": {
+        "full": {
+          "path": "web/hoek.glb",
+          "bytes": 517392,
+          "triangles": 364,
+          "sha256": "a247e3399a05339d2e9cde75e250bd2c8d8185561d7284b5ffa84445d50cbf3d",
+          "bounds": {
+            "min": [
+              0,
+              0,
+              0
+            ],
+            "max": [
+              0.36,
+              3.2,
+              0.36
+            ],
+            "size": [
+              0.36,
+              3.2,
+              0.36
+            ]
+          },
+          "materials": [
+            {
+              "name": "Waalformaat",
+              "color": "#ffffff",
+              "map": 768,
+              "normal": 768
+            },
+            {
+              "name": "Hardsteen",
+              "color": "#55565a",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Zandsteen",
+              "color": "#d8be99",
+              "map": null,
+              "normal": null
+            }
+          ]
+        },
+        "lite": {
+          "path": "web/hoek-Lite.glb",
+          "bytes": 54172,
+          "triangles": 108,
+          "sha256": "0cc334faec139bcf968228d3efe1a8c9558edaf685f9c4070dd5e75efd8b7686",
+          "bounds": {
+            "min": [
+              0,
+              0,
+              0
+            ],
+            "max": [
+              0.36,
+              3.2,
+              0.36
+            ],
+            "size": [
+              0.36,
+              3.2,
+              0.36
+            ]
+          },
+          "materials": [
+            {
+              "name": "Waalformaat",
+              "color": "#ffffff",
+              "map": 384,
+              "normal": null
+            },
+            {
+              "name": "Hardsteen",
+              "color": "#55565a",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Zandsteen",
+              "color": "#d8be99",
+              "map": null,
+              "normal": null
+            }
+          ]
+        }
+      },
+      "preview": "Atelier.jpg",
+      "sockets": {
+        "insideCorner": [
+          0,
+          0,
+          0
+        ],
+        "front": [
+          0,
+          0,
+          0.15
+        ],
+        "side": [
+          0.15,
+          0,
+          0
+        ],
+        "top": [
+          0,
+          3.2,
+          0
+        ]
+      },
+      "bounds": {
+        "min": [
+          0,
+          0,
+          0
+        ],
+        "max": [
+          0.36,
+          3.2,
+          0.36
+        ],
+        "size": [
+          0.36,
+          3.2,
+          0.36
+        ]
+      },
+      "collision": {
+        "type": "box",
+        "center": [
+          0.15,
+          1.6,
+          0.15
+        ],
+        "size": [
+          0.3,
+          3.2,
+          0.3
+        ]
+      }
+    },
+    "zaagtand": {
+      "id": "fabriek.zaagtand",
+      "version": "1.0.0",
+      "category": "Gebouwen en interieur",
+      "units": "m",
+      "up": "+Y",
+      "front": "+Z",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "source": "Sleutelfabriek.blend",
+      "bundle": "Sleutelstad-Fabriek.zip",
+      "variants": {
+        "full": {
+          "path": "web/zaagtand.glb",
+          "bytes": 23124,
+          "triangles": 360,
+          "sha256": "7ceb8778c3e52226140abd90a03f5a5a6085809291b97604c6c7c33cfb0cdc85",
+          "bounds": {
+            "min": [
+              -1.2,
+              0.085,
+              -1.2
+            ],
+            "max": [
+              1.2,
+              1.34,
+              1.2
+            ],
+            "size": [
+              2.4,
+              1.255,
+              2.4
+            ]
+          },
+          "materials": [
+            {
+              "name": "Getrokken glas2",
+              "color": "#74949d",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Gietijzer",
+              "color": "#1a3437",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Felsdak",
+              "color": "#304349",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Zink",
+              "color": "#667577",
+              "map": null,
+              "normal": null
+            }
+          ]
+        },
+        "lite": {
+          "path": "web/zaagtand-Lite.glb",
+          "bytes": 15344,
+          "triangles": 216,
+          "sha256": "9fa3a204018a7e688678f173111776ef7dfb5e90eec7b40d1013bb1695139c54",
+          "bounds": {
+            "min": [
+              -1.2,
+              0.085,
+              -1.2
+            ],
+            "max": [
+              1.2,
+              1.34,
+              1.2
+            ],
+            "size": [
+              2.4,
+              1.255,
+              2.4
+            ]
+          },
+          "materials": [
+            {
+              "name": "Getrokken glas2",
+              "color": "#74949d",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Gietijzer",
+              "color": "#1a3437",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Felsdak",
+              "color": "#304349",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Zink",
+              "color": "#667577",
+              "map": null,
+              "normal": null
+            }
+          ]
+        }
+      },
+      "preview": "Atelier.jpg",
+      "sockets": {
+        "left": [
+          -1.2,
+          0.18,
+          0
+        ],
+        "right": [
+          1.2,
+          0.18,
+          0
+        ],
+        "front": [
+          0,
+          0,
+          1.2
+        ],
+        "back": [
+          0,
+          0,
+          -1.2
+        ],
+        "ridge": [
+          -0.69,
+          1.26,
+          0
+        ]
+      },
+      "bounds": {
+        "min": [
+          -1.2,
+          0.085,
+          -1.2
+        ],
+        "max": [
+          1.2,
+          1.34,
+          1.2
+        ],
+        "size": [
+          2.4,
+          1.255,
+          2.4
+        ]
+      },
+      "collision": {
+        "type": "none",
+        "reason": "Boven loophoogte"
+      }
+    },
+    "kop-links": {
+      "id": "fabriek.kop-links",
+      "version": "1.0.0",
+      "category": "Gebouwen en interieur",
+      "units": "m",
+      "up": "+Y",
+      "front": "+Z",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "source": "Sleutelfabriek.blend",
+      "bundle": "Sleutelstad-Fabriek.zip",
+      "variants": {
+        "full": {
+          "path": "web/kop-links.glb",
+          "bytes": 529792,
+          "triangles": 624,
+          "sha256": "8c885ccce991c9852e3b7ed9644c8b859a7241fe9a1f05a65026d3d13e66c814",
+          "bounds": {
+            "min": [
+              -1.2,
+              0.188,
+              0
+            ],
+            "max": [
+              1.2,
+              1.312,
+              0.378
+            ],
+            "size": [
+              2.4,
+              1.124,
+              0.378
+            ]
+          },
+          "materials": [
+            {
+              "name": "Waalformaat",
+              "color": "#ffffff",
+              "map": 768,
+              "normal": 768
+            },
+            {
+              "name": "Zink",
+              "color": "#667577",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Zandsteen",
+              "color": "#d8be99",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Gietijzer",
+              "color": "#1a3437",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Schaduw",
+              "color": "#091b1f",
+              "map": null,
+              "normal": null
+            }
+          ]
+        },
+        "lite": {
+          "path": "web/kop-links-Lite.glb",
+          "bytes": 64732,
+          "triangles": 272,
+          "sha256": "d3e0bce820c4231b5959386d74e0c7e2ed6b164cdb3c76ce27507ff64792c64b",
+          "bounds": {
+            "min": [
+              -1.2,
+              0.188,
+              0
+            ],
+            "max": [
+              1.2,
+              1.312,
+              0.378
+            ],
+            "size": [
+              2.4,
+              1.124,
+              0.378
+            ]
+          },
+          "materials": [
+            {
+              "name": "Waalformaat",
+              "color": "#ffffff",
+              "map": 384,
+              "normal": null
+            },
+            {
+              "name": "Zink",
+              "color": "#667577",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Zandsteen",
+              "color": "#d8be99",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Gietijzer",
+              "color": "#1a3437",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Schaduw",
+              "color": "#091b1f",
+              "map": null,
+              "normal": null
+            }
+          ]
+        }
+      },
+      "preview": "Werkhal.jpg",
+      "sockets": {
+        "left": [
+          -1.2,
+          0.188,
+          0
+        ],
+        "right": [
+          1.2,
+          0.188,
+          0
+        ],
+        "base": [
+          0,
+          0.188,
+          0
+        ],
+        "ridge": [
+          -0.69,
+          1.26,
+          0
+        ]
+      },
+      "bounds": {
+        "min": [
+          -1.2,
+          0.188,
+          0
+        ],
+        "max": [
+          1.2,
+          1.312,
+          0.378
+        ],
+        "size": [
+          2.4,
+          1.124,
+          0.378
+        ]
+      },
+      "collision": {
+        "type": "none",
+        "reason": "Boven loophoogte"
+      }
+    },
+    "kop-rechts": {
+      "id": "fabriek.kop-rechts",
+      "version": "1.0.0",
+      "category": "Gebouwen en interieur",
+      "units": "m",
+      "up": "+Y",
+      "front": "+Z",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "source": "Sleutelfabriek.blend",
+      "bundle": "Sleutelstad-Fabriek.zip",
+      "variants": {
+        "full": {
+          "path": "web/kop-rechts.glb",
+          "bytes": 529788,
+          "triangles": 624,
+          "sha256": "0f8cc283dea1d20a4bb3d90ba67f8b79e42e40a1a923815a00fb299baa2e2861",
+          "bounds": {
+            "min": [
+              -1.2,
+              0.188,
+              0
+            ],
+            "max": [
+              1.2,
+              1.312,
+              0.378
+            ],
+            "size": [
+              2.4,
+              1.124,
+              0.378
+            ]
+          },
+          "materials": [
+            {
+              "name": "Waalformaat",
+              "color": "#ffffff",
+              "map": 768,
+              "normal": 768
+            },
+            {
+              "name": "Zink",
+              "color": "#667577",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Zandsteen",
+              "color": "#d8be99",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Gietijzer",
+              "color": "#1a3437",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Schaduw",
+              "color": "#091b1f",
+              "map": null,
+              "normal": null
+            }
+          ]
+        },
+        "lite": {
+          "path": "web/kop-rechts-Lite.glb",
+          "bytes": 64728,
+          "triangles": 272,
+          "sha256": "aa2e54d952fef1ac279202b9fbf9ed9a6a88bc74949b6c9cefc7952550f8a9dd",
+          "bounds": {
+            "min": [
+              -1.2,
+              0.188,
+              0
+            ],
+            "max": [
+              1.2,
+              1.312,
+              0.378
+            ],
+            "size": [
+              2.4,
+              1.124,
+              0.378
+            ]
+          },
+          "materials": [
+            {
+              "name": "Waalformaat",
+              "color": "#ffffff",
+              "map": 384,
+              "normal": null
+            },
+            {
+              "name": "Zink",
+              "color": "#667577",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Zandsteen",
+              "color": "#d8be99",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Gietijzer",
+              "color": "#1a3437",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Schaduw",
+              "color": "#091b1f",
+              "map": null,
+              "normal": null
+            }
+          ]
+        }
+      },
+      "preview": "Atelier.jpg",
+      "sockets": {
+        "left": [
+          -1.2,
+          0.188,
+          0
+        ],
+        "right": [
+          1.2,
+          0.188,
+          0
+        ],
+        "base": [
+          0,
+          0.188,
+          0
+        ],
+        "ridge": [
+          0.69,
+          1.26,
+          0
+        ]
+      },
+      "bounds": {
+        "min": [
+          -1.2,
+          0.188,
+          0
+        ],
+        "max": [
+          1.2,
+          1.312,
+          0.378
+        ],
+        "size": [
+          2.4,
+          1.124,
+          0.378
+        ]
+      },
+      "collision": {
+        "type": "none",
+        "reason": "Boven loophoogte"
+      }
+    },
+    "dakrand": {
+      "id": "fabriek.dakrand",
+      "version": "1.0.0",
+      "category": "Gebouwen en interieur",
+      "units": "m",
+      "up": "+Y",
+      "front": "+Z",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "source": "Sleutelfabriek.blend",
+      "bundle": "Sleutelstad-Fabriek.zip",
+      "variants": {
+        "full": {
+          "path": "web/dakrand.glb",
+          "bytes": 8484,
+          "triangles": 116,
+          "sha256": "46b5e8457ff123b5271c994b6a1c8ee2d73d4f9c05b37de077d74dddeba908af",
+          "bounds": {
+            "min": [
+              -1.2,
+              0,
+              0
+            ],
+            "max": [
+              1.2,
+              0.188,
+              0.388
+            ],
+            "size": [
+              2.4,
+              0.188,
+              0.388
+            ]
+          },
+          "materials": [
+            {
+              "name": "Gietijzer",
+              "color": "#1a3437",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Zandsteen",
+              "color": "#d8be99",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Zink",
+              "color": "#667577",
+              "map": null,
+              "normal": null
+            }
+          ]
+        },
+        "lite": {
+          "path": "web/dakrand-Lite.glb",
+          "bytes": 4140,
+          "triangles": 36,
+          "sha256": "4bb2f2dbc681d79fe072b8511a70edf82d9281a22909a960c00c4ca52d8f8a44",
+          "bounds": {
+            "min": [
+              -1.2,
+              0,
+              0
+            ],
+            "max": [
+              1.2,
+              0.188,
+              0.388
+            ],
+            "size": [
+              2.4,
+              0.188,
+              0.388
+            ]
+          },
+          "materials": [
+            {
+              "name": "Gietijzer",
+              "color": "#1a3437",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Zandsteen",
+              "color": "#d8be99",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Zink",
+              "color": "#667577",
+              "map": null,
+              "normal": null
+            }
+          ]
+        }
+      },
+      "preview": "Werkhal.jpg",
+      "sockets": {
+        "left": [
+          -1.2,
+          0,
+          0
+        ],
+        "right": [
+          1.2,
+          0,
+          0
+        ],
+        "base": [
+          0,
+          0,
+          0
+        ],
+        "top": [
+          0,
+          0.188,
+          0
+        ]
+      },
+      "bounds": {
+        "min": [
+          -1.2,
+          0,
+          0
+        ],
+        "max": [
+          1.2,
+          0.188,
+          0.388
+        ],
+        "size": [
+          2.4,
+          0.188,
+          0.388
+        ]
+      },
+      "collision": {
+        "type": "none",
+        "reason": "Boven loophoogte"
+      }
+    },
+    "dakhoek": {
+      "id": "fabriek.dakhoek",
+      "version": "1.0.0",
+      "category": "Gebouwen en interieur",
+      "units": "m",
+      "up": "+Y",
+      "front": "+Z",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "source": "Sleutelfabriek.blend",
+      "bundle": "Sleutelstad-Fabriek.zip",
+      "variants": {
+        "full": {
+          "path": "web/dakhoek.glb",
+          "bytes": 3620,
+          "triangles": 44,
+          "sha256": "7d3b4f7f413639900f0453dde5c3612184c21010c24e1b2ba6e6f1153a943c17",
+          "bounds": {
+            "min": [
+              0,
+              0,
+              0
+            ],
+            "max": [
+              0.388,
+              0.188,
+              0.388
+            ],
+            "size": [
+              0.388,
+              0.188,
+              0.388
+            ]
+          },
+          "materials": [
+            {
+              "name": "Zink",
+              "color": "#667577",
+              "map": null,
+              "normal": null
+            }
+          ]
+        },
+        "lite": {
+          "path": "web/dakhoek-Lite.glb",
+          "bytes": 1696,
+          "triangles": 12,
+          "sha256": "853a701aa7b675b1429cfc8863ec8479011067f35c12fe4c0df6f4408d0774e3",
+          "bounds": {
+            "min": [
+              0,
+              0,
+              0
+            ],
+            "max": [
+              0.388,
+              0.188,
+              0.388
+            ],
+            "size": [
+              0.388,
+              0.188,
+              0.388
+            ]
+          },
+          "materials": [
+            {
+              "name": "Zink",
+              "color": "#667577",
+              "map": null,
+              "normal": null
+            }
+          ]
+        }
+      },
+      "preview": "Werkhal.jpg",
+      "sockets": {
+        "insideCorner": [
+          0,
+          0,
+          0
+        ],
+        "front": [
+          0,
+          0,
+          0.15
+        ],
+        "side": [
+          0.15,
+          0,
+          0
+        ],
+        "top": [
+          0,
+          0.188,
+          0
+        ]
+      },
+      "bounds": {
+        "min": [
+          0,
+          0,
+          0
+        ],
+        "max": [
+          0.388,
+          0.188,
+          0.388
+        ],
+        "size": [
+          0.388,
+          0.188,
+          0.388
+        ]
+      },
+      "collision": {
+        "type": "none",
+        "reason": "Boven loophoogte"
+      }
+    },
+    "schoorsteen": {
+      "id": "fabriek.schoorsteen",
+      "version": "1.0.0",
+      "category": "Gebouwen en interieur",
+      "units": "m",
+      "up": "+Y",
+      "front": "+Z",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "source": "Sleutelfabriek.blend",
+      "bundle": "Sleutelstad-Fabriek.zip",
+      "variants": {
+        "full": {
+          "path": "web/schoorsteen.glb",
+          "bytes": 647036,
+          "triangles": 2812,
+          "sha256": "8703bd694447984b5175e429ea55395f40c2e3598f17029c21212230a3364a3b",
+          "bounds": {
+            "min": [
+              -0.73,
+              0,
+              -0.73
+            ],
+            "max": [
+              0.73,
+              9.902,
+              0.73
+            ],
+            "size": [
+              1.46,
+              9.902,
+              1.46
+            ]
+          },
+          "materials": [
+            {
+              "name": "Waalformaat",
+              "color": "#ffffff",
+              "map": 768,
+              "normal": 768
+            },
+            {
+              "name": "Hardsteen",
+              "color": "#55565a",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Zandsteen",
+              "color": "#d8be99",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Gietijzer",
+              "color": "#1a3437",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Schaduw",
+              "color": "#091b1f",
+              "map": null,
+              "normal": null
+            }
+          ]
+        },
+        "lite": {
+          "path": "web/schoorsteen-Lite.glb",
+          "bytes": 94896,
+          "triangles": 748,
+          "sha256": "61f49edeb5ad93bd240325aa1bdf98903ffac4b196d51f0792fa2d5b9405dd3c",
+          "bounds": {
+            "min": [
+              -0.73,
+              0,
+              -0.73
+            ],
+            "max": [
+              0.73,
+              9.902,
+              0.73
+            ],
+            "size": [
+              1.46,
+              9.902,
+              1.46
+            ]
+          },
+          "materials": [
+            {
+              "name": "Waalformaat",
+              "color": "#ffffff",
+              "map": 384,
+              "normal": null
+            },
+            {
+              "name": "Hardsteen",
+              "color": "#55565a",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Zandsteen",
+              "color": "#d8be99",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Gietijzer",
+              "color": "#1a3437",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Schaduw",
+              "color": "#091b1f",
+              "map": null,
+              "normal": null
+            }
+          ]
+        }
+      },
+      "preview": "Werkhal.jpg",
+      "sockets": {
+        "base": [
+          0,
+          0,
+          0
+        ]
+      },
+      "bounds": {
+        "min": [
+          -0.73,
+          0,
+          -0.73
+        ],
+        "max": [
+          0.73,
+          9.902,
+          0.73
+        ],
+        "size": [
+          1.46,
+          9.902,
+          1.46
+        ]
+      },
+      "collision": {
+        "type": "box",
+        "center": [
+          0,
+          4.951,
+          0
+        ],
+        "size": [
+          1.46,
+          9.902,
+          1.46
+        ]
+      }
+    },
+    "naamplaat": {
+      "id": "fabriek.naamplaat",
+      "version": "1.0.0",
+      "category": "Gebouwen en interieur",
+      "units": "m",
+      "up": "+Y",
+      "front": "+Z",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "source": "Sleutelfabriek.blend",
+      "bundle": "Sleutelstad-Fabriek.zip",
+      "variants": {
+        "full": {
+          "path": "web/naamplaat.glb",
+          "bytes": 97352,
+          "triangles": 2240,
+          "sha256": "7b5cd1abe46a558c650f239a934a5e2576e31eb5c8cc806774e48cc47e1c4cab",
+          "bounds": {
+            "min": [
+              -1.067,
+              -0.187,
+              0
+            ],
+            "max": [
+              1.067,
+              0.187,
+              0.074
+            ],
+            "size": [
+              2.134,
+              0.374,
+              0.074
+            ]
+          },
+          "materials": [
+            {
+              "name": "Ivoor",
+              "color": "#ffeebe",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Emaille",
+              "color": "#073d47",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Messing",
+              "color": "#dcac56",
+              "map": null,
+              "normal": null
+            }
+          ]
+        },
+        "lite": {
+          "path": "web/naamplaat-Lite.glb",
+          "bytes": 63620,
+          "triangles": 1440,
+          "sha256": "02f51a1d3db4a407e5e4604e14cb4329e06b789136460c02379f724990253ea4",
+          "bounds": {
+            "min": [
+              -1.067,
+              -0.187,
+              0
+            ],
+            "max": [
+              1.067,
+              0.187,
+              0.074
+            ],
+            "size": [
+              2.134,
+              0.374,
+              0.074
+            ]
+          },
+          "materials": [
+            {
+              "name": "Ivoor",
+              "color": "#ffeebe",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Emaille",
+              "color": "#073d47",
+              "map": null,
+              "normal": null
+            },
+            {
+              "name": "Messing",
+              "color": "#dcac56",
+              "map": null,
+              "normal": null
+            }
+          ]
+        }
+      },
+      "preview": "Ingang.jpg",
+      "sockets": {
+        "back": [
+          0,
+          0,
+          0
+        ]
+      },
+      "bounds": {
+        "min": [
+          -1.067,
+          -0.187,
+          0
+        ],
+        "max": [
+          1.067,
+          0.187,
+          0.074
+        ],
+        "size": [
+          2.134,
+          0.374,
+          0.074
+        ]
+      },
+      "collision": {
+        "type": "none",
+        "reason": "Boven loophoogte"
+      }
+    }
+  }
+}

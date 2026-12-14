@@ -1,3 +1,5 @@
+import {parkProgress} from '../parklus-quest.js';
+import {waterlintProgress} from '../waterlint-hunt.js';
 import {normalizeFinds,normalizeAlleyProgress} from '../city-find-alleys.js';
 import { icon } from './icons.js';
 import {chooseCityPosition} from '../city-resume.js';
@@ -295,7 +297,7 @@ export function hasResumableProgress(save) {
   const game = save?.game;
   return Boolean(game && (
     Number(game.step) > 0 || Number(game.score) > 0 || Number(game.errors) > 0 ||
-    Number(game.keys) > 0 || game.officeSolved || game.phoneHunt>0 || game.cityCases?.length || game.streetThefts?.length || Object.keys(normalizeFinds(game.alleyFinds)).length || game.open || game.stolen || game.hit || game.done || Number(save?.bonus) > 0
+    Number(game.keys) > 0 || game.officeSolved || parkProgress(game.parklus).length || waterlintProgress(game.waterlint).length || game.phoneHunt>0 || game.cityCases?.length || game.streetThefts?.length || Object.keys(normalizeFinds(game.alleyFinds)).length || game.open || game.stolen || game.hit || game.done || Number(save?.bonus) > 0
   ));
 }
 
@@ -309,5 +311,5 @@ export function loadRouteSave(storage, lesson) {
 }
 export function saveRouteGame(storage, lesson, completed, game, bonus, position) {
   const mark=chooseCityPosition(position);
-  try { storage.setItem(routeProgressKey(lesson),JSON.stringify({version:2,completed:[...completed],game:{score:game.score,errors:game.errors,step:game.step,keys:game.keys,open:game.open,stolen:game.stolen,hit:game.hit,done:game.done,scoreKnown:game.scoreKnown,...(game.officeSolved===true?{officeSolved:true}:{}),...(game.phoneHunt===1||game.phoneHunt===2?{phoneHunt:game.phoneHunt}:{}),...(Array.isArray(game.cityCases)&&game.cityCases.length?{cityCases:[...new Set(game.cityCases.filter(x=>typeof x==='string'))].slice(0,100)}:{}),...(Array.isArray(game.streetThefts)&&game.streetThefts.length?{streetThefts:[...new Set(game.streetThefts.filter(x=>typeof x==='string'&&/^straatdief-(?:[0-9]|1[0-9]|2[0-4])$/.test(x)))]}:{}),...(game.alleyFinds?{alleyFinds:normalizeFinds(game.alleyFinds)}:{}),...(game.alleyProgress?{alleyProgress:normalizeAlleyProgress(game.alleyProgress)}:{})},bonus:Number(bonus)||0,...(mark?{position:mark}:{})})); return true; } catch { return false; }
+  try { storage.setItem(routeProgressKey(lesson),JSON.stringify({version:2,completed:[...completed],game:{score:game.score,errors:game.errors,step:game.step,keys:game.keys,open:game.open,stolen:game.stolen,hit:game.hit,done:game.done,scoreKnown:game.scoreKnown,...(parkProgress(game.parklus).length?{parklus:parkProgress(game.parklus)}:{}),...(waterlintProgress(game.waterlint).length?{waterlint:waterlintProgress(game.waterlint)}:{}),...(['key','open'].includes(game.letterpers)?{letterpers:game.letterpers}:{}),...(game.officeSolved===true?{officeSolved:true}:{}),...(game.phoneHunt===1||game.phoneHunt===2?{phoneHunt:game.phoneHunt}:{}),...(Array.isArray(game.cityCases)&&game.cityCases.length?{cityCases:[...new Set(game.cityCases.filter(x=>typeof x==='string'))].slice(0,100)}:{}),...(Array.isArray(game.streetThefts)&&game.streetThefts.length?{streetThefts:[...new Set(game.streetThefts.filter(x=>typeof x==='string'&&/^straatdief-(?:[0-9]|1[0-9]|2[0-4])$/.test(x)))]}:{}),...(game.alleyFinds?{alleyFinds:normalizeFinds(game.alleyFinds)}:{}),...(game.alleyProgress?{alleyProgress:normalizeAlleyProgress(game.alleyProgress)}:{})},bonus:Number(bonus)||0,...(mark?{position:mark}:{})})); return true; } catch { return false; }
 }

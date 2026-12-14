@@ -86,8 +86,11 @@ function shade(c){
  return muted.get(c);
 }
 export function plant(group,c,gl){
- const patches=group.userData.garden=[];
- for(const p of gardens(c)){
+ plantPatches(group,gardens(c),gl);
+}
+export function plantPatches(group,placements,gl){
+ const patches=group.userData.garden??=[];
+ for(const p of placements){
   const list=parts(p.id,p.seed);
   const root=new T.Group();group.add(root);root.position.set(p.x,p.y,p.z);root.scale.setScalar(p.s);
   const bins=[];

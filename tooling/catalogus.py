@@ -62,7 +62,7 @@ def bounds(a):
  return {k:v.astype(float).round(5).tolist() for k,v in [('min',lo),('max',hi),('size',hi-lo)]}
 for f in sorted(P('dist/models').rglob('*.glb')):
  # Animated models have their own validation of deformed geometry and bind pose.
- if f.parts[2] in ('dierenwerf','personages'):continue
+ if f.parts[2] in ('dierenwerf','personages','paris'):continue
  id=re.sub('-(Lite|light)$','',f.stem)
  level='full' if id==f.stem else 'lite'
  t=np.concatenate([a for a,c in glb(f)])

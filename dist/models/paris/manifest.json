@@ -1,0 +1,367 @@
+{
+  "assets": {
+    "luik": {
+      "id": "paris.luik",
+      "path": "models/paris/paris.luik.glb",
+      "version": "1.0.0",
+      "bytes": 261336,
+      "tri": 4748,
+      "materials": [
+        "Kalk",
+        "Lutetia",
+        "Ivoor",
+        "Glas0",
+        "Glas1",
+        "Glas2",
+        "Smeedijzer"
+      ],
+      "bounds": [
+        [
+          -1.2,
+          0.0,
+          -0.3
+        ],
+        [
+          1.2,
+          3.2,
+          0.28
+        ]
+      ],
+      "snap": [
+        [
+          -1.2,
+          0,
+          0
+        ],
+        [
+          1.2,
+          0,
+          0
+        ]
+      ],
+      "name": "Gevelpaneel met luiken",
+      "category": "Gebouwen en interieur",
+      "source": "Sleutelstad-Parijs.zip / Parijs.blend",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "axis": "+Y omhoog, +Z voorzijde",
+      "preview": "Hoek.jpg",
+      "colorVariants": null,
+      "collision": "Gebouwvoetafdruk van recept; geen eigen collider in deze scène",
+      "sha256": "2dc0a17af14c1cb92bdefe9b7c9fdf8e508ad08e93e23ad3a9fcf2a1a4267edc",
+      "status": "gevelmodule"
+    },
+    "balkon": {
+      "id": "paris.balkon",
+      "path": "models/paris/paris.balkon.glb",
+      "version": "1.0.0",
+      "bytes": 360196,
+      "tri": 6760,
+      "materials": [
+        "Kalk",
+        "Lutetia",
+        "Ivoor",
+        "Glas0",
+        "Glas1",
+        "Glas2",
+        "Smeedijzer"
+      ],
+      "bounds": [
+        [
+          -1.2105,
+          -0.32064,
+          -0.3
+        ],
+        [
+          1.2105,
+          3.2,
+          0.788
+        ]
+      ],
+      "snap": [
+        [
+          -1.2,
+          0,
+          0
+        ],
+        [
+          1.2,
+          0,
+          0
+        ]
+      ],
+      "name": "Gevelpaneel met smeedijzeren balkon",
+      "category": "Gebouwen en interieur",
+      "source": "Sleutelstad-Parijs.zip / Parijs.blend",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "axis": "+Y omhoog, +Z voorzijde",
+      "preview": "Hoek.jpg",
+      "colorVariants": null,
+      "collision": "Gebouwvoetafdruk van recept; geen eigen collider in deze scène",
+      "sha256": "1d935bbf5b454a21658766c6c86b7f0e78a7cd1c94465ab4dd2d8f706a5b9cc5",
+      "status": "gevelmodule"
+    },
+    "entree": {
+      "id": "paris.entree",
+      "path": "models/paris/paris.entree.glb",
+      "version": "1.0.0",
+      "bytes": 119096,
+      "tri": 2040,
+      "materials": [
+        "Kers",
+        "Glas1",
+        "Glas0",
+        "Smeedijzer",
+        "Messing"
+      ],
+      "bounds": [
+        [
+          -1.2,
+          0.0,
+          -0.3
+        ],
+        [
+          1.2,
+          3.2,
+          0.4
+        ]
+      ],
+      "snap": [
+        [
+          -1.2,
+          0,
+          0
+        ],
+        [
+          1.2,
+          0,
+          0
+        ]
+      ],
+      "name": "Entreepaneel",
+      "category": "Gebouwen en interieur",
+      "source": "Sleutelstad-Parijs.zip / Parijs.blend",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "axis": "+Y omhoog, +Z voorzijde",
+      "preview": "Hoek.jpg",
+      "colorVariants": null,
+      "collision": "Gebouwvoetafdruk van recept; geen eigen collider in deze scène",
+      "sha256": "518e082e4a6b9e20bc79607e70cac01488f621e97e52cd0ada6525a45033a0cc",
+      "status": "gevelmodule"
+    },
+    "etalage": {
+      "id": "paris.etalage",
+      "path": "models/paris/paris.etalage.glb",
+      "version": "1.0.0",
+      "bytes": 97228,
+      "tri": 1608,
+      "materials": [
+        "Petrol",
+        "Glas1",
+        "Licht",
+        "Messing"
+      ],
+      "bounds": [
+        [
+          -1.2,
+          0.0,
+          -0.3
+        ],
+        [
+          1.2,
+          3.2,
+          0.4
+        ]
+      ],
+      "snap": [
+        [
+          -1.2,
+          0,
+          0
+        ],
+        [
+          1.2,
+          0,
+          0
+        ]
+      ],
+      "name": "Winkelpui",
+      "category": "Gebouwen en interieur",
+      "source": "Sleutelstad-Parijs.zip / Parijs.blend",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "axis": "+Y omhoog, +Z voorzijde",
+      "preview": "Pui.jpg",
+      "colorVariants": null,
+      "collision": "Gebouwvoetafdruk van recept; geen eigen collider in deze scène",
+      "sha256": "a18c265d69f2134952ad1b6d49fe196402d2f25f45d611b3bbf650d6ad3cb746",
+      "status": "gevelmodule"
+    },
+    "luifel": {
+      "id": "paris.luifel",
+      "path": "models/paris/paris.luifel.glb",
+      "version": "1.0.0",
+      "bytes": 65864,
+      "tri": 1432,
+      "materials": [
+        "Kers",
+        "Ivoor",
+        "Smeedijzer"
+      ],
+      "bounds": [
+        [
+          -1.2,
+          2.13031,
+          0.11648
+        ],
+        [
+          1.2,
+          2.96845,
+          1.559
+        ]
+      ],
+      "snap": [
+        [
+          -1.2,
+          0,
+          0
+        ],
+        [
+          1.2,
+          0,
+          0
+        ]
+      ],
+      "name": "Losse winkelluifel",
+      "category": "Gebouwen en interieur",
+      "source": "Sleutelstad-Parijs.zip / Parijs.blend",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "axis": "+Y omhoog, +Z voorzijde",
+      "preview": "Pui.jpg",
+      "colorVariants": null,
+      "collision": "Gebouwvoetafdruk van recept; geen eigen collider in deze scène",
+      "sha256": "c55153ef45e3b7cc7b7f6cc6e2819aa812c8843604f18ba45bc4b1078e820f2f",
+      "status": "gevelmodule"
+    },
+    "mansarde": {
+      "id": "paris.mansarde",
+      "path": "models/paris/paris.mansarde.glb",
+      "version": "1.0.0",
+      "bytes": 72992,
+      "tri": 1180,
+      "materials": [
+        "Ivoor",
+        "Lutetia",
+        "Leisteen",
+        "Fels",
+        "Glas0"
+      ],
+      "bounds": [
+        [
+          -1.2,
+          0.0,
+          -0.8
+        ],
+        [
+          1.2,
+          3.2,
+          0.53
+        ]
+      ],
+      "snap": [
+        [
+          -1.2,
+          0,
+          0
+        ],
+        [
+          1.2,
+          0,
+          0
+        ]
+      ],
+      "name": "Mansardedeel",
+      "category": "Gebouwen en interieur",
+      "source": "Sleutelstad-Parijs.zip / Parijs.blend",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "axis": "+Y omhoog, +Z voorzijde",
+      "preview": "Hoek.jpg",
+      "colorVariants": null,
+      "collision": "Gebouwvoetafdruk van recept; geen eigen collider in deze scène",
+      "sha256": "207d4952cae600c65555a086f2ca85ba97e3f670a6527f98e258dd2290dfe383",
+      "status": "gevelmodule"
+    },
+    "trap": {
+      "id": "paris.trap",
+      "path": null,
+      "version": "1.0.0",
+      "bytes": 133956,
+      "tri": 2876,
+      "materials": [
+        "Graniet",
+        "Kalk",
+        "Smeedijzer"
+      ],
+      "bounds": [
+        [
+          -1.2,
+          0.0,
+          -4.8
+        ],
+        [
+          1.2,
+          2.634,
+          0.0155
+        ]
+      ],
+      "snap": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1.6,
+          -4.8
+        ]
+      ],
+      "name": "Straattrap",
+      "category": "Gebouwen en interieur",
+      "source": "Sleutelstad-Parijs.zip / Parijs.blend",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "axis": "+Y omhoog, +Z voorzijde",
+      "preview": "Trap.jpg",
+      "colorVariants": null,
+      "collision": null,
+      "sha256": "c1553bd1f4744ddad2f7120dd4d9588d62fc731a0ee7dff370b253844962bee5",
+      "status": "Blender-ontwerp, nog niet gemonteerd"
+    }
+  }
+}

@@ -43,7 +43,7 @@ function polygon(x,z,rx,rz){return [[x-rx,z-rz],[x+rx,z-rz],[x+rx,z+rz],[x-rx,z+
 export function adventureStreet(seed,index,spine,occupied){
  if(index<0||index>=ADVENTURE_STREET_COUNT)return null;
  const roll=generate(seed,index).houses,profile=profiles[index%profiles.length];
- const homes=occupied.filter(h=>h.facing===-1),width=profile.width+((roll[0].roof-1)*.06);
+ const homes=occupied.filter(h=>h.facing===-1&&!h.street),width=profile.width+((roll[0].roof-1)*.06);
  const free=([x])=>Math.min(8,...homes.map(p=>Math.abs(p.x-x)));
  const gap=(first,last)=>spine.slice(first,last).sort((a,b)=>free(b)-free(a))[0];
  const [xA,kadeA]=gap(3,6),[xB,kadeB]=gap(25,26);

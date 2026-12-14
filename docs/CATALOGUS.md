@@ -38,3 +38,41 @@ Bij elk afzonderlijk spelonderdeel hoort een stabiele ID en een eigen record met
 ### Personages
 
 De twee geanimeerde figuren gebruiken een eigen skeletcontrole. Draai vanuit de projectmap `python tooling/personages/index.py ../personages` na het bouwen en controleren van beide GLB-varianten. Deze stap actualiseert uitsluitend de twee kaarten, hun modellen, miniaturen en de gegevens in `docs/assets/Personages.json`. De gewone indexgenerator voegt dezelfde records bij herbouw toe. De bron en proefbeelden staan in Sleutelstad-Personages.zip in de map Personages. De koppeling met de personages in de spelwereld blijft een afzonderlijke stap.
+
+### Grachtengevels en woonrijen · stadsrecept 1
+
+De stad gebruikt twaalf bestaande Bouwdoos-modules, waaronder raam, deur, winkelpui,
+bovenraam, balkon, zijmuur, dakpannen, mansarde en platdak. Voor de gevelbeëindiging
+worden vijf lichte profielblokken daar bovenop gezet. Het dak blijft een afzonderlijk
+onderdeel, zodat vorm, dakbedekking en materiaal later onafhankelijk kunnen variëren.
+Dit zijn stadsblokken, nog geen losse winkelartikelen voor de bouwplaats.
+
+| Profiel-ID | Vorm | Hoogte boven de wandtop |
+| --- | --- | --- |
+| `trapgevel` | Getrapt silhouet, baksteen en eenvoudige steenafdekking | 1,88 m |
+| `halsgevel` | Smalle rechte hals met oplopende klauwstukken | 1,91 m |
+| `klokgevel` | Uitgezwenkte, rondere schouders | 1,95 m |
+| `tuitgevel` | Schuine kanten en korte rechte tuit | 1,85 m |
+| `lijstgevel` | Rechte kroonlijst | 0,34 m |
+
+Bron per onderdeel: `dist/canal-house-kit.js`. De aansluiting ligt midden op de bovenrand
+van de gevel; breedte volgt het pand (2,40–2,78 m), de profielsteen is 0,19 m diep.
+Het profiel heeft geen grondbotsing; de bestaande perceelgeometrie bepaalt de loopruimte.
+Rijtjeshuizen gebruiken een gedeelde wand- en gootlijn, met stroken van 2,40 m breed en
+3,14 m diep, en variëren in baksteen, deurkleur en detaillering. De rijen en gevels
+zijn deterministisch uit wijknummer en bestaande bouwrecepten, zonder extra speleropslag.
+Referentie: [Grachtenmuseum, Architectuur aan de grachten](https://grachten.museum/architectuur-aan-de-grachten/).
+
+### Dorpsgroen tussen woonhuizen
+
+De straatrecepten kiezen zonder extra opslag uit drie tuinprofielen: `bloemhof`
+(margrieten en salie), `kruidentuin` (salie, siergras en margrieten) en
+`dorpsgroen` (struiken, margrieten en gras). Kleine voortuinen houden de deur-as
+vrij; de gedeelde buurttuin heeft lage houten afscheiding, stapstenen en soms
+een atalanta. De flora en wind komen uit de bestaande Groen-kit. Het zijn
+in-game composities, geen nieuwe losse winkelitems of Blender-bestanden.
+Het stratenrecept houdt met beschikbare grond, de aangrenzende percelen en
+bestaande looproutes rekening; dezelfde buurtcode levert dezelfde tuintjes op.
+
+### Parijs
+De zeven oorspronkelijke Blender-onderdelen staan afzonderlijk in `dist/models/paris/manifest.json`, met maten, aansluitingen en bronbestand. Zes hebben een spelbestand; het losse trapdeel is nog alleen een ontwerp. Op afstand gebruikt de stad lichte gebouwvolumes in plaats van de gedetailleerde gevelpanelen. De Library-export neemt alle zeven records op bij Gebouwen en interieur.

@@ -1,6 +1,11 @@
+import {planParisSlice,parisDistrictAt} from './paris-layout.js';
+import {planParklusSlice} from './parklus.js';
+import {planWaterlint} from './waterlint.js';
+import {planFactory} from './city-factories.js';
+import {planVillageGardens} from './village-gardens.js';
 import {findAlley} from './city-find-alleys.js';
 import {adventureStreet} from './city-adventure-streets.js';
-import {makeCitySideStreet} from './city-side-streets.js';
+import {makeCitySideStreet,pathDistance} from './city-side-streets.js';
 import {cityBackstreets} from './city-network.js';
 import {MAP_POCKET} from './city-expedition.js';
 import {generate} from './world-code.js';
@@ -65,27 +70,50 @@ export function canalChunk(index){
  for(const a of network)surfaces.push(...a.surfaces);
  const parcels=recipe.houses.map((h,n)=>{
   const [x0,z0]=point(.16+n*.132);
-  return {...h,x:x0,z:z0+(n%2?7.2:-7.1),facing:n%2?-1:1};
+  return {...h,houseSlot:n,x:x0,z:z0+(n%2?7.2:-7.1),facing:n%2?-1:1};
  }).filter(p=>!pocket||Math.abs(p.x-plaza.x)>3.6||p.facing===1)
   .filter(p=>!quarter.routes.some(line=>line.some(([x,z])=>Math.abs(p.x-x)<2.13&&Math.abs(p.z-z)<2.05)));
- const homes=network.find(street=>street.kind==='woonstraat');
- if(homes)for(const [n,at] of [2,3,4].entries()){
-  const [x,z]=homes.points[at];
-  const base=recipe.houses[(index+n*2)%recipe.houses.length];
-  parcels.push({...base,x,z:z-4.45,facing:1,floors:1+(base.facade+n+index)%2,street:'woonstraat'});
- }
  const sideStreet=makeCitySideStreet(seed,index,network,parcels);
  if(sideStreet){
   const {parcels:frontages,...street}=sideStreet;
   surfaces.push(...street.surfaces);
   parcels.push(...frontages);
   network.push(street);
+ }
+ const homes=network.find(street=>street.kind==='woonstraat');
+ if(homes){
+  // Place as a real terraced row, not three overlapping samples of the road.
+  const width=2.40,commonDepth=3.14,floorCount=2;
+  search: for(const setback of [3.9,4.7,5.5,6.3,7.1,7.9,8.7,9.5,10.3,11.1,11.9,12.7,13.5,14.3]){
+   for(const fraction of [.48,.30,.68,.18,.81]){
+    const [x,z]=homes.points[Math.floor(homes.points.length*fraction)];
+    const row=[-1,0,1].map((slot,n)=>{
+     const base=recipe.houses[(index+n*2)%recipe.houses.length];
+     return {...base,x:x+slot*width,z:z-setback,facing:1,floors:floorCount,
+      street:'woonstraat',rowSlot:n,parcelWidth:width,parcelDepth:commonDepth};
+    });
+    if(row.some(p=>network.some(street=>pathDistance(p.x,p.z,street.points)<3.15)||
+     parcels.some(q=>Math.abs(p.x-q.x)<2.75&&Math.abs(p.z-q.z)<3.35)))continue;
+    parcels.push(...row);break search;
+   }
+  }
+ }
+ if(sideStreet){
   const adventure=adventureStreet(seed,index,spine,parcels);
   if(adventure){
    const alley=findAlley(index,adventure);network.push(adventure,alley);surfaces.push(...adventure.surfaces,...alley.surfaces);
   }
  }
- return {index,spine,bridges,surfaces,parcels,plaza,quarter,quay,network};
+ const gardens=planVillageGardens({index,network,parcels,spine,quarter});
+ const factory=planFactory(index,spine,parcels);
+ if(factory)surfaces.push(...factory.surfaces);
+ const waterlint=planWaterlint(index,network.find(street=>street.mission),recipe);
+ if(waterlint){surfaces.push(...waterlint.surfaces);parcels.push(...waterlint.parcels);}
+ const parklus=planParklusSlice(index,spine.at(-1)[0],spine[0][0],recipe);
+ if(parklus){surfaces.push(...parklus.surfaces);parcels.push(...parklus.parcels);}
+ const paris=planParisSlice(spine.at(-1)[0],spine[0][0]);
+ if(paris)surfaces.push(...paris.surfaces);
+ return {index,spine,bridges,surfaces,parcels,plaza,quarter,quay,network,gardens,factory,waterlint,parklus,paris};
 }
 
 const cache=new Map();
@@ -104,14 +132,35 @@ function inside(x,z,p){
  }
  return hit;
 }
+const WALK_CELL=4;
+const walkCells=new WeakMap();
+function localSurfaces(area,x,z){
+ let cells=walkCells.get(area);
+ if(!cells){
+  cells=new Map();walkCells.set(area,cells);
+  for(const s of area.surfaces){
+   const xs=s.points.map(p=>p[0]),zs=s.points.map(p=>p[1]);
+   for(let i=Math.floor(Math.min(...xs)/WALK_CELL);i<=Math.floor(Math.max(...xs)/WALK_CELL);i++)
+    for(let j=Math.floor(Math.min(...zs)/WALK_CELL);j<=Math.floor(Math.max(...zs)/WALK_CELL);j++){
+     const key=i+':'+j;if(!cells.has(key))cells.set(key,[]);
+     cells.get(key).push(s);
+    }
+  }
+ }
+ return cells.get(Math.floor(x/WALK_CELL)+':'+Math.floor(z/WALK_CELL))??[];
+}
 export function canalQuarterAt(x,z){
  if(x>CANAL.entryX||x<CANAL.entryX-(CANAL.last+1)*CANAL.span)return null;
- const q=canalGetChunk(canalIndex(x)).quarter;
+ const area=canalGetChunk(canalIndex(x));
+ if(area.waterlint?.surfaces.some(s=>inside(x,z,s.points)))return area.waterlint;
+ if(area.paris&&localSurfaces(area,x,z).some(s=>s.paris&&inside(x,z,s.points)))return parisDistrictAt(x,z)??area.paris;
+ if(area.parklus&&localSurfaces(area,x,z).some(s=>s.park&&inside(x,z,s.points)))return area.parklus;
+ const q=area.quarter;
  return q.surfaces.some(s=>inside(x,z,s.points))?q:null;
 }
 export function canalCanWalk(x,z){
  if(x>CANAL.entryX+.001||x<CANAL.entryX-(CANAL.last+1)*CANAL.span)return false;
- const here=at=>canalGetChunk(canalIndex(at)).surfaces.some(s=>
+ const here=at=>localSurfaces(canalGetChunk(canalIndex(at)),at,z).some(s=>
   (s.kind==='brug'||s.kind==='kade'||s.kind==='hof'||s.kind==='steeg'||s.kind==='achterstraat')&&inside(at,z,s.points));
  const seam=(CANAL.entryX-x)/CANAL.span;
  return here(x)||(Math.abs(seam-Math.round(seam))<1e-8&&here(x-.00001));

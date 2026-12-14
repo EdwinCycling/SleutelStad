@@ -1,3 +1,5 @@
+import {WATERLINT_CHEST} from '../waterlint-hunt.js';
+import {schoolPlaceLabel,cityPlaceWaiting,LETTERPERS_PC} from './city-places.js';
 import {mathTypes,withTerms,minimumTerms,maxMathValue,suggestedMathMax} from './math-lesson-options.js';
 import { icon } from '../ui/icons.js';
 import {mountProgress} from './progress.js';
@@ -439,14 +441,17 @@ function pupilLayout(){
  }else if(play.status==='complete'){
   section=`<div class="summary"><p class="eyebrow">Les afgerond</p><h2>Goed gedaan!</h2><p>${play.done} van ${play.total} vragen opgelost · ${play.points} B-punten</p><p class="muted">De docent kan je resultaat terugzien.</p></div>`;
  }else{
-  const eligible=embedded?play.questions.filter(q=>q.station===station):play.questions;
+  if(embedded&&(!schoolPlaceLabel(station)||cityPlaceWaiting(play.cityVisits,station))){
+   app.innerHTML='<section class="panel"><h2>Kom later terug voor een nieuwe vraag.</h2><button class="primary" data-action="back-city">Verder in de stad</button></section>';return;
+  }
+  const eligible=play.questions;
   const q=eligible.find(v=>v.id===activeQ)||eligible[0];
   if(!q){app.innerHTML='<section class="panel"><h2>Hier is geen opdracht meer.</h2><button class="primary" data-action="back-city">Verder in de stad</button></section>';return;}
 
   activeQ=q.id;
   section=`<div class="row"><span class="tag">${esc(play.lesson)}</span><strong class="clock">${icon("clock")}<span class="ss-icon-label" id="timer" role="timer" aria-label="Resterende speeltijd">--:--</span></strong><span>${play.done}/${play.total} klaar · ${play.points} B-punten</span></div>
    ${eligible.length>1?`<label>Kies een opdracht<select id="pick-question">${eligible.map(v=>option(v.id,places[v.station]+' · '+v.title,v.id===q.id)).join('')}</select></label>`:''}
-   <p class="eyebrow question-title">${places[q.station]} · ${esc(q.subject)} · Niveau ${q.level}${depths[q.depth]?' · '+depths[q.depth]:''}</p><h2>${esc(q.title)}</h2>${visuals(q.visual)}
+   <p class="eyebrow question-title">${esc(embedded?schoolPlaceLabel(station):places[q.station])} · ${esc(q.subject)} · Niveau ${q.level}${depths[q.depth]?' · '+depths[q.depth]:''}</p><h2>${esc(q.title)}</h2>${visuals(q.visual)}
    <form data-form="answer" class="question-form"><input type="hidden" name="id" value="${esc(q.id)}">${answerControls(q)}<div class="row"><button class="primary">Controleer antwoord</button>${q.canHint?`<button type="button" data-action="hint" data-id="${esc(q.id)}">Geef een hint</button>`:''}</div></form><p id="answer-feedback" class="answer-note" role="status"></p>`;
  }
  if(!embedded&&['playing','complete'].includes(play.status))section+='<p class="actions"><a class="button" href="/steenwerf.html?school=1">Naar mijn bouwplaats</a></p>';
@@ -494,7 +499,7 @@ function bodyFor(action,f){
   }
  }
  if(action==='person')body.groupIds=f.getAll('groupIds');
- if(action==='answer')body.answers=f.getAll('answers');
+ if(action==='answer'){body.answers=f.getAll('answers');if(embedded)body.place=station;}
  if(action==='question'){
   const type=body.type,k=body.key.trim(),read=k=>k.split(',').map(p=>p.trim()).map(p=>/^\d+$/.test(p)?String(Number(p)-1):'?');
   body.choices=body.choices.split('\n').map(s=>s.trim()).filter(Boolean);
@@ -519,7 +524,11 @@ app.addEventListener('submit',async e=>{
  try{
   const result=await api(action,bodyFor(action,new FormData(form)));
   if(action==='answer'){
-   $('#answer-feedback').textContent=result.feedback;
+   const keyReady=embedded&&station===LETTERPERS_PC&&result.play?.letterpers==='ready';
+   const chestOpened=embedded&&station===WATERLINT_CHEST.id&&result.correct;
+   $('#answer-feedback').textContent=result.feedback+(keyReady?' De archiefsleutel ligt naast de computer.':'')+
+    (embedded&&station==='parklus-postkast'&&result.correct?' De zilveren sleutel ligt in het postvak.':'')+
+    (chestOpened?` De kist gaat open. Je verdient ${(currentPlay.questions.find(q=>q.id===activeQ)?.level??1)*4} dukaten.`:'');
    if(result.correct){feedbackPending=true;form.querySelectorAll('input,select,button').forEach(el=>el.disabled=true);
     const next=document.createElement('button');next.className='primary';next.type='button';next.textContent='Verder →';next.onclick=()=>{feedbackPending=false;data.play=result.play;pupilLayout();};$('#answer-feedback').after(next);next.focus();
    }
@@ -618,7 +627,7 @@ document.addEventListener('click',async e=>{
    issuedAccess=await api(action,{id:b.dataset.id});data=await api('view');teacherLayout();return;
   }
   if(action==='logout'){await api('sign-out',{});try{sessionStorage.removeItem('ss-school-caption');}catch{}goLogin();return;}
-  if(action==='hint'){$('#answer-feedback').textContent=(await api('hint',{id:b.dataset.id})).hint;return;}
+  if(action==='hint'){$('#answer-feedback').textContent=(await api('hint',{id:b.dataset.id,...(embedded?{place:station}:{})})).hint;return;}
   if(action==='question-pack'){
    const result=await api(action,{});data=await api('view');editing=null;alert(result.added?`${result.added} extra oefenvragen toegevoegd. In totaal staan er ${nlNumber(result.total)} in Firestore.`:'Deze oefenvragenset staat al in Firestore. Er is niets dubbel toegevoegd.');render();return;
   }
