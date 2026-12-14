@@ -1,3 +1,4 @@
+import {parisAtelierSchoolLabel} from '../paris-layout.js';
 import {parisSchoolPlaceLabel} from '../paris-districts.js';
 import {parkTarget} from '../parklus-quest.js';
 import {WATERLINT_HOME_LABELS} from '../waterlint-homes.js';
@@ -28,7 +29,7 @@ export function schoolPlaceLabel(id){
  if(id===LETTERPERS_BOOK)return 'De Letterpers · archiefboek';
  if(finds.has(id))return finds.get(id);
  if(factories.has(id))return factories.get(id);
- const paris=parisSchoolPlaceLabel(id);if(paris)return paris;
+ const paris=parisSchoolPlaceLabel(id)??parisAtelierSchoolLabel(id);if(paris)return paris;
  if(/^straat-(?:[0-9]|1\d|2[0-4])$/.test(id))return 'Opdrachtplek in de zijstraat';
  return null;
 }

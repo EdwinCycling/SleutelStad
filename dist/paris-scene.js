@@ -1,5 +1,5 @@
 import {plantPatches} from './stadsnatuur.js';
-import {parisHeight} from './paris-layout.js';
+import {parisHeight,atelierPieces} from './paris-layout.js';
 import {addFindModel} from './city-find-models.js';
 
 const colors=['#c8af90','#ddc9aa','#bda484','#d8c6b0','#cfb799','#e0cbb0'];
@@ -27,6 +27,7 @@ export function mountParis(plan,ctx){
  });
  const activities=new T.Group();group.add(activities);
  for(const station of plan.stations??[]){
+  if(station.atelier)continue;
   const base=new T.Group();base.position.set(station.x,0,station.z);activities.add(base);
   const b=(...args)=>box(...args,false,base);
   if(station.device==='bord'){
@@ -184,18 +185,84 @@ function mountParisDetails(plan,{T,group,owned,box,mat,sign,loadModel,gl}){
    const i=item.style??0;
    const stone=['#ac775c','#986556','#be9471','#a46c4f','#b09b7e','#93634e'][i%6];
    const frame=['#49635d','#5a6e79','#69604e','#8b5a48'][i%4];
-   b(0,1.24,0,w,2.48,d,stone);
-   for(const y of [.22,.49,.79,1.09,2.07,2.36])b(0,y,f+.028,w,.023,.042,'#d0aa8a');
+   if(item.station){
+    const {walls,desk,lintel}=atelierPieces(item);
+    for(const r of [...walls,lintel])b(r.u,r.y,r.v,r.w,r.h,r.d,stone);
+    b(0,.01,0,w-.30,.15,d-.09,'#928372');
+    // Keep the passage open: the two iron doors are folded against the façade.
+    for(const side of [-1,1]){
+     const x=side*(item.opening/2+.24);
+     b(x,1.03,f+.022,.45,2.06,.094,frame);
+     b(x,1.83,f+.078,.34,.32,.022,glass);
+     for(const y of [.23,.96,1.59])b(x,y,f+.085,.41,.035,.035,'#353f3c');
+     b(x-side*.15,.94,f+.114,.06,.12,.038,'#b68b53');
+    }
+    for(const y of [.24,.49,.79,1.09,2.36]){
+     const wing=(w-item.opening)*.5;
+     for(const side of [-1,1])b(side*(w-wing)*.5,y,f+.008,wing,.018,.026,'#d0aa8a');
+    }
+    for(const x of [-item.opening/2-.022,item.opening/2+.022])b(x,1.04,f-.081,.057,2.08,.22,'#bbab8d');
+    b(0,2.065,f-.05,item.opening+.12,.088,.32,'#d0b694');
+    // A timber bench, tools and readable assignment marker share one collision footprint.
+    b(0,.83,desk.v,desk.w,.075,desk.d,'#7f573c');
+    for(const x of [-desk.w*.42,desk.w*.42])b(x,.43,desk.v,.15,.86,.37,'#494741');
+    b(0,.31,desk.v,desk.w*.92,.046,desk.d*.65,'#64503f');
+    for(const x of [-w*.30,0,w*.30])b(x,2.36,0,.07,.07,d-.19,'#66574b');
+    for(let row=0;row<8;row++){
+     const y=.18+row*.239;
+     b(0,y,-f+.224,w-.44,.013,.008,'#bb9a7e');
+     for(let j=0;j<7;j++){
+      const x=(j-3+(row%2)*.5)*(w-.57)/7;
+      b(x,y+.119,-f+.224,.012,.231,.008,'#bb9a7e');
+     }
+    }
+    const pegX=desk.w*.29;
+    b(pegX,1.42,-f+.250,.82,.55,.055,'#b8956d');
+    for(let r=0;r<4;r++)for(let j=0;j<8;j++)
+     b(pegX-.33+j*.094,1.24+r*.12,-f+.282,.018,.018,.010,'#765c49');
+    for(let j=0;j<3;j++){
+     const x=pegX-.26+j*.24;
+     b(x,1.37,-f+.31,.036,.25,.034,'#7c5540').rotation.z=j===1?-.22:.13;
+     b(x+.02,1.50,-f+.313,j===1?.15:.085,.048,.042,'#555b54');
+    }
+    for(const x of [-w*.30,0,w*.30])b(x,2.36,0,.07,.07,d-.19,'#66574b');
+    b(0,2.27,-f+.42,.67,.085,.19,'#d9b487');
+    b(0,2.222,-f+.42,.54,.016,.115,'#ead2a2');
+    const device=item.station.device;
+    const prop=new T.Group();prop.position.set(-desk.w*.15,.872,desk.v);root.add(prop);
+    if(device==='computer'){
+     b(-desk.w*.15,.915,desk.v,.29,.088,.19,'#817765');
+     b(-desk.w*.15,1.10,desk.v-.056,.41,.34,.22,'#a39b85');
+     b(-desk.w*.15,1.11,desk.v+.068,.33,.23,.027,'#263b3b');
+     for(let j=0;j<3;j++)b(-desk.w*.18,1.16-j*.047,desk.v+.086,.155-j*.021,.013,.008,'#92c59c');
+     b(-desk.w*.15,.878,desk.v+.15,.29,.025,.089,'#b4a893');
+     for(let j=0;j<4;j++)b(.47+j*.089,.886,desk.v-.039,.058,.027,.29,'#c09873');
+    }else if(device==='tablet'){
+     addFindModel('phone',{T,parent:prop,box,mat,owned});prop.scale.setScalar(1.33);prop.rotation.y=.54;
+     for(const [j,l] of [.08,.113,.144].entries()){
+      const wheel=primitive(root,new T.TorusGeometry(l,.018,6,16),'#90714e',.42+j*.23,.869,desk.v-.017);
+      wheel.rotation.x=-Math.PI/2;
+     }
+    }else{
+     addFindModel('book',{T,parent:prop,box,mat,owned});prop.scale.setScalar(1.28);prop.rotation.y=-.23;
+     for(const [j,c] of ['#ccb999','#d9cdb4','#e0d1b3'].entries())b(.55,.885+j*.022,desk.v,.30,.022,.28,c);
+    }
+    plate(root,item.station.label,0,1.88,-f+.252,Math.min(desk.w-.12,1.48),.23,frame);
+   }else{
+    b(0,1.24,0,w,2.48,d,stone);
+    for(const y of [.22,.49,.79,1.09,2.07,2.36])b(0,y,f+.028,w,.023,.042,'#d0aa8a');
+    b(0,1.14,f+.068,w*.62,1.90,.12,frame);
+    for(let j=0;j<4;j++){const x=-w*.22+j*w*.146;b(x,1.45,f+.145,.43,.67,.044,glass);}
+   }
    b(0,2.48,0,w+.13,.22,d+.13,'#c7ae93');
-   b(0,1.14,f+.068,w*.62,1.90,.12,frame);
-   for(let j=0;j<4;j++){const x=-w*.22+j*w*.146;b(x,1.45,f+.145,.43,.67,.044,glass);}
    for(let j=0,count=i%2+1;j<count;j++)loadModel('fabriek/zaagtand-Lite.glb').then(model=>{
     if(!group.parent)return;model.position.set((j-(count-1)*.5)*w/count,2.58,0);model.scale.set(w/(count*2.4),.65+(i%3)*.10,d/2.4);root.add(model);
    }).catch(()=>{});
    for(let j=0;j<1+i%3;j++){
     const x=w*.36-j*w*.30,z=-d*.29+j*.15,stack=2.16+(i+j)%3*.43;
-    primitive(root,new T.CylinderGeometry(.191,.269,stack,12),stone,x,2.02+stack*.5,z);
-    b(x,2.02+stack,z,.46,.085,.47,frame);
+    const base=item.station?2.54:2.02;
+    primitive(root,new T.CylinderGeometry(.191,.269,stack,12),stone,x,base+stack*.5,z);
+    b(x,base+stack,z,.46,.085,.47,frame);
     if(i>0&&j===0&&gl){
      const rng=Array.from({length:5},(_,k)=>{
       const m=new T.MeshBasicMaterial({color:'#aaa39d',transparent:true,opacity:.11,depthWrite:false});
@@ -203,7 +270,7 @@ function mountParisDetails(plan,{T,group,owned,box,mat,sign,loadModel,gl}){
       const cloud=new T.Mesh(g,m);root.add(cloud);owned.push(g,m);
       return {cloud,phase:k/5};
      });
-     smoke.push({x,z,y:2.08+stack,rng,root});
+     smoke.push({x,z,y:base+.06+stack,rng,root});
     }
    }
    plate(root,item.name,0,2.19,f+.13,w*.91,.38,frame);

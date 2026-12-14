@@ -1,4 +1,4 @@
-import {parisHeight} from './paris-layout.js';
+import {parisHeight,atelierContains,PARIS_ATELIERS} from './paris-layout.js';
 import {PARKLUS_QUEST,parkProgress,parkCaption,parkVisible,useParkAction} from './parklus-quest.js';
 import {inWaterlintHome,atWaterlintThreshold} from './waterlint-homes.js';
 import {WATERLINT_CHEST,waterlintTargets,useWaterlintFind} from './waterlint-hunt.js';
@@ -334,6 +334,7 @@ function getWaterlintHomeDoor(id){
  return typeof id==='string'&&id.startsWith('deur-waterlint-')?w.canal.waterlintHomes().find(h=>h.door.id===id):null;
 }
 function stationReachable(station){
+ if(station.atelier)return atelierContains(PARIS_ATELIERS.find(b=>b.id===station.atelier),player.x,player.z);
  const home=w.canal.waterlintHomes().find(h=>h.station===station);
  if(home)return inWaterlintHome(home,player.x,player.z);
 

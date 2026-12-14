@@ -127,6 +127,38 @@ for(const [i,[name,x,z,yaw]] of [
  ['Papeterie du Jardin',-154,-100,.35],
  ['Atelier des Vitres',-271,-139,1.35],
 ].entries())sites.push(getAsset('paris-atelier-'+(i+3),name,x,z,{kind:'atelier',width:3.4+(i%3)*.52,depth:3.1+(i%2)*.7,yaw,style:i+1}));
+const atelierLessons=[
+ [4,'computer','De werkbank','Rekenen',2,'Voor 4 krukjes zijn telkens 3 poten nodig. Er liggen al 8 poten klaar. Hoeveel moet je er nog maken?',['3','4','8'],1,'Vier keer drie is 12. Er liggen er al 8. Je hebt er nog 4 nodig.'],
+ [6,'tablet','Het sluispeil','Rekenen',2,'De meter staat op 120 cm. Het water stijgt 45 cm en zakt daarna 20 cm. Wat geeft de meter nu aan?',['95 cm','145 cm','185 cm'],1,'120 + 45 is 165. Haal er 20 af en je komt op 145 cm.'],
+ [10,'boek','Het papierboek','Taal',1,'Wat betekent stevig in: “De papiermaker bindt de stapel stevig vast”?',['Goed vast','Heel langzaam','Met veel lawaai'],0,'Iets stevig vastbinden betekent dat het niet makkelijk loskomt.'],
+];
+export const atelierPoint=(b,u,v)=>({x:b.x+u*Math.cos(b.yaw)+v*Math.sin(b.yaw),z:b.z-u*Math.sin(b.yaw)+v*Math.cos(b.yaw)});
+const atelierLocal=(b,x,z)=>({u:(x-b.x)*Math.cos(b.yaw)-(z-b.z)*Math.sin(b.yaw),v:(x-b.x)*Math.sin(b.yaw)+(z-b.z)*Math.cos(b.yaw)});
+export function atelierContains(b,x,z){
+ const {u,v}=atelierLocal(b,x,z);return Math.abs(u)<b.width/2&&Math.abs(v)<b.depth/2-.14;
+}
+export function atelierPieces(b){
+ const w=b.width,d=b.depth,h=b.height,wing=w/2-b.opening/2;
+ const walls=[
+  ...[-1,1].map(side=>({u:side*(w-.22)/2,v:0,w:.22,d,h,y:h/2})),
+  {u:0,v:-d/2+.11,w:w-.42,d:.22,h,y:h/2},
+  ...[-1,1].map(side=>({u:side*(w/2-wing/2),v:d/2-.11,w:wing,d:.22,h,y:h/2})),
+ ];
+ return {walls,desk:{u:0,v:-d/2+.60,w:w*.67,d:.46},
+  lintel:{u:0,v:d/2-.11,w:b.opening,d:.23,h:h-2.06,y:(h+2.06)/2}};
+}
+export const PARIS_ATELIERS=Object.freeze(atelierLessons.map(([i,device,label,subject,level,brief,answers,correct,explanation])=>{
+ const b=sites.find(p=>p.id==='paris-atelier-'+i);
+ b.opening=1.56;b.height=2.48;
+ b.station={id:'straat-'+b.id,...atelierPoint(b,0,-b.depth/2+.60),label,device,atelier:b.id,
+  screen:b.name+' · '+label,back:'Terug naar de werkplaats',
+  case:{id:b.id+'-opdracht',title:label,subject,level,brief,answers,correct,reward:level*10,explanation}};
+ const footprint=(u0,v0,u1,v1)=>[[u0,v0],[u1,v0],[u1,v1],[u0,v1]].map(([u,v])=>{const p=atelierPoint(b,u,v);return [p.x,p.z];});
+ add('hof','#a69885',.049,23,footprint(-b.width/2,-b.depth/2,b.width/2,b.depth/2));
+ add('hof','#b2a38e',.054,23,footprint(-.86,b.depth/2-.16,.86,b.depth/2+2.40));
+ return b;
+}));
+export const parisAtelierSchoolLabel=id=>PARIS_ATELIERS.find(b=>b.station.id===id)?.station.screen??null;
 const homes=[];
 for(const [i,p] of paths.entries()){
  if(i>22||i===1||i===2)continue;
@@ -199,7 +231,7 @@ export function planParisSlice(west,east){
  });
  return {name:'Parijs',surfaces:sliced,ground:{west:Math.max(west,ext.west),east:Math.min(east,ext.east),north:ext.north,south:ext.south},buildings:PARIS_BUILDINGS.filter(within),plants:fixtures.filter(within),
   landmarks:[...Object.values(PARIS_LANDMARKS),...PARIS_DISTRICTS.map(d=>({...d.center,label:d.name}))].filter(within),
-  districts:PARIS_DISTRICTS.filter(d=>within(d.center)),stations:PARIS_STATIONS.filter(within),shops:PARIS_SHOPS.filter(within),stairs:within(PARIS_STAIRS)?PARIS_STAIRS:null};
+  districts:PARIS_DISTRICTS.filter(d=>within(d.center)),ateliers:PARIS_ATELIERS.filter(within),stations:[...PARIS_STATIONS,...PARIS_ATELIERS.map(b=>b.station)].filter(within),shops:PARIS_SHOPS.filter(within),stairs:within(PARIS_STAIRS)?PARIS_STAIRS:null};
 }
 export function parisDistrictAt(x,z){
  if(Math.abs(x-PARIS_STAIRS.x)<7.8&&z<=PARIS_STAIRS.start+2.7&&z>=-193)return PARIS_DISTRICTS.find(d=>d.id==='montmartre');
@@ -212,7 +244,9 @@ export function parisDistrictAt(x,z){
 }
 export function parisBlocks(plan,x,z){
  return plan?.buildings.some(b=>{
-  const u=x-b.x,v=z-b.z,c=Math.cos(b.yaw),s=Math.sin(b.yaw);
-  return Math.abs(u*c-v*s)<b.width/2+.19&&Math.abs(u*s+v*c)<b.depth/2+.19;
+  const {u,v}=atelierLocal(b,x,z);
+  if(!b.station)return Math.abs(u)<b.width/2+.19&&Math.abs(v)<b.depth/2+.19;
+  const {walls,desk}=atelierPieces(b);
+  return [...walls,desk].some(r=>Math.abs(u-r.u)<r.w/2+.19&&Math.abs(v-r.v)<r.d/2+.19);
  })??false;
 }
