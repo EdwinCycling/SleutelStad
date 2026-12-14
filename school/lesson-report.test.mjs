@@ -97,8 +97,28 @@ test('Excel export is a valid multi-sheet XLSX and individual exports are roster
  assert.ok(!pupils.includes('<f>'));
  assert.match(workbook,/Laatste 2 minuten/);assert.match(activity,/Woordhint/);assert.match(workbook,/Per opdracht/);assert.match(questionSheet,/Opdracht/);
  assert.throws(()=>lessonXlsx(report,'not-in-roster'),e=>e.status===404);
- const pdf=lessonPdf(report,'noor');assert.equal(pdf.subarray(0,8).toString(),'%PDF-1.4');assert.ok(pdf.toString('latin1').includes('%%EOF'));
- const pdfPath=join(dir,'pupil.pdf');writeFileSync(pdfPath,pdf);
- const info=execFileSync('pdfinfo',[pdfPath],{encoding:'utf8'});assert.match(info,/Pages:\s+1/);
  const csv=lessonCsv(report,'noor');assert.equal(csv.charCodeAt(0),0xfeff);assert.match(csv,/"'=2\+2"/);
+});
+
+test('PDF export has a valid one-page tree and byte-accurate cross-reference table',()=>{
+ const {data,teacher}=fixture();
+ const report=lessonReport(data,teacher,{lessonId:'l1'},now);
+ const pdf=lessonPdf(report,'noor').toString('latin1');
+ assert.match(pdf,/^%PDF-1\.4\n/);
+ const end=pdf.match(/startxref\n(\d+)\n%%EOF\n$/);
+ assert.ok(end,'PDF footer must point to the cross-reference table');
+ const table=pdf.slice(Number(end[1])).match(/^xref\n0 (\d+)\n0000000000 65535 f \n((?:\d{10} 00000 n \n)+)trailer\n<< \/Size \1 \/Root 1 0 R >>\n/);
+ assert.ok(table,'PDF trailer must point to the catalog');
+ const entries=table[2].trimEnd().split('\n');
+ assert.equal(entries.length,Number(table[1])-1);
+ const objects=entries.map((entry,i)=>{
+  const offset=Number(entry.slice(0,10));
+  const object=pdf.slice(offset).match(/^(\d+) 0 obj\n([\s\S]*?)\nendobj\n/);
+  assert.equal(Number(object?.[1]),i+1,'Each xref offset must point to its numbered PDF object');
+  return object[2];
+ });
+ assert.match(objects[0],/\/Type \/Catalog \/Pages 2 0 R/);
+ const pages=objects[1].match(/\/Type \/Pages \/Count 1 \/Kids \[(\d+) 0 R\]/);
+ assert.ok(pages,'A single pupil must have exactly one report page');
+ assert.match(objects[Number(pages[1])-1],/\/Type \/Page \/Parent 2 0 R/);
 });
