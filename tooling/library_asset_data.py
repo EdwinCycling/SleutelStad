@@ -12,12 +12,12 @@ city = json.loads((dist / 'catalogus/index.json').read_text())
 farm = json.loads((dist / 'models/dierenwerf/manifest.json').read_text())
 build = json.loads((dist / 'models/bouwdoos/manifest.json').read_text())
 
-sets = {name: [] for name in ('Stad en straten', 'Flora en fauna', 'Gebouwen en interieur', 'Bouwplaats en bouwdelen', 'Kinderboerderij')}
+sets = {name: [] for name in ('Stad en straten', 'Flora en fauna', 'Gebouwen en interieur', 'Bouwplaats en bouwdelen', 'Kinderboerderij', 'Personages')}
 def record(target, namespace, item, source):
     sets[target].append({**item, 'recordId': f"{namespace}/{item['id']}", 'metadataSource': source, 'category': target})
 
 for item in city['items']:
-    target = {'straat': 'Stad en straten', 'groen': 'Flora en fauna', 'dieren': 'Flora en fauna'}.get(item['family'], 'Gebouwen en interieur')
+    target = {'personages':'Personages', 'straat': 'Stad en straten', 'groen': 'Flora en fauna', 'dieren': 'Flora en fauna'}.get(item['family'], 'Gebouwen en interieur')
     record(target, 'stad', item, 'dist/catalogus/index.json')
 for id, item in farm['assets'].items():
     record('Kinderboerderij', 'erf', {**item, 'id': id, 'name': id.replace('-', ' '), 'source': farm['source']}, 'dist/models/dierenwerf/manifest.json')
@@ -43,6 +43,9 @@ for part in parts:
 pack = json.loads((root / 'docs/assets/Korenbloem-onderdelen.json').read_text())
 for item in pack['items']:
     record('Bouwplaats en bouwdelen', 'steenwerf', item, 'docs/assets/Korenbloem-onderdelen.json')
+meadow = json.loads((root / 'docs/assets/Weidedieren.json').read_text())
+for item in meadow['assets'].values():
+    record('Kinderboerderij', 'erf', {**item, 'id': item['id'].removeprefix('erf.')}, 'docs/assets/Weidedieren.json')
 seen = set()
 for category, items in sets.items():
     for item in items:

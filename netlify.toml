@@ -13,3 +13,10 @@
   for = "/*"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
+
+# De wachtwoordloze fictieve school is alleen beschikbaar via school/run.mjs.
+[[redirects]]
+  from = "/school/*"
+  to = "/index.html"
+  status = 302
+  force = true

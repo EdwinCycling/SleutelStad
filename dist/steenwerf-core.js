@@ -1,7 +1,12 @@
+import {YARD_CELL,ZONE_HALF,ZONE_GRID_HALF,EXPANSION_ID,yardZones,placementCell,placementBounds,extensionPathReserved} from './steenwerf-zones.js';
+import {FARM_PARTS} from './steenwerf-erfdelen.js';
+import { savedWallFinish } from './steenwerf-finish.js';
 export const STORAGE_KEY = 'sleutelstad:steenwerf:v1';
-export const CELL = 1.2;
-export const GRID_LIMIT = 9;
-export const BUILD_ZONE_HALF = 12;
+export const CELL = YARD_CELL;
+export const GRID_LIMIT = ZONE_GRID_HALF;
+export const BUILD_ZONE_HALF = ZONE_HALF;
+export const PLACEMENT_LIMIT = 144;
+export const placementLimit=parcel=>yardZones(parcel).length===3?320:PLACEMENT_LIMIT;
 export const PARCEL = Object.freeze({
   id: 'kromme-erf-werf', version: '1.0.0', name: 'Het Kromme Erf · De Steenwerf',
   width: 500, depth: 500, units: 'm', orientation: '+X=oost, +Z=zuid',
@@ -21,7 +26,7 @@ export const QUEST_REWARD = 36;
 export const QUEST_ANSWER = 36;
 export const CITY_QUEST_REWARD = 12;
 export const LOCAL_TEST_DUKATEN = 500;
-const isLocalTest = host => ['localhost', '127.0.0.1', '[::1]'].includes(host);
+const isLocalTest = host => ['localhost', '127.0.0.1', '::1', '[::1]'].includes(host);
 export function grantLocalTestDukaten(state, host) {
   if (!isLocalTest(host) || state.testDukatenGranted) return false;
   state.balance = Math.min(9999, state.balance + LOCAL_TEST_DUKATEN);
@@ -59,6 +64,11 @@ const KB_DOOR_BOUNDS = { min: [-1.2, -0.084, -0.032], max: [1.2, 3.2033, 0.323],
 const KB_ROOF_BOUNDS = { min: [-0.435, -0.1559, -1.2], max: [1.219, 1.0668, 1.2], size: [1.654, 1.2227, 2.4] };
 const KB_RIDGE_BOUNDS = { min: [-0.1675, 0.715, -1.2], max: [0.1675, 1.12, 1.2], size: [0.335, 0.405, 2.4] };
 
+export const ROOM_ROOF = Object.freeze({
+  id: 'kb-zadeldak-48', wallHalf: 2.4, eaveHalf: 2.58, rise: 1.34, thickness: 0.09
+});
+const ROOM_ROOF_BOUNDS = { min: [-2.64, -0.18, -2.60], max: [2.64, 1.48, 2.60], size: [5.28, 1.66, 5.20] };
+
 export const PARTS = [
   {
     id: 'vloer-beton', label: 'Betonnen vloer', version: '1.0.0',
@@ -95,12 +105,23 @@ export const PARTS = [
     sockets: { base: { position: [0, 0, 0] } } },
   { id: 'kb-nok', label: 'Korenbloemnok', version: '1.0.0', price: 3, y: 3.2, layer: 'roof',
     modelPath: KORENBLOEM_ASSETS['kb-nok'].path, bounds: KB_RIDGE_BOUNDS },
+  { id: ROOM_ROOF.id, label: 'Korenbloemzadeldak · 4,8 m', version: '1.0.0', price: 18,
+    y: 3.2, layer: 'roof', builtin: ROOM_ROOF.id, bounds: ROOM_ROOF_BOUNDS },
+  { id: 'parket', label: 'Parketvloer', version: '1.0.0', price: 4, y: 0, layer: 'floor' },
+  { id: 'kast', label: 'Boekenkast', version: '1.0.0', price: 8, y: 0, layer: 'prop', solid: true },
+  { id: 'leestafel', label: 'Leestafel', version: '1.0.0', price: 6, y: 0, layer: 'prop', solid: true },
   { id: 'bank', label: 'Straatbank', version: '1.0.0', price: 3, y: 0, layer: 'prop' },
-  { id: 'plantenbak', label: 'Plantenbak', version: '1.0.0', price: 4, y: 0, layer: 'prop' }
+  { id: 'plantenbak', label: 'Plantenbak', version: '1.0.0', price: 4, y: 0, layer: 'prop' },
+  { id: 'fontein', label: 'Erffontein', version: '1.0.0', price: 9, y: 0, layer: 'prop', solid: true },
+  { id: 'lantaarn', label: 'Erflantaarn', version: '1.0.0', price: 4, y: 0, layer: 'prop', solid: true },
+  { id: 'wegwijzer', label: 'Wegwijzer', version: '1.0.0', price: 4, y: 0, layer: 'prop', solid: true },
+  { id: 'erf-stoel', label: 'Houten stoel', version: '1.0.0', price: 4, y: 0, layer: 'prop', solid: true,
+    builtin:'farm-chair',bounds:{min:[-.29,0,-.31],max:[.29,.94,.29],size:[.58,.94,.60]} },
+  ...FARM_PARTS
 ];
 const specs = new Map(PARTS.map(part => [part.id, part]));
 
-const CITY_SHOP_IDS = new Set(['blind', ...Object.keys(KORENBLOEM_ASSETS), 'bank', 'plantenbak']);
+const CITY_SHOP_IDS = new Set(['blind', ...Object.keys(KORENBLOEM_ASSETS), ROOM_ROOF.id, 'parket', 'kast', 'leestafel', 'bank', 'plantenbak']);
 export function cityShopParts(state) {
   const placed = new Map();
   for (const piece of state.pieces) placed.set(piece.partId, (placed.get(piece.partId) ?? 0) + 1);
@@ -157,6 +178,7 @@ export function restoreState(raw) {
       typeof raw.parcel.name === 'string' && raw.parcel.name.trim()) {
     state.parcel = {
       ...PARCEL, name: raw.parcel.name.trim().slice(0, 80),
+      ...(raw.parcel.zones===EXPANSION_ID?{zones:EXPANSION_ID}:{}),
       gate: { ...PARCEL.gate }, buildZone: { ...PARCEL.buildZone }
     };
   }
@@ -195,13 +217,12 @@ export function restoreState(raw) {
       const x = Number.isFinite(piece.x) ? piece.x : piece.ix * CELL;
       const z = Number.isFinite(piece.z) ? piece.z : piece.iz * CELL;
       return part && piece.version === part.version &&
-        Number.isInteger(piece.ix) && Math.abs(piece.ix) <= GRID_LIMIT &&
-        Number.isInteger(piece.iz) && Math.abs(piece.iz) <= GRID_LIMIT &&
+        placementCell(state.parcel,piece.ix,piece.iz) &&
         Math.abs(x - piece.ix * CELL) <= 0.003 &&
         Math.abs(z - piece.iz * CELL) <= 0.003 &&
         Number.isInteger(piece.turn) && piece.turn >= 0 && piece.turn <= 3;
     })
-    .slice(0, 100)
+    .slice(0,placementLimit(state.parcel))
     .map((piece, i) => ({
       key: typeof piece.key === 'string' ? piece.key.slice(0, 48) : `restore-${i}`,
       partId: piece.partId,
@@ -211,7 +232,8 @@ export function restoreState(raw) {
       x: piece.ix * CELL,
       z: piece.iz * CELL,
       turn: piece.turn,
-      rotationY: piece.turn * Math.PI / 2
+      rotationY: piece.turn * Math.PI / 2,
+      ...savedWallFinish(piece.partId, piece.finish)
     }));
 
   return state;
@@ -281,6 +303,65 @@ function worldBox(piece, item) {
   };
 }
 
+export function walkCollisionShapes(placed, catalogById, openDoors = new Set()) {
+  if (!Array.isArray(placed)) return [];
+  const shapes = [];
+  for (const piece of placed) {
+    const spec = specs.get(piece.partId);
+    if (!spec || (spec.layer !== 'wall' && !spec.solid)) continue;
+    const item = catalogById?.get(piece.partId) || (spec.bounds
+      ? { version: spec.version, bounds: spec.bounds, sockets: spec.sockets || {} }
+      : null);
+    if (!item || item.version !== spec.version || piece.version !== spec.version) continue;
+
+    // The Korenbloem GLB places Scharnier.L/R at ±0.746 m. Keep the jambs
+    // solid at those measured pivots; only its two named leaves swing clear.
+    if (piece.partId === 'kb-deur') {
+      const [minX, minY, minZ] = item.bounds.min;
+      const [maxX, maxY, maxZ] = item.bounds.max;
+      const fragments = [
+        { kind: 'door-frame', min: [minX, minY, minZ], max: [-0.746, maxY, maxZ] },
+        { kind: 'door-frame', min: [0.746, minY, minZ], max: [maxX, maxY, maxZ] }
+      ];
+      if (!openDoors?.has(piece.key)) {
+        fragments.push(
+          { kind: 'door-leaf', min: [-0.746, minY, minZ], max: [0, maxY, maxZ] },
+          { kind: 'door-leaf', min: [0, minY, minZ], max: [0.746, maxY, maxZ] }
+        );
+      }
+      for (const fragment of fragments) {
+        const bounds = worldBox(piece, { ...item, bounds: { min: fragment.min, max: fragment.max } });
+        if (bounds) shapes.push({
+          key: piece.key, partId: piece.partId, kind: fragment.kind,
+          minX: bounds.minX, maxX: bounds.maxX,
+          minZ: bounds.minZ, maxZ: bounds.maxZ
+        });
+      }
+      continue;
+    }
+
+    // Other door records have no verified swing pivots; keep their full bounds solid.
+    const bounds = worldBox(piece, item);
+    if (!bounds) continue;
+    shapes.push({
+      key: piece.key, partId: piece.partId, kind: spec.solid ? 'furniture' : 'wall',
+      minX: bounds.minX, maxX: bounds.maxX,
+      minZ: bounds.minZ, maxZ: bounds.maxZ
+    });
+  }
+  return shapes;
+}
+
+export function isWalkBlocked(x, z, radius, shapes) {
+  if (![x, z, radius].every(Number.isFinite) || !Array.isArray(shapes)) return true;
+  const r = Math.max(0, radius);
+  return shapes.some(shape => {
+    const nearestX = Math.max(shape.minX, Math.min(x, shape.maxX));
+    const nearestZ = Math.max(shape.minZ, Math.min(z, shape.maxZ));
+    return Math.hypot(x - nearestX, z - nearestZ) <= r;
+  });
+}
+
 function socketPoint(piece, item, key) {
   const socket = item.sockets?.[key];
   if (!socket?.position) return null;
@@ -315,7 +396,58 @@ function sharesSocket(a, itemA, b, itemB) {
   return matches('top', 'base') || matches('base', 'top');
 }
 
-export function canPlace(candidate, placed, catalogById) {
+export function hasRoomRoofSupports(roof, items) {
+  if (roof.partId !== ROOM_ROOF.id) return true;
+  const angle = roof.turn * Math.PI / 2;
+  const c = Math.round(Math.cos(angle)), s = Math.round(Math.sin(angle));
+  const expected = [];
+  for (const edge of [-2, 2]) for (const middle of [-1, 1]) {
+    expected.push([edge, middle, 1], [middle, edge, 0]);
+  }
+  return expected.every(([x, z, orientation]) => items.some(item =>
+    ['kb-wand', 'kb-raam', 'kb-deur'].includes(item.partId) &&
+    item.ix === roof.ix + x * c + z * s && item.iz === roof.iz - x * s + z * c &&
+    item.turn % 2 === (orientation + roof.turn) % 2
+  ));
+}
+
+function fenceEnds(piece) {
+  const step = [[1,0],[0,-1],[-1,0],[0,1]][piece.turn];
+  return step ? [[piece.ix,piece.iz],[piece.ix+step[0],piece.iz+step[1]]] : [];
+}
+
+function fenceEdge(piece) {
+  return fenceEnds(piece).map(point => point.join(',')).sort().join(':');
+}
+
+// Shared joints are derived, not purchased or stored as extra pieces.
+export function fenceJoints(pieces) {
+  const posts = new Set(pieces.filter(p => p.partId === 'erf-paal').map(p => `${p.ix},${p.iz}`));
+  const edges = new Set(), ends = new Map();
+  for (const piece of pieces) {
+    const spec = specs.get(piece.partId);
+    if (spec?.layer !== 'fence') continue;
+    const edge = fenceEdge(piece);
+    if (edges.has(edge)) continue;
+    edges.add(edge);
+    for (const [ix,iz] of fenceEnds(piece)) {
+      const key = `${ix},${iz}`;
+      const height = spec.bounds.max[1];
+      const joint = ends.get(key) || {ix,iz,height,count:0};
+      joint.count++;
+      joint.height = Math.max(height,joint.height);
+      ends.set(key,joint);
+    }
+  }
+  return [...ends].filter(([key,joint]) => joint.count >= 2 && !posts.has(key))
+    .map(([, {ix,iz,height}]) => ({ix,iz,height}));
+}
+
+export function canPlace(candidate, placed, catalogById,parcel=PARCEL) {
+  return placementIssue(candidate, placed, catalogById,parcel) === null;
+}
+
+export function placementIssue(candidate, placed, catalogById,parcel=PARCEL) {
   const spec = specs.get(candidate.partId);
   const catalogItem = id => catalogById.get(id) || (() => {
     const part = specs.get(id);
@@ -326,15 +458,19 @@ export function canPlace(candidate, placed, catalogById) {
   const item = catalogItem(candidate.partId);
   if (!spec || !item || item.version !== spec.version ||
       candidate.version !== spec.version ||
-      !Number.isInteger(candidate.ix) || Math.abs(candidate.ix) > GRID_LIMIT ||
-      !Number.isInteger(candidate.iz) || Math.abs(candidate.iz) > GRID_LIMIT ||
+      !placementCell(parcel,candidate.ix,candidate.iz) ||
       !Number.isInteger(candidate.turn) || candidate.turn < 0 || candidate.turn > 3) {
-    return false;
+    return 'Kies een plek binnen een open bouwvak.';
+  }
+
+  const configuration = [...placed.filter(other => other.key !== candidate.key), candidate];
+  if (!configuration.every(part => hasRoomRoofSupports(part, configuration))) {
+    return candidate.partId === ROOM_ROOF.id ? 'Dit dak past op een gesloten Korenbloemkamer.' : 'Haal eerst het dak weg voordat je deze wand verplaatst.';
   }
 
   const a = worldBox(candidate, item);
-  if (!a || a.minX < -BUILD_ZONE_HALF || a.maxX > BUILD_ZONE_HALF ||
-      a.minZ < -BUILD_ZONE_HALF || a.maxZ > BUILD_ZONE_HALF) return false;
+  if (!placementBounds(parcel,a)) return 'Dit onderdeel steekt buiten je bouwvak.';
+  if (extensionPathReserved(parcel,candidate.ix,candidate.iz,a)) return 'Laat het erfpad vrij.';
 
   for (const other of placed) {
     if (candidate.key && candidate.key === other.key) continue;
@@ -342,8 +478,11 @@ export function canPlace(candidate, placed, catalogById) {
     const otherItem = catalogItem(other.partId);
     if (!otherSpec || !otherItem || other.version !== otherSpec.version) continue;
 
-    if (spec.layer === otherSpec.layer && spec.layer !== 'roof' &&
-        candidate.ix === other.ix && candidate.iz === other.iz) return false;
+    if (spec.layer === 'fence' && otherSpec.layer === 'fence' && fenceEdge(candidate) === fenceEdge(other)) {
+      return `Hier staat al een ${otherSpec.label.toLowerCase()}.`;
+    }
+    if (spec.layer === otherSpec.layer && !['roof','fence'].includes(spec.layer) &&
+        candidate.ix === other.ix && candidate.iz === other.iz) return `Hier staat al: ${otherSpec.label}.`;
 
     // Vloeren mogen onder muren, deuren en ramen liggen.
     if ((spec.layer === 'floor') !== (otherSpec.layer === 'floor')) continue;
@@ -354,11 +493,17 @@ export function canPlace(candidate, placed, catalogById) {
     const oy = Math.min(a.maxY, b.maxY) - Math.max(a.minY, b.minY);
     const oz = Math.min(a.maxZ, b.maxZ) - Math.max(a.minZ, b.minZ);
 
+    // Thin parquet is a floor choice, not an overlay that can cover a second floor.
+    if (spec.layer === 'floor' && otherSpec.layer === 'floor' &&
+        (spec.id === 'parket' || otherSpec.id === 'parket') && ox > 0.08 && oz > 0.08) return `Hier ligt al een vloer: ${otherSpec.label}.`;
     if (ox <= 0.08 || oy <= 0.08 || oz <= 0.08) continue;
+    // The fascia drops slightly below the Korenbloem wall-top joint.
+    const roofWall = spec.id === ROOM_ROOF.id ? otherSpec : otherSpec.id === ROOM_ROOF.id ? spec : null;
+    if (roofWall && ['kb-wand', 'kb-raam', 'kb-deur'].includes(roofWall.id) && oy < 0.2) continue;
     if (sharesSocket(candidate, item, other, otherItem)) continue;
-    return false;
+    return `Dit botst met: ${otherSpec.label}.`;
   }
-  return true;
+  return null;
 }
 
 export function awardCityQuest(state) {

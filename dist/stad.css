@@ -22,3 +22,5 @@ dialog{width:min(94vw,490px);max-height:92dvh;overflow:auto;color:#fff9eb}dialog
 
 
 .rust{display:flex;align-items:center;gap:.6rem;margin:.55rem 0;cursor:pointer}.rust input{width:20px;height:20px;min-height:20px;margin:0;accent-color:#ccf49f}
+
+.frame-meter{position:fixed;z-index:20;right:12px;top:70px;width:min(390px,calc(100vw - 24px));padding:.7rem .8rem;background:#10292df5;border:1px solid #f4d28e;border-radius:12px;box-shadow:0 5px 18px #11222655;color:#fff9eb;font:12px/1.45 system-ui,sans-serif}.frame-meter strong{display:block;color:#ffda93;font-size:13px}.frame-meter output{display:block;margin:.35rem 0;font-variant-numeric:tabular-nums}.frame-meter p,.frame-meter details{margin:.25rem 0;color:#e1efeb}.frame-meter summary{cursor:pointer}.frame-meter button{margin-top:.4rem;padding:.3rem .6rem;min-height:32px;font-size:12px}

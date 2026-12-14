@@ -1,15 +1,20 @@
 import {view} from './stad-scene.js';
 import {restore,saveKey,encode,attempt,guide,stops,coord,clear} from './stad-plan.js';
 import {stations,routeStops} from './lessons.js';
-const $=id=>document.getElementById(id), ui=view($('beeld'));
+import {createFrameMeter} from './stad-perf.js';
+const $=id=>document.getElementById(id);
+const perfEnabled=['localhost','127.0.0.1','::1','[::1]'].includes(location.hostname)&&new URLSearchParams(location.search).get('meting')==='1';
+if(perfEnabled){$('code').value='TUIN-01';$('code').readOnly=true;$('groep').value='7';$('groep').disabled=true;}
+const ui=view($('beeld'),{canvasOnly:perfEnabled});
 let g=restore('TUIN-01',7),playing=false,pitch=.08,trip=null,drag=null,last=0,stored='',local=true,timer;
+const frameMeter=perfEnabled?createFrameMeter():null;let meterPaint=0;
 const held=new Set();
 function notice(text){
  clearTimeout(timer);$('bericht').textContent=text;
  timer=setTimeout(()=>$('bericht').textContent='',3600);
 }
 function save(){
- if(!playing)return;
+ if(!playing||perfEnabled)return;
  const value=encode(g);if(stored===value)return;
  try{localStorage.setItem(saveKey(g.seed,g.course.group),value);stored=value;}
  catch{local=false;}
@@ -17,10 +22,11 @@ function save(){
 function begin(e){
  e.preventDefault();
  try{
-  const code=$('code').value,group=+$('groep').value;
+  const code=perfEnabled?'TUIN-01':$('code').value,group=perfEnabled?7:+$('groep').value;
   const key=saveKey(code,group);
-  let data;try{data=localStorage.getItem(key);}catch{local=false;}
+  let data=null;if(!perfEnabled)try{data=localStorage.getItem(key);}catch{local=false;}
   g=restore(code,group,data);
+  if(frameMeter){frameMeter.reset();last=performance.now();}
   $('seed').textContent=g.seed+' · V5 · GROEP '+group;
   $('start').hidden=true;$('spel').hidden=false;
   $('melding').textContent='';pitch=0;playing=true;trip=null;stored='';save();refresh();
@@ -40,7 +46,7 @@ function refresh(){
  const put=(id,s)=>{if($(id).textContent!==s)$(id).textContent=s;};
  put('wijk',place);
  put('score',g.progress.score+' pt · '+g.solved.size+'/3 · '+g.progress.keys+(g.progress.keys===1?' sleutel':' sleutels'));
- put('staat',stats.errors?'Model ontbreekt · herlaad de stad':stats.mode+' · '+stats.loaded+'/'+stats.requested+' modellen · '+stats.active+' buurten · '+(local?'bewaard':'geen opslag'));
+ put('staat',stats.errors?'Model ontbreekt · herlaad de stad':stats.mode+' · '+stats.loaded+'/'+stats.requested+' modellen · '+stats.active+' buurten · '+(perfEnabled?'meting · geen opslag':local?'bewaard':'geen opslag'));
  $('routes').hidden=!!trip;$('rit').hidden=!trip;
  if(trip)put('naar','Naar '+stops[trip.id].label+'…');
  const q=nearby();
@@ -124,6 +130,7 @@ addEventListener('keydown',e=>{
  e.preventDefault();trip=null;held.add(k);if(!e.repeat)step(.032);
 });
 addEventListener('keyup',e=>held.delete(e.key.toLowerCase()));
+if(frameMeter)addEventListener('visibilitychange',()=>{if(!document.hidden)last=performance.now();});
 addEventListener('blur',()=>{held.clear();save();});
 addEventListener('pagehide',save);
 for(const b of $('pad').children){
@@ -138,9 +145,26 @@ ui.canvas.onpointerup=ui.canvas.onpointercancel=()=>drag=null;
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
 $('rust').checked=motion.matches;
 motion.addEventListener('change',e=>{$('rust').checked=e.matches;});
+if(perfEnabled){
+ const panel=document.createElement('section');panel.className='frame-meter';panel.setAttribute('aria-label','Lokale frametijdmeting');
+ panel.innerHTML='<strong>Lokale frametijdmeting</strong><output id="frame-report" aria-live="polite">Start de meetroute voor metingen.</output><p>Frame-interval in ms; uitschieter is langer dan 50 ms.</p><details><summary>Vaste meetroute</summary><p>TUIN-01, groep 7, start vers op Leeshof. Volg de bestemmingsknoppen in volgorde: Kruising → Woonstraat → Marktplein → Buurthuis → Leeshof. Draai op elke stop één rustige 360°-ronde. Meting leest geen oude save en schrijft geen voortgang weg.</p></details><button type="button" id="frame-reset">Reset meting</button>';
+ document.body.append(panel);
+ panel.querySelector('#frame-reset').onclick=()=>{frameMeter.reset();last=performance.now();panel.querySelector('#frame-report').textContent=playing?'Meting opnieuw gestart.':'Start de meetroute voor metingen.';};
+}
 let natureTime=0,savedAt=0;
 function frame(ms){
- let dt=Math.min((ms-last)/1000,.26);last=ms;
+ const interval=last?ms-last:0;let dt=Math.min(interval/1000,.26);last=ms;
+ if(frameMeter&&playing&&!document.hidden&&interval>0){
+  const phase=trip?'lopen':(drag||held.has('arrowleft')||held.has('arrowright'))?'draaien':(held.has('w')||held.has('s')||held.has('a')||held.has('d'))?'lopen':'stilstand';
+  frameMeter.record(interval,phase);
+  if(ms-meterPaint>500){
+   const report=frameMeter.report(),all=report.all,renderer=ui.stats().mode,out=document.getElementById('frame-report');
+   const phases=Object.entries(report.phases).filter(([,v])=>v.count).map(([name,v])=>name+' '+v.medianMs.toFixed(1)+'/'+v.p95Ms.toFixed(1)+' ms').join(' · ');
+   const fmt=value=>value===null?'—':value.toFixed(1);
+   if(out)out.textContent=all.count<30?renderer+' · '+all.count+' frames verzameld':renderer+' · n='+all.count+' · mediaan '+fmt(all.medianMs)+' · p95 '+fmt(all.p95Ms)+' · >50ms '+all.outliers+' · max '+fmt(all.maxMs)+' · '+phases;
+   meterPaint=ms;
+  }
+ }
  if(playing&&!$('vraag').open){
   if(!$('rust').checked&&!motion.matches&&!document.hidden)natureTime+=dt;
   while(dt>0){step(Math.min(dt,.032));dt-=.032;}

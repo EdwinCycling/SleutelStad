@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { advanceActiveTime, emptyTime, shouldCountTime, loadWallet, routeProgressKey, readRouteProgress, writeRouteProgress, clearRouteProgress, createActiveClock, ACTIVE_TIME_KEY, loadRouteSave, saveRouteGame, mountMyCity } from './mijn-stad.js';
+import { advanceActiveTime, emptyTime, shouldCountTime, loadWallet, routeProgressKey, readRouteProgress, writeRouteProgress, clearRouteProgress, createActiveClock, ACTIVE_TIME_KEY, loadRouteSave, saveRouteGame, hasResumableProgress, mountMyCity } from './mijn-stad.js';
 
 test('active time increments only the active local counters and caps delayed frames', () => {
   const start = emptyTime('2026-12-13');
@@ -118,4 +118,13 @@ test('real mount opens/closes with optional callbacks and restores focus', async
       if(callbacks){assert.equal(opened,1);assert.equal(closed,1);}
     }
   } finally {globalThis.document=oldDocument;globalThis.fetch=oldFetch;}
+});
+
+
+test('start action says Ga verder only for progress the route loader can resume', () => {
+  assert.equal(hasResumableProgress({completed:new Set(),game:null}),false);
+  assert.equal(hasResumableProgress({completed:new Set(),game:{score:0,errors:0,step:0,keys:0,open:false,stolen:false,hit:false,done:false},bonus:0}),false);
+  assert.equal(hasResumableProgress({completed:new Set(['river']),game:null}),true);
+  assert.equal(hasResumableProgress({completed:new Set(),game:{score:0,errors:1,step:0,keys:0},bonus:0}),true);
+  assert.equal(hasResumableProgress({completed:new Set(),game:{score:13,step:1},bonus:3}),true);
 });

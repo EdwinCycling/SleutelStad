@@ -45,3 +45,7 @@ Gebruik één componentenbibliotheek voor stad, winkel en werf. Dezelfde selecti
 - **Melding:** kort en concreet ('Raam geplaatst'). Waar passend één duidelijke vervolghandeling.
 
 Zie `docs/Mijn-Sleutelstad.md` en `docs/Sleutelstad-DESIGN-keuzes.md` voor bronverwijzingen en de acceptatie voor 9–12 jaar. Eén afgeschermde testversie, geen spelersuitrol.
+
+## Iconen
+
+Gebruik de gedeelde SVG-set in `dist/ui/icons.svg` met `icons.css` (en `icon()` voor dynamische schermen). Gebruik overal hetzelfde teken voor dezelfde actie: sleutel, dukaat, wereldkaart, radar, winkel, voorraad en bouwplaats. Combineer iconen met een Nederlands label waar een speler een keuze maakt. Geef decoratieve SVG's geen eigen focus of naam. Het tabbladicoon gebruikt het goudkleurige sleutelmerk op donkergroen.

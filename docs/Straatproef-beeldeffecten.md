@@ -18,3 +18,16 @@
 - Bochten en kruisingen tonen overlappingen, scherpe driehoekjes en onderbroken aansluiting tussen rijbaan, stoep en plein. Test een T-kruising en een bocht vanaf ooghoogte en van boven. Randen en materiaal lopen door, ook op een wijkgrens.
 - Fontein is hier zichtbaar als eenvoudige tijdelijke vorm. Gebruik de gedetailleerde catalogusfontein op het eerste speelplein en houd maat en botsing gelijk aan de zichtbare kom.
 - 'TUIN LINKS' en 'PLEIN RECHTS' ogen te groot en staan op de looplijn. De palen worden getekend maar hebben geen botser in `waypost`. Zet één compact leesbaar wegwijsbord aan de rand. Bij de paal kun je niet door het materiaal heen; de route erlangs blijft vrij.
+
+## Lokale controle: borden en eerste Canvas-meting
+
+- De twee compacte borden gebruiken dezelfde padgeometrie voor hun plaatsing en dezelfde paalmaat voor de botsing. De TUIN-01-test controleert de vrije loopstroken én een raakpunt op de paal. Chrome opende de Wereldproef; paalbotsing is nog niet handmatig nagebootst in de browser.
+- Afzonderlijke **Stadsproef** in cloud-Chrome (1363 × 936 CSS px, geforceerde Canvas, TUIN-01 / groep 7). Op de eerste route Leeshof → Kruising: totaal 87 frames, mediaan 83,3 ms, p95 150,0 ms, 63 boven 50 ms; tijdens lopen mediaan 100,0 ms en p95 149,9 ms. Dit is een korte nulmeting op de cloudmachine, geen meting van Edwins laptop of van de afzonderlijke Straatproef. Nog geen gemeten verbetering.
+
+## Gevelvergelijking bij dezelfde camera
+
+Open lokaal `straat.html?pad=tuin&vergelijk=1`; wissel naar Marktsteeg via de bovenste link. Beide zetten dezelfde vaste schuine camera op 14,5 m. Gebruik de twee rendererknoppen voor dezelfde GLB-gevels. Tuindecor en bestrating die alleen Canvas tekent blijven buiten deze vergelijking. Cloud-Chrome toonde de rafels op deuren, kozijnen en bloembak in Geveltuinen. WebGL2 kon daar niet als actief bevestigd worden; de terugval naar Canvas werkte. Marktsteeg opende eveneens op 14,5 m. Test met bevestigde WebGL2 op een andere Chrome voordat de gevelmodellen worden aangepast.
+
+## TUIN-01: rand rond het eerste plein
+
+De wegstroken, onderlaag en stoepranden worden bij het eerste plein van TUIN-01 (regels v3) geknipt op exact dezelfde 64-punts rand die de zichtbare pleinvloer tekent. De linkerroute naar het plein is in cloud-Chrome begaan: de HUD ging van “Tuin 1” naar “Tuin 1 · plein”. Tijdelijke teststart met open poort, zonder writes naar spelersopslag; geen nieuwe release. De twee kleinere wegwijzers waren leesbaar. De bestaande Canvas-rafels in nabijgelegen props en gevels vallen buiten deze reparatie.

@@ -2,6 +2,8 @@ import {ids} from './boerderij.mjs'
 import * as T from '../vendor/three.module.min.js'
 import {GLTFLoader} from '../vendor/addons/loaders/GLTFLoader.js'
 import {walker,bookmark} from './loop.mjs'
+import {createLocalTestProfiles} from '../ui/test-profiles.js'
+const profiles=createLocalTestProfiles();if(profiles.enabled&&!profiles.current)location.replace('../index.html#spelers');const storage=profiles.storage
 import {wereld} from './wereld.mjs'
 import {software} from './canvas.mjs'
 const canvas=document.querySelector('canvas'),label=document.querySelector('#plek')
@@ -36,7 +38,7 @@ export async function main(){
  for(const id of ['save','load'])document.querySelector('#'+id).onclick=()=>{
  const status=document.querySelector('#info')
  try{
- const ok=bookmark(localStorage,d,walk,id==='save')
+ const ok=bookmark(storage,d,walk,id==='save')
  status.textContent=!ok?'Geen geldige plek bewaard.':id==='save'?'Op dit apparaat bewaard.':'Je bent terug op je plek.'
  dirty=true
  }catch{status.textContent='Lokale opslag niet beschikbaar.'}

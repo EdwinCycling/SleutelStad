@@ -4,10 +4,12 @@ import * as T from './vendor/three.module.min.js';
 import {canvasRenderer} from './fallback.js';
 import {generate,loadedIndexes} from './world-code.js';
 import {neighborhood,curveSamples} from './bends.js';
+import {curbRibbonFaces,PLAZA_JOIN_Y,reachesSquare,roadRibbonFaces,targetSquareBoundary} from './world-junction.js';
 import {attachModel,hasModel,nativePiece} from './props.js';
 import {streetFixtures,touchesFootprint} from './street-assets-layout.js';
 import {streetRecipes,modulePlacements} from './modular-street.js';
 import {bouwdoos} from './bouwdoos-manifest.js';
+import {waypostLayout} from './world-waypost-layout.js';
 export function makeKit(host,rules=1){
  const scene=new T.Scene();scene.background=new T.Color('#b6d2d3');scene.fog=new T.Fog('#b6d2d3',rules>=2?18:24,rules>=2?48:68);
  const camera=new T.PerspectiveCamera(65,1,.08,150);
@@ -142,24 +144,16 @@ export function makeKit(host,rules=1){
   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.computeVertexNormals();
   const o=new T.Mesh(geo,mat(color));o.userData.groundFaces=faces;o.userData.groundOrder=order;o.receiveShadow=true;scope.add(o);return o;
  }
- function ribbon(line,width,y,color,order){
-  const p=curveSamples(line,9), edges=p.map(([x,z],i)=>{
-    const a=p[Math.max(0,i-1)],b=p[Math.min(i+1,p.length-1)],dx=b[0]-a[0],dz=b[1]-a[1],n=Math.hypot(dx,dz)||1;
-    return [[x-width*dz/n,y,z+width*dx/n],[x+width*dz/n,y,z-width*dx/n]];
-  });
-  const faces=edges.slice(1).map(([l,r],i)=>[edges[i][0],l,r,edges[i][1]]);surface(faces,color,order);
-  return p;
+ function ribbon(line,width,y,color,order,exclusion=null){
+  const {points,faces}=roadRibbonFaces(line,width,y,exclusion);surface(faces,color,order);
+  return points;
  }
  function disc(x,z,a,b,y,color,order){
   const pts=Array.from({length:28},(_,i)=>{const a0=(i/28)*Math.PI*2;return [x+Math.cos(a0)*a,y,z-Math.sin(a0)*b];});
   surface(pts.map((v,i)=>[[x,y,z],v,pts[(i+1)%pts.length]]),color,order);
  }
- function railEdge(points,offset,y,color){
-  const e=curveSamples(points,5);const faces=[];
-  for(let i=1;i<e.length;i++){const [x0,z0]=e[i-1],[x1,z1]=e[i],dx=x1-x0,dz=z1-z0,n=Math.hypot(dx,dz)||1,ox=dz/n,oz=-dx/n;
-   faces.push([[x0+ox*offset,y,z0+oz*offset],[x1+ox*offset,y,z1+oz*offset],[x1+ox*(offset+.083),y,z1+oz*(offset+.083)],[x0+ox*(offset+.083),y,z0+oz*(offset+.083)]]);
-  }
-  if(offset<0)faces.forEach(a=>a.reverse());surface(faces,color,-94.5);
+ function railEdge(points,offset,y,color,exclusion=null){
+  surface(curbRibbonFaces(points,offset,y,.083,exclusion),color,-94.5);
  }
  function recordModel(key){
   activeModels.add(key);host.dataset.blenderModels=[...activeModels].sort().join(',');
@@ -182,9 +176,11 @@ export function makeKit(host,rules=1){
   const w=(Math.abs(Math.cos(yaw))*3.12+Math.abs(Math.sin(yaw))*4.35)*scale,d=(Math.abs(Math.sin(yaw))*3.12+Math.abs(Math.cos(yaw))*4.35)*scale;
   before.push({x,z,w,d});
  }
- function waypost(x,z,word,color){
-  box(x,1.02,z,.07,2.04,.07,'#4d635c');
-  sign(x,1.80,z+.045,1.72,.38,word,color);
+ function waypost(post){
+  const {pole,board,blocker,label,color}=post;
+  box(pole.x,pole.y,pole.z,pole.width,pole.height,pole.depth,'#4d635c',false,scope);
+  routeBlockers.push(blocker);
+  sign(board.x,board.y,board.z,board.width,board.height,label,color);
  }
  function mountParts(parent,proxy,parts){
   const read=p=>{
@@ -250,13 +246,25 @@ export function makeKit(host,rules=1){
   const fixtures=streetFixtures(plan,[px,pz]);
   const pathTone=plan.variant==='passage'?'#d8b98f':'#e0cba6';
   box(0,-.071,z-10,26.50,.15,20.06,plan.variant==='tuin'?'#aab58b':'#b1aa91');
-  for(const [p,w] of [[n.arrival,1.42],[n.branchL,1.15],[n.branchR,1.40],[n.depart,1.36]]){
-   ribbon(p,w+.15,.037,'#a3947b',-98.2);
-   ribbon(p,w,.054,pathTone,-97.8);
-   railEdge(p,w-.18,.060,'#ecdbbc');railEdge(p,-w+.09,.061,'#ecdbbc');
+  const paths=[
+   {id:'arrival',points:n.arrival,width:1.42},
+   {id:'branchL',points:n.branchL,width:1.15},
+   {id:'branchR',points:n.branchR,width:1.40},
+   {id:'depart',points:n.depart,width:1.36}
+  ];
+  // Branch pavement and raised curb strips formerly ran under the plaza; in Canvas their later curb order then drew across its face.
+  const plazaBoundary=targetSquareBoundary(seed,plan.index,rules,px,pz),joinY=plazaBoundary?PLAZA_JOIN_Y:.066;
+  for(const {id,points,width:w} of paths){
+   const join=reachesSquare(id)?plazaBoundary:null;
+   ribbon(points,w+.15,.037,'#a3947b',-98.2,join);
+   ribbon(points,w,.054,pathTone,-97.8,join);
+   railEdge(points,w-.18,join?joinY:.060,'#ecdbbc',join);railEdge(points,-w+.09,join?joinY:.061,'#ecdbbc',join);
   }
   disc(jx,jz,1.95,1.16,.058,pathTone,-96.8);
-  disc(px,pz,4.35,2.42,.066,'#ddc6a5',-96);
+  if(plazaBoundary){
+   const rim=plazaBoundary.map(([x,,z])=>[x,joinY,z]);
+   surface(rim.map((v,i)=>[[px,joinY,pz],v,rim[(i+1)%rim.length]]),'#ddc6a5',-96);
+  }else disc(px,pz,4.35,2.42,joinY,'#ddc6a5',-96);
   disc(px,pz,3.98,2.2,.068,'#c7ae92',-95.8);
   for(let i=0;i<7;i++)disc(px+(i-3)*.65,pz+Math.cos(i*.6)*.74,.19,.075,.071,'#dfcdb1',-95.5);
   // A central planted island forces a real split; staggered beds leave a diagonal approach.
@@ -279,8 +287,8 @@ export function makeKit(host,rules=1){
    if(j===0)placeStreetFixture('portiek',fixtures.portiek,right);else right();
   }
   for(const x of [-4.3,4.4])lamp(x,z-5.0);
-  waypost(jx-.83,jz+.62,passageSide<0?'TUIN LINKS':'TUIN / PLEIN','#455e4f');
-  waypost(jx+.99,jz-.21,passageSide>0?'PASSAGE RECHTS':'PLEIN RECHTS','#4c625a');
+  const posts=waypostLayout(paths,{leftLabel:passageSide<0?'TUIN LINKS':'TUIN / PLEIN',rightLabel:passageSide>0?'PASSAGE RECHTS':'PLEIN RECHTS'});
+  for(const post of posts)waypost(post);
   const path=passageSide===1?n.branchR:n.branchL, mid=path[2];
   if(plan.variant==='passage'){
    for(let j=0;j<4;j++)for(const dx of [-.93,.93])box(mid[0]+dx,1.23,mid[1]+1.64-j*1.12,.12,2.46,.14,'#536766');

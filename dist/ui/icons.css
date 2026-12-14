@@ -1,0 +1,19 @@
+/* One SVG vocabulary. Icon is decorative; surrounding text names the control. */
+.ss-icon {
+  display:inline-block;
+  width:1.04em;
+  height:1.04em;
+  vertical-align:-.16em;
+  flex:none;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.85;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  pointer-events:none;
+}
+.ss-icon + .ss-icon-label { margin-inline-start:.34em; }
+.ss-icon-trailing { margin-inline-start:.28em; }
+.ss-icon-coin { color:#b46011; }
+.keymark .ss-icon,.clock-icon .ss-icon { width:1.55rem;height:1.55rem;vertical-align:0; }
+.hero-spark .ss-icon { vertical-align:0; }

@@ -61,6 +61,8 @@ def bounds(a):
  lo=a.min(axis=0);hi=a.max(axis=0)
  return {k:v.astype(float).round(5).tolist() for k,v in [('min',lo),('max',hi),('size',hi-lo)]}
 for f in sorted(P('dist/models').rglob('*.glb')):
+ # Animated models have their own validation of deformed geometry and bind pose.
+ if f.parts[2] in ('dierenwerf','personages'):continue
  id=re.sub('-(Lite|light)$','',f.stem)
  level='full' if id==f.stem else 'lite'
  t=np.concatenate([a for a,c in glb(f)])
@@ -132,6 +134,8 @@ for family,ids in families.items():
    o.update(origin='runtime',source='runtime/groen-kit.js',script='runtime/stadsnatuur.js',generator='parts',seed=17,bounds=preview(p,None,sample),collision={'type':'decor'})
   assert o['source'] in files and o['script'] in files
   items.append(o)
+from personages.index import append_people
+append_people(items)
 index=dict(schema=1,release='1.0.0',units='m',up='+Y',front='+Z',bundle=bundle,items=items,
  sources={k:digest(f) for k,f in files.items()},surface='runtime/straatprofiel.js')
 (out/'index.json').write_text(json.dumps(index,ensure_ascii=False,indent=1)+'\n')

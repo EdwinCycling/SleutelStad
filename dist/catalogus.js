@@ -22,7 +22,12 @@ function detail(o,data){
   row(level==='lite'?'Lite':'Detail',v.path+' · '+v.triangles+' driehoeken · '+v.bytes+' bytes'+(!v.original?' · bronexport niet bevestigd':''));
  }
  row('Bron en bouwscript',o.source+' · '+o.script+(o.generator?' · parts("'+o.id+'", 17)':''));
- row('Bronbundel in Library',data.bundle);
+ if(o.rig){
+  row('Skelet',o.rig.id+' · '+o.rig.bones.length+' botten');
+  row('Bewegingen',o.rig.clips.map(c=>c.name+' ('+c.duration.toFixed(2)+' s)').join(' · '));
+  row('Verwisselbaar',o.rig.slots.filter(k=>k!=='Huid').join(', '));
+ }
+ row('Bronbundel in Library',o.bundle||data.bundle);
  $('dialog').showModal();$('dialog').scrollTop=0;
 }
 try{

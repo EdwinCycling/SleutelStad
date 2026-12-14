@@ -6,7 +6,7 @@ function clip(pts){const near=.13,out=[];for(let i=0;i<pts.length;i++){const a=p
 export function canvasRenderer(canvas=document.createElement('canvas')){
  const g=canvas.getContext('2d',{alpha:false}),v=new Vector3(),mv=new Matrix4(), cache=new WeakMap(),patterns=new WeakMap();let W,H;
  function style(o,m){
-  let map=cache.get(o.material);if(!map){map=new Map();cache.set(o.material,map);}if(!map.has(m))map.set(m,tint(o.material.map?'a55f43':o.material.color.getHexString(),m));return map.get(m);
+  let map=cache.get(o.material);if(!map){map=new Map();cache.set(o.material,map);}if(!map.has(m))map.set(m,tint(o.material.userData.canvasBaseHex || (o.material.map?'a55f43':o.material.color.getHexString()),m));return map.get(m);
  }
  return {domElement:canvas,setSize(w,h){W=canvas.width=Math.max(1,w);H=canvas.height=Math.max(1,h);},render(scene,camera){
   if(!W||!H)return;scene.updateMatrixWorld();camera.updateMatrixWorld();const draw=[], f=H/(2*Math.tan(camera.fov*Math.PI/360));
@@ -119,6 +119,14 @@ export function canvasRenderer(canvas=document.createElement('canvas')){
      if(u.cross(v0).dot(p[0])<=0)return;
     }
     const z=p.reduce((s,q)=>s+q.z,0)/4+.028+(o.userData.depthBias||0),src=o.material.map?.image;
+    if(o.userData.frontageFace){
+     for(const [fill,x,y,w,h] of o.userData.frontageFace){
+      const l=-a+2*a*x/320,r=-a+2*a*(x+w)/320,t=b-2*b*y/248,u=b-2*b*(y+h)/248;
+      const pts=[[l,t,0],[r,t,0],[r,u,0],[l,u,0]].map(xyz).map(xy);
+      draw.push({pts,z,fill});
+     }
+     return;
+    }
     // A single affine image ignores the far corner of an oblique sign.
     if(o.userData.projectSign&&src){
      draw.push({pts:p.map(xy),z,fill:o.userData.projectSign});
@@ -150,7 +158,7 @@ export function canvasRenderer(canvas=document.createElement('canvas')){
     const z=o.position.y<.09&&o.scale.y<=.25 ? -100+o.position.y*60 : un.reduce((s,p)=>s+p.z,0)/un.length;
     const src=lum===1&&q.length===4&&un.every(v=>v.z<-.13)?o.material.userData.fallbackTexture:null;
     const points=src?[pp[3],pp[2],pp[1],pp[0]]:pp;
-    draw.push({pts:points,z,src,fill:style(o,lum),alpha:o.material.opacity??1});
+    draw.push({pts:points,z,src,clipTexture:!!o.material.userData.clipFallbackTexture,fill:style(o,lum),alpha:o.material.opacity??1});
    }
   });
   const sky=g.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#85bacd');sky.addColorStop(.63,'#e1e9d8');sky.addColorStop(1,'#b7b09c');g.fillStyle=sky;g.fillRect(0,0,W,H);
@@ -158,6 +166,20 @@ export function canvasRenderer(canvas=document.createElement('canvas')){
   for(const d of draw){
    if(d.ellipse){const [x,y,a,b]=d.ellipse;if(d.simple){g.fillStyle=d.fill;if(d.shadow)g.globalAlpha=d.dense?.19:.058;g.beginPath();g.ellipse(x,y,a,b,d.rot,0,7);g.fill();g.globalAlpha=1;}else if(d.rect){g.fillStyle=d.fill;g.fillRect(x-a,y-b,a*2,b*2);}else{const G=g.createRadialGradient(x-a*.35,y-b*.38,0,x,y,Math.max(a,b));G.addColorStop(0,d.fill);G.addColorStop(1,d.shade);g.fillStyle=G;g.beginPath();g.ellipse(x,y,a,b,d.rot||0,0,7);g.fill();}continue;}
    const [a,b,,e]=d.pts;
+   if(d.src&&d.pts.length===4&&d.clipTexture){
+    // A pitched camera projects bricks to a trapezoid, not a parallelogram.
+    // Split the face and clip each half so the texture can't cover the doorway.
+    const [a,b,c,e]=d.pts,w=d.src.width,h=d.src.height;
+    g.beginPath();g.moveTo(...a);g.lineTo(...b);g.lineTo(...c);g.lineTo(...e);g.closePath();
+    g.fillStyle=d.fill;g.fill();
+    function half(q,r,ux,uy,vx,vy){
+     g.save();g.beginPath();g.moveTo(...a);g.lineTo(...q);g.lineTo(...r);g.closePath();g.clip();
+     g.setTransform(ux/w,uy/w,vx/h,vy/h,a[0],a[1]);g.drawImage(d.src,0,0);g.restore();
+    }
+    half(b,c,b[0]-a[0],b[1]-a[1],c[0]-b[0],c[1]-b[1]);
+    half(c,e,c[0]-e[0],c[1]-e[1],e[0]-a[0],e[1]-a[1]);
+    continue;
+   }
    if(d.src&&d.pts.length===4){g.save();g.setTransform((b[0]-a[0])/d.src.width,(b[1]-a[1])/d.src.width,(e[0]-a[0])/d.src.height,(e[1]-a[1])/d.src.height,a[0],a[1]);g.drawImage(d.src,0,0);g.restore();continue;}
    if(d.tex&&d.uv){
     let pat=patterns.get(d.tex);if(!pat){pat=g.createPattern(d.tex,'repeat');if(pat)patterns.set(d.tex,pat);}

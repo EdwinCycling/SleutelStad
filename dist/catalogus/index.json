@@ -3844,6 +3844,816 @@
      0.216
     ]
    }
+  },
+  {
+   "id": "leraar",
+   "name": "Leraar",
+   "category": "Personages",
+   "family": "personages",
+   "version": "1.0.0",
+   "source": "Personages.blend",
+   "script": "tooling/personages/bouw.py",
+   "origin": "Eigen procedurele Blender-geometrie, huidgewichten en beweging, zonder externe modellen of foto’s.",
+   "preview": "catalogus/personages/leraar.webp",
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "units": "m",
+   "up": "+Y",
+   "front": "+Z",
+   "sockets": {
+    "root": {
+     "position": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "collision": {
+    "type": "capsule",
+    "radius": 0.27,
+    "proposed": true
+   },
+   "variants": {
+    "full": {
+     "path": "models/personages/leraar.glb",
+     "bytes": 850300,
+     "triangles": 25862,
+     "sha256": "642666b500037e010f4dca9abb679cfcb7f79faf2a4a9c0cd58a6976303b0fc3",
+     "bounds": {
+      "size": [
+       0.655173,
+       1.785084,
+       0.327
+      ],
+      "min": [
+       -0.319909,
+       0,
+       -0.144
+      ],
+      "max": [
+       0.335264,
+       1.785084,
+       0.183
+      ]
+     },
+     "original": "web/leraar.glb"
+    },
+    "lite": {
+     "path": "models/personages/leraar-Lite.glb",
+     "bytes": 403704,
+     "triangles": 10166,
+     "sha256": "d3ce3b52d14e875bc3d65df7cf243dd272412e21b6988b07f0be3c81f69e884d",
+     "bounds": {
+      "size": [
+       0.655173,
+       1.785084,
+       0.327
+      ],
+      "min": [
+       -0.319909,
+       0,
+       -0.144
+      ],
+      "max": [
+       0.335264,
+       1.785084,
+       0.183
+      ]
+     },
+     "original": "web/leraar-Lite.glb"
+    }
+   },
+   "bundle": "Sleutelstad-Personages.zip",
+   "qa": "Cycles en Three.js in Node gecontroleerd. Plaatsing in het spel en browsercontrole staan open.",
+   "rig": {
+    "id": "sleutelstad-mens-1",
+    "bones": [
+     "Root",
+     "Heup",
+     "Borst",
+     "Hoofd",
+     "OogR",
+     "OogL",
+     "ArmR",
+     "ElleboogR",
+     "HandR",
+     "ArmL",
+     "ElleboogL",
+     "HandL",
+     "DijR",
+     "KnieR",
+     "VoetR",
+     "DijL",
+     "KnieL",
+     "VoetL"
+    ],
+    "slots": [
+     "Bovenstuk",
+     "Broek",
+     "Huid",
+     "Kapsel",
+     "Schoenen"
+    ],
+    "clips": [
+     {
+      "name": "Idle",
+      "duration": 3,
+      "loop": true
+     },
+     {
+      "name": "Walk",
+      "duration": 1.133333,
+      "loop": true,
+      "stride": 1.096,
+      "inPlace": true,
+      "metresPerSecond": 0.967059
+     },
+     {
+      "name": "Greet",
+      "duration": 2.2,
+      "loop": false
+     }
+    ]
+   },
+   "materials": {
+    "leraar.Jas": "#217a6e",
+    "leraar.Boord": "#0d4545",
+    "Messing": "#f6b54b",
+    "Linnen": "#f7e8cd",
+    "leraar.Broek": "#2a3e58",
+    "leraar.Zoom": "#475d74",
+    "leraar.Huid": "#c88662",
+    "leraar.Mond": "#763533",
+    "leraar.Wang": "#b4614f",
+    "Oogwit": "#fff1e0",
+    "leraar.Iris": "#643f23",
+    "Pupil": "#1c0d13",
+    "Reflectie": "#ffffff",
+    "leraar.Haar": "#402c30",
+    "Montuur": "#312235",
+    "leraar.Lok": "#634f53",
+    "Zool": "#d6af85",
+    "leraar.Schoen": "#6c3624",
+    "Garen": "#efd5ae"
+   },
+   "palettes": {
+    "standaard": {
+     "leraar.Jas": "#217a6e",
+     "leraar.Boord": "#0d4545",
+     "Messing": "#f6b54b",
+     "Linnen": "#f7e8cd",
+     "leraar.Broek": "#2a3e58",
+     "leraar.Zoom": "#475d74",
+     "leraar.Huid": "#c88662",
+     "leraar.Mond": "#763533",
+     "leraar.Wang": "#b4614f",
+     "Oogwit": "#fff1e0",
+     "leraar.Iris": "#643f23",
+     "Pupil": "#1c0d13",
+     "Reflectie": "#ffffff",
+     "leraar.Haar": "#402c30",
+     "Montuur": "#312235",
+     "leraar.Lok": "#634f53",
+     "Zool": "#d6af85",
+     "leraar.Schoen": "#6c3624",
+     "Garen": "#efd5ae"
+    },
+    "alternatief": {
+     "leraar.Jas": "#315e86",
+     "leraar.Broek": "#3d4040",
+     "leraar.Haar": "#372127",
+     "leraar.Huid": "#a4694b",
+     "leraar.Schoen": "#563b2d"
+    }
+   },
+   "bounds": {
+    "size": [
+     0.655173,
+     1.785084,
+     0.327
+    ],
+    "min": [
+     -0.319909,
+     0,
+     -0.144
+    ],
+    "max": [
+     0.335264,
+     1.785084,
+     0.183
+    ]
+   }
+  },
+  {
+   "id": "zakkenroller",
+   "name": "Zakkenroller",
+   "category": "Personages",
+   "family": "personages",
+   "version": "1.0.0",
+   "source": "Personages.blend",
+   "script": "tooling/personages/bouw.py",
+   "origin": "Eigen procedurele Blender-geometrie, huidgewichten en beweging, zonder externe modellen of foto’s.",
+   "preview": "catalogus/personages/zakkenroller.webp",
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "units": "m",
+   "up": "+Y",
+   "front": "+Z",
+   "sockets": {
+    "root": {
+     "position": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "collision": {
+    "type": "capsule",
+    "radius": 0.27,
+    "proposed": true
+   },
+   "variants": {
+    "full": {
+     "path": "models/personages/zakkenroller.glb",
+     "bytes": 839052,
+     "triangles": 25460,
+     "sha256": "ae26de8e53245ac9c9fad1bf81bf595b3c04c5a86ba94985d854f1cc6668ba78",
+     "bounds": {
+      "size": [
+       0.651944,
+       1.879242,
+       0.379636
+      ],
+      "min": [
+       -0.318499,
+       0,
+       -0.183523
+      ],
+      "max": [
+       0.333445,
+       1.879242,
+       0.196113
+      ]
+     },
+     "original": "web/zakkenroller.glb"
+    },
+    "lite": {
+     "path": "models/personages/zakkenroller-Lite.glb",
+     "bytes": 382412,
+     "triangles": 9394,
+     "sha256": "53436a4f9d9bb51b5dd13982d64342cfe332226c0c176dea4365a635660fba92",
+     "bounds": {
+      "size": [
+       0.651944,
+       1.879242,
+       0.375757
+      ],
+      "min": [
+       -0.318499,
+       0,
+       -0.179738
+      ],
+      "max": [
+       0.333445,
+       1.879242,
+       0.196019
+      ]
+     },
+     "original": "web/zakkenroller-Lite.glb"
+    }
+   },
+   "bundle": "Sleutelstad-Personages.zip",
+   "qa": "Cycles en Three.js in Node gecontroleerd. Plaatsing in het spel en browsercontrole staan open.",
+   "rig": {
+    "id": "sleutelstad-mens-1",
+    "bones": [
+     "Root",
+     "Heup",
+     "Borst",
+     "Hoofd",
+     "OogR",
+     "OogL",
+     "ArmR",
+     "ElleboogR",
+     "HandR",
+     "ArmL",
+     "ElleboogL",
+     "HandL",
+     "DijR",
+     "KnieR",
+     "VoetR",
+     "DijL",
+     "KnieL",
+     "VoetL"
+    ],
+    "slots": [
+     "Bovenstuk",
+     "Broek",
+     "Huid",
+     "Kapsel",
+     "Schoenen"
+    ],
+    "clips": [
+     {
+      "name": "Idle",
+      "duration": 3,
+      "loop": true
+     },
+     {
+      "name": "Walk",
+      "duration": 0.866667,
+      "loop": true,
+      "stride": 1.108,
+      "inPlace": true,
+      "metresPerSecond": 1.278461
+     },
+     {
+      "name": "Greet",
+      "duration": 2.2,
+      "loop": false
+     }
+    ]
+   },
+   "materials": {
+    "zakkenroller.Jas": "#e08b22",
+    "zakkenroller.Boord": "#9f4722",
+    "Messing": "#f6b54b",
+    "Linnen": "#f7e8cd",
+    "zakkenroller.Sjaal": "#27656c",
+    "zakkenroller.Schoen": "#883c32",
+    "zakkenroller.Broek": "#36465e",
+    "zakkenroller.Zoom": "#52617b",
+    "zakkenroller.Huid": "#db936b",
+    "zakkenroller.Mond": "#893a38",
+    "zakkenroller.Wang": "#c0654f",
+    "Oogwit": "#fff1e0",
+    "zakkenroller.Iris": "#456456",
+    "Pupil": "#1c0d13",
+    "Reflectie": "#ffffff",
+    "zakkenroller.Haar": "#502a22",
+    "zakkenroller.Lok": "#763c2a",
+    "Zool": "#d6af85",
+    "Garen": "#efd5ae"
+   },
+   "palettes": {
+    "standaard": {
+     "zakkenroller.Jas": "#e08b22",
+     "zakkenroller.Boord": "#9f4722",
+     "Messing": "#f6b54b",
+     "Linnen": "#f7e8cd",
+     "zakkenroller.Sjaal": "#27656c",
+     "zakkenroller.Schoen": "#883c32",
+     "zakkenroller.Broek": "#36465e",
+     "zakkenroller.Zoom": "#52617b",
+     "zakkenroller.Huid": "#db936b",
+     "zakkenroller.Mond": "#893a38",
+     "zakkenroller.Wang": "#c0654f",
+     "Oogwit": "#fff1e0",
+     "zakkenroller.Iris": "#456456",
+     "Pupil": "#1c0d13",
+     "Reflectie": "#ffffff",
+     "zakkenroller.Haar": "#502a22",
+     "zakkenroller.Lok": "#763c2a",
+     "Zool": "#d6af85",
+     "Garen": "#efd5ae"
+    },
+    "alternatief": {
+     "zakkenroller.Jas": "#b74855",
+     "zakkenroller.Broek": "#3d4040",
+     "zakkenroller.Haar": "#372127",
+     "zakkenroller.Huid": "#a4694b",
+     "zakkenroller.Schoen": "#563b2d"
+    }
+   },
+   "bounds": {
+    "size": [
+     0.651944,
+     1.879242,
+     0.375757
+    ],
+    "min": [
+     -0.318499,
+     0,
+     -0.179738
+    ],
+    "max": [
+     0.333445,
+     1.879242,
+     0.196019
+    ]
+   }
+  },
+  {
+   "id": "wijkagent",
+   "name": "Wijkagent",
+   "category": "Personages",
+   "family": "personages",
+   "version": "1.0.0",
+   "source": "Buurt.blend",
+   "script": "tooling/personages/buurt.py",
+   "origin": "Eigen procedurele Blender-geometrie, huidgewichten en beweging, zonder externe modellen of foto’s.",
+   "preview": "catalogus/personages/wijkagent.webp",
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "units": "m",
+   "up": "+Y",
+   "front": "+Z",
+   "sockets": {
+    "root": {
+     "position": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "collision": {
+    "type": "capsule",
+    "radius": 0.27,
+    "proposed": true
+   },
+   "variants": {
+    "full": {
+     "path": "models/personages/wijkagent.glb",
+     "bytes": 759180,
+     "triangles": 22644,
+     "sha256": "bde07e95dc1a741b9e843c6e8a1fa0a786bd99c58081de83006d9b1d518696cc",
+     "bounds": {
+      "size": [
+       0.655173,
+       1.798206,
+       0.332215
+      ],
+      "min": [
+       -0.319909,
+       0,
+       -0.144
+      ],
+      "max": [
+       0.335264,
+       1.798206,
+       0.188215
+      ]
+     },
+     "original": "web/wijkagent.glb"
+    },
+    "lite": {
+     "path": "models/personages/wijkagent-Lite.glb",
+     "bytes": 358564,
+     "triangles": 8604,
+     "sha256": "ecfaf37093d1ad14726331a417dc8602fcced251202943e3d67b140ad7b62b67",
+     "bounds": {
+      "size": [
+       0.655173,
+       1.798206,
+       0.328573
+      ],
+      "min": [
+       -0.319909,
+       0,
+       -0.144
+      ],
+      "max": [
+       0.335264,
+       1.798206,
+       0.184573
+      ]
+     },
+     "original": "web/wijkagent-Lite.glb"
+    }
+   },
+   "bundle": "Sleutelstad-Buurtfiguren.zip",
+   "qa": "Cycles en Three.js in Node gecontroleerd. Plaatsing in het spel en browsercontrole staan open.",
+   "rig": {
+    "id": "sleutelstad-mens-1",
+    "bones": [
+     "Root",
+     "Heup",
+     "Borst",
+     "Hoofd",
+     "OogR",
+     "OogL",
+     "ArmR",
+     "ElleboogR",
+     "HandR",
+     "ArmL",
+     "ElleboogL",
+     "HandL",
+     "DijR",
+     "KnieR",
+     "VoetR",
+     "DijL",
+     "KnieL",
+     "VoetL"
+    ],
+    "slots": [
+     "Bovenstuk",
+     "Broek",
+     "Huid",
+     "Kapsel",
+     "Schoenen"
+    ],
+    "clips": [
+     {
+      "name": "Idle",
+      "duration": 3,
+      "loop": true
+     },
+     {
+      "name": "Walk",
+      "duration": 1.133333,
+      "loop": true,
+      "stride": 1.096,
+      "inPlace": true,
+      "metresPerSecond": 0.967059
+     },
+     {
+      "name": "Greet",
+      "duration": 2.2,
+      "loop": false
+     }
+    ]
+   },
+   "materials": {
+    "wijkagent.Jas.001": "#0d2344",
+    "wijkagent.Boord.001": "#031533",
+    "Messing": "#f6b54b",
+    "wijkagent.Signaal": "#f8fa43",
+    "wijkagent.Broek.001": "#172c4b",
+    "wijkagent.Zoom.001": "#2c435f",
+    "wijkagent.Huid.001": "#9a5d3e",
+    "wijkagent.Mond.001": "#521e1f",
+    "wijkagent.Wang.001": "#893d2c",
+    "Oogwit": "#fff1e0",
+    "wijkagent.Iris": "#643f23",
+    "Pupil": "#1c0d13",
+    "Reflectie": "#ffffff",
+    "wijkagent.Haar.001": "#412821",
+    "Zool": "#d6af85",
+    "wijkagent.Schoen.001": "#1a1b2c",
+    "Garen": "#efd5ae"
+   },
+   "palettes": {
+    "standaard": {
+     "wijkagent.Jas.001": "#0d2344",
+     "wijkagent.Boord.001": "#031533",
+     "Messing": "#f6b54b",
+     "wijkagent.Signaal": "#f8fa43",
+     "wijkagent.Broek.001": "#172c4b",
+     "wijkagent.Zoom.001": "#2c435f",
+     "wijkagent.Huid.001": "#9a5d3e",
+     "wijkagent.Mond.001": "#521e1f",
+     "wijkagent.Wang.001": "#893d2c",
+     "Oogwit": "#fff1e0",
+     "wijkagent.Iris": "#643f23",
+     "Pupil": "#1c0d13",
+     "Reflectie": "#ffffff",
+     "wijkagent.Haar.001": "#412821",
+     "Zool": "#d6af85",
+     "wijkagent.Schoen.001": "#1a1b2c",
+     "Garen": "#efd5ae"
+    },
+    "alternatief": {
+     "wijkagent.Jas": "#132443",
+     "wijkagent.Broek": "#3d4040",
+     "wijkagent.Haar": "#372127",
+     "wijkagent.Huid": "#a4694b",
+     "wijkagent.Schoen": "#563b2d"
+    }
+   },
+   "bounds": {
+    "size": [
+     0.655173,
+     1.798206,
+     0.328573
+    ],
+    "min": [
+     -0.319909,
+     0,
+     -0.144
+    ],
+    "max": [
+     0.335264,
+     1.798206,
+     0.184573
+    ]
+   }
+  },
+  {
+   "id": "buurtbewoner",
+   "name": "Buurtbewoner",
+   "category": "Personages",
+   "family": "personages",
+   "version": "1.0.0",
+   "source": "Buurt.blend",
+   "script": "tooling/personages/buurt.py",
+   "origin": "Eigen procedurele Blender-geometrie, huidgewichten en beweging, zonder externe modellen of foto’s.",
+   "preview": "catalogus/personages/buurtbewoner.webp",
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "units": "m",
+   "up": "+Y",
+   "front": "+Z",
+   "sockets": {
+    "root": {
+     "position": [
+      0,
+      0,
+      0
+     ]
+    },
+    "bank": {
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 0,
+     "seatY": 0.487,
+     "floorY": 0,
+     "asset": "models/bouwdoos/bank.glb"
+    }
+   },
+   "collision": {
+    "type": "bank",
+    "proposed": true
+   },
+   "variants": {
+    "full": {
+     "path": "models/personages/buurtbewoner.glb",
+     "bytes": 836240,
+     "triangles": 26692,
+     "sha256": "948a5b257f94d15aee6c9dab49a86510dffcc8bbff9044d46ac040c3a5a88e0f",
+     "bounds": {
+      "size": [
+       0.594623,
+       1.452067,
+       0.782927
+      ],
+      "min": [
+       -0.297312,
+       0,
+       -0.091927
+      ],
+      "max": [
+       0.297312,
+       1.452067,
+       0.691
+      ]
+     },
+     "original": "web/buurtbewoner.glb"
+    },
+    "lite": {
+     "path": "models/personages/buurtbewoner-Lite.glb",
+     "bytes": 355148,
+     "triangles": 9764,
+     "sha256": "827217f9f49ca65216ad12395910c4feca9c68b047602ba338499b99a3c8d9df",
+     "bounds": {
+      "size": [
+       0.594623,
+       1.448302,
+       0.78
+      ],
+      "min": [
+       -0.297312,
+       0,
+       -0.089
+      ],
+      "max": [
+       0.297312,
+       1.448301,
+       0.691
+      ]
+     },
+     "original": "web/buurtbewoner-Lite.glb"
+    }
+   },
+   "bundle": "Sleutelstad-Buurtfiguren.zip",
+   "qa": "Cycles en Three.js in Node gecontroleerd. Plaatsing in het spel en browsercontrole staan open.",
+   "rig": {
+    "id": "sleutelstad-mens-1",
+    "bones": [
+     "Root",
+     "Heup",
+     "Borst",
+     "Hoofd",
+     "OogR",
+     "OogL",
+     "ArmR",
+     "ElleboogR",
+     "HandR",
+     "ArmL",
+     "ElleboogL",
+     "HandL",
+     "DijR",
+     "KnieR",
+     "VoetR",
+     "DijL",
+     "KnieL",
+     "VoetL"
+    ],
+    "slots": [
+     "Bovenstuk",
+     "Broek",
+     "Huid",
+     "Kapsel",
+     "Schoenen"
+    ],
+    "clips": [
+     {
+      "name": "SitIdle",
+      "duration": 3,
+      "loop": true
+     },
+     {
+      "name": "SitGreet",
+      "duration": 2.2,
+      "loop": false
+     }
+    ]
+   },
+   "materials": {
+    "buurtbewoner.Jas.001": "#a83f57",
+    "buurtbewoner.Boord.001": "#692440",
+    "Messing": "#f6b54b",
+    "Linnen": "#f7e8cd",
+    "buurtbewoner.Broek.001": "#435463",
+    "buurtbewoner.Zoom.001": "#647681",
+    "buurtbewoner.Huid": "#c88662",
+    "buurtbewoner.Mond": "#763533",
+    "buurtbewoner.Wang": "#b4614f",
+    "Oogwit": "#fff1e0",
+    "buurtbewoner.Iris": "#643f23",
+    "Pupil": "#1c0d13",
+    "Reflectie": "#ffffff",
+    "buurtbewoner.Haar.001": "#938683",
+    "Montuur": "#312235",
+    "buurtbewoner.Lok.001": "#c8bdb1",
+    "Zool": "#d6af85",
+    "buurtbewoner.Schoen.001": "#783f29",
+    "Garen": "#efd5ae"
+   },
+   "palettes": {
+    "standaard": {
+     "buurtbewoner.Jas.001": "#a83f57",
+     "buurtbewoner.Boord.001": "#692440",
+     "Messing": "#f6b54b",
+     "Linnen": "#f7e8cd",
+     "buurtbewoner.Broek.001": "#435463",
+     "buurtbewoner.Zoom.001": "#647681",
+     "buurtbewoner.Huid": "#c88662",
+     "buurtbewoner.Mond": "#763533",
+     "buurtbewoner.Wang": "#b4614f",
+     "Oogwit": "#fff1e0",
+     "buurtbewoner.Iris": "#643f23",
+     "Pupil": "#1c0d13",
+     "Reflectie": "#ffffff",
+     "buurtbewoner.Haar.001": "#938683",
+     "Montuur": "#312235",
+     "buurtbewoner.Lok.001": "#c8bdb1",
+     "Zool": "#d6af85",
+     "buurtbewoner.Schoen.001": "#783f29",
+     "Garen": "#efd5ae"
+    },
+    "alternatief": {
+     "buurtbewoner.Jas": "#21605d",
+     "buurtbewoner.Broek": "#3d4040",
+     "buurtbewoner.Haar": "#372127",
+     "buurtbewoner.Huid": "#a4694b",
+     "buurtbewoner.Schoen": "#563b2d"
+    }
+   },
+   "bounds": {
+    "size": [
+     0.594623,
+     1.448302,
+     0.78
+    ],
+    "min": [
+     -0.297312,
+     0,
+     -0.089
+    ],
+    "max": [
+     0.297312,
+     1.448301,
+     0.691
+    ]
+   }
   }
  ],
  "sources": {

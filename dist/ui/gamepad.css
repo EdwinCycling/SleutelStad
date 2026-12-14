@@ -1,0 +1,28 @@
+/* A visible controller focus ring even after the last pointer action. */
+html[data-input="gamepad"] :is(button,a,summary,input,select,textarea):focus {
+  outline: 3px solid #ffc96a;
+  box-shadow: 0 0 0 3px #29463d;
+  outline-offset: 3px;
+}
+#pad-guide {
+  position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); z-index: 1;
+  max-width: calc(100% - 24px); width: max-content;
+  border-radius: 9px; background: #17242bed; color: #fff8e9; padding: 5px 9px;
+  text-align: center; font: 600 .76rem/1.35 system-ui,sans-serif; pointer-events: none;
+}
+html[data-input="gamepad"] #stage #bar { bottom: 43px; }
+html[data-input="gamepad"] #stage #use { bottom: 111px; }
+html[data-input="gamepad"] #yard-guide { max-width: calc(100vw - 28px); color: #fff3bd; }
+#yard-pad-cursor {
+  z-index: 2; position: fixed; width: 21px; height: 21px; transform: translate(-50%,-50%);
+  border: 2px solid #fefae0; border-radius: 50%; box-shadow: 0 0 0 2px #1c3e36;
+  pointer-events: none; background: radial-gradient(circle,#fefae0 0 2px,transparent 3px);
+}
+[hidden]#yard-pad-cursor,[hidden]#pad-guide { display: none; }
+@media (max-width: 610px) {
+  html[data-input="gamepad"] #stage #bar { bottom: 60px; }
+  html[data-input="gamepad"] #stage #use { bottom: 126px; }
+}
+
+.controller-note { display: none; }
+html[data-input="gamepad"] .controller-note { display: block; font-size: .75rem; font-weight: 650; margin: 0 0 .45rem; }

@@ -1,0 +1,50 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function member(s) {
+      return get(/databases/$(database)/documents/schools/$(s)/members/$(request.auth.uid)).data;
+    }
+    function isAdmin(s) {
+      return signedIn() && member(s).active == true && member(s).role == 'schoolAdmin';
+    }
+    function isTeacher(s, g) {
+      return signedIn() && member(s).active == true && member(s).role == 'teacher'
+        && exists(/databases/$(database)/documents/schools/$(s)/groups/$(g)/teachers/$(request.auth.uid));
+    }
+    function activeLesson(s, g, lessonId) {
+      let lesson = get(/databases/$(database)/documents/schools/$(s)/lessons/$(lessonId)).data;
+      return lesson.groupId == g && lesson.active == true
+        && lesson.startsAt <= request.time && request.time < lesson.endsAt;
+    }
+    function matchesGrant(s, g, grant) {
+      return grant.groupId == g && grant.active == true
+        && grant.startsAt <= request.time && request.time < grant.endsAt
+        && activeLesson(s, g, grant.lessonId);
+    }
+    function canPlay(s, u) {
+      let player = get(/databases/$(database)/documents/schools/$(s)/players/$(u)).data;
+      let grant = get(/databases/$(database)/documents/schools/$(s)/grants/$(u)).data;
+      return player.active == true && matchesGrant(s, player.groupId, grant);
+    }
+    match /schools/{school} {
+      match /groups/{group} {
+        allow get: if isAdmin(school) || isTeacher(school, group);
+      }
+      match /players/{uid} {
+        // This document contains only a display alias and current group, not credentials.
+        allow get: if isAdmin(school) || isTeacher(school,resource.data.groupId)
+          || (signedIn() && request.auth.uid == uid && canPlay(school,uid));
+        match /saves/{slot} {
+          // The pilot intentionally allows only a direct read of the user's own named save.
+          allow get: if slot == 'current' && signedIn()
+            && request.auth.uid == uid && canPlay(school,uid);
+        }
+      }
+    }
+    // All client writes, queries, roles and grants are denied by default.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

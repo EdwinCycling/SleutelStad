@@ -1,6 +1,6 @@
 # Bouwcatalogus Sleutelstad
 
-De gedeelde index is `dist/catalogus/index.json`. De pagina toont 44 bouwstenen, inclusief procedureel groen en dieren. Detail en Lite zijn varianten van dezelfde bouwsteen. De bewerkbare bronnen, bouwscripts en afhankelijkheden zitten apart in Sleutelstad-Bronnen-1.0.0.zip. Open vanuit de thuispagina de bouwcatalogus of loop de routes Geveltuinen en Marktsteeg.
+De gedeelde index is `dist/catalogus/index.json`. De pagina toont 46 onderdelen, inclusief procedureel groen en dieren. Detail en Lite zijn varianten van dezelfde bouwsteen. De bewerkbare bronnen, bouwscripts en afhankelijkheden zitten apart in Sleutelstad-Bronnen-1.0.0.zip. Open vanuit de thuispagina de bouwcatalogus of loop de routes Geveltuinen en Marktsteeg.
 
 ## Nieuw onderdeel of verbetering
 
@@ -14,3 +14,27 @@ De gedeelde index is `dist/catalogus/index.json`. De pagina toont 44 bouwstenen,
 Plaats definitieve Sleutelstad-opleveringen meteen in de passende map onder **Sleutelstad** (stad/straten, flora/fauna, gebouwen/interieur, bouwplaats/bouwdelen, kinderboerderij, tests/screenshots of bronbundels). Niet pas aan het eind van een ronde. Werk bij een wijziging hetzelfde Library-bestand bij waar mogelijk; geen nieuwe 'v2'-kopie naast het huidige bestand.
 
 Bij elk afzonderlijk spelonderdeel hoort een stabiele ID en een eigen record met categorie, versie, bron, export/varianten, preview, werkelijke afmetingen, oorsprong en aansluitingen. Voeg waar van toepassing botsing, kleur- en materiaalvarianten, animaties, hash, bestandsgrootte, polygonen en teststatus toe. Noteer onbekend in plaats van te gokken. Zet niet-geverifieerde items niet op getest. De codecheckout en bronmanifesten blijven leidend. Werk de relevante gegevensset in Library bij met `python3 tooling/library_asset_data.py UITVOERMAP`. Een nieuwe set gaat pas op 'klaar' na bewijs van passing, preview en gecontroleerde export; grotere assets hebben waar nodig ook een lichtere spelversie.
+
+### Korenbloemzadeldak · 4,8 m (Steenwerf-module)
+
+- ID `kb-zadeldak-48`, versie `1.0.0`; categorie bouwplaats / daken.
+- Procedureel model in `dist/steenwerf.js` (geen afzonderlijke Blender-, GLB- of textuurbestanden), parameters in `dist/steenwerf-core.js`. Materialen: terracotta dakrijen, afdeknok, boeiboord en twee gesloten topgevels.
+- Ondersteund op een gesloten Korenbloemvierkant van 4,8 × 4,8 m met acht wandpanelen; hoogte wandtop 3,2 m. Dakmaat inclusief ruimtemarge ongeveer 5,3 × 5,2 m, nok circa 4,7 m boven de grond. Plaatsing op het midden, kwartslag als optie. Zonder de aansluitende wanden kan het niet worden gezet; verwijder het dak voordat je een dragend wanddeel weghaalt.
+- Teststatus: in lokale Chrome gekocht, geplaatst, buiten en binnen bekeken en na herladen teruggevonden. In de Canvas-weergave nog zichtbare hoekige vlakken; geen definitieve grafische afwerking.
+
+### Leestafel (stad en Steenwerf)
+
+- ID `leestafel`, versie `1.0.0`, categorie Interieur. Zelfde Blender-bron, GLB en miniatuur als in de stad; geen dubbel bestand. Catalogusindex bevat hash, omvang, driehoeken en maten; lokale oorsprong op de vloer, geen aansluitpunten.
+- Steenwerf: koopbaar voor 6 testdukaten. Kwartslag, verwijderen en ongedaan maken via de gewone knoppen. De gedraaide voetafdruk is een botsingsvlak voor rondlopen.
+- Het bestaande zadeldak heeft nu afzonderlijke dakpannen, schuine boeiboorden en een gesegmenteerde nok. Plaatsing, maten en opslag-ID zijn ongewijzigd. Canvas blijft zichtbare dieptefouten geven; dit is geen WebGL- of WebGPU-controle.
+
+### Parket en Boekenkast (Leeshof en Steenwerf)
+
+- Bestaande catalogus-ID's `parket` en `kast`, beide 1.0.0, categorie Interieur. Gebruik de vastgelegde GLB-modellen, miniaturen, Blender-bron, maten en hashes uit de gedeelde index; geen kopieën.
+- Parket is een vloerkeuze (4 testdukaten), geen laag boven een bestaande vloer. Aangrenzende tegels zijn toegestaan, overlappende vloeroppervlakken niet.
+- Boekenkast (8 testdukaten): plaats en draai met de bestaande bediening. De volledige voetafdruk is een botsingsvlak in Rondlopen. Let bij de beeldcontrole op de voorkant van de kast.
+
+
+### Personages
+
+De twee geanimeerde figuren gebruiken een eigen skeletcontrole. Draai vanuit de projectmap `python tooling/personages/index.py ../personages` na het bouwen en controleren van beide GLB-varianten. Deze stap actualiseert uitsluitend de twee kaarten, hun modellen, miniaturen en de gegevens in `docs/assets/Personages.json`. De gewone indexgenerator voegt dezelfde records bij herbouw toe. De bron en proefbeelden staan in Sleutelstad-Personages.zip in de map Personages. De koppeling met de personages in de spelwereld blijft een afzonderlijke stap.

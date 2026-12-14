@@ -6,14 +6,35 @@
   <meta name="description" content="Verdien testdukaten en bouw zelf een huisje op De Steenwerf.">
   <title>De Steenwerf · Sleutelstad</title>
   <link rel="stylesheet" href="./steenwerf.css">
+  <link rel="stylesheet" href="./ui/gamepad.css">
+  <link rel="icon" href="./ui/sleutelstad.svg" type="image/svg+xml"><link rel="stylesheet" href="./ui/icons.css">
 </head>
 <body>
   <canvas id="yard" tabindex="0"
     aria-label="3D-bouwkavel van 500 bij 500 meter. Kies een onderdeel uit je voorraad en klik binnen het gemarkeerde poortvak om te plaatsen."></canvas>
 
+  <div id="yard-pad-cursor" aria-hidden="true" hidden></div>
+  <div id="build-outline" aria-hidden="true" hidden>
+    <i></i><i></i><i></i><i></i><span id="build-outline-name"></span>
+  </div>
+  <section id="build-dock" aria-label="Bouwknoppen" hidden>
+    <div class="build-dock-title">
+      <small id="build-mode"></small>
+      <strong id="build-name"></strong>
+    </div>
+    <div class="build-dock-actions">
+      <button id="rotate-left" type="button" class="ss-button" aria-label="Draai naar links"><svg class="ss-icon ss-icon-left" aria-hidden="true" focusable="false"><use href="./ui/icons.svg#left"/></svg><span class="ss-icon-label">Links</span></button>
+      <button id="rotate" type="button" class="ss-button" aria-label="Draai naar rechts"><svg class="ss-icon ss-icon-right" aria-hidden="true" focusable="false"><use href="./ui/icons.svg#right"/></svg><span class="ss-icon-label">Rechts</span></button>
+      <button id="move" type="button" class="ss-button"><svg class="ss-icon ss-icon-move" aria-hidden="true" focusable="false"><use href="./ui/icons.svg#move"/></svg><span class="ss-icon-label">Verplaats</span></button>
+      <button id="cancel" type="button" class="ss-button"><svg class="ss-icon ss-icon-check" aria-hidden="true" focusable="false"><use href="./ui/icons.svg#check"/></svg><span class="ss-icon-label">Klaar</span></button>
+    </div>
+    <p class="controller-note">Linker stick: wijs aan · A: kies of plaats · LB/RB: draai · B: klaar</p>
+    <p id="build-feedback" role="status" aria-live="polite"></p>
+  </section>
+
   <header class="topbar">
     <a id="back-link" href="./">Terug naar Sleutelstad</a>
-    <a id="walk-erf" href="./kromme-erf/index.html">Wandel door Het Kromme Erf</a>
+    <a id="walk-erf" hidden href="./kromme-erf/index.html">Wandel door Het Kromme Erf</a>
     <span>BOUWPLAATS / DE STEENWERF</span>
   </header>
 
@@ -22,9 +43,29 @@
       <button id="panel-side" type="button" aria-label="Verplaats zijpaneel naar links" title="Zijpaneel naar links">↔</button>
       <button id="panel-collapse" type="button" aria-expanded="true" aria-controls="builder-panel" aria-label="Klap zijpaneel in">Inklappen</button>
     </div>
-    <small class="eyebrow">OPTIONELE PROEF</small>
+    <small id="yard-role" class="eyebrow">MIJN BOUWPLAATS</small>
     <h1>De Steenwerf</h1>
     <p>Verdien dukaten, koop bouwdelen en zet zelf een huisje in elkaar.</p>
+
+    <section class="build-toolbar" aria-label="Bouwbalk">
+      <strong>Bouwacties</strong>
+      <p id="selection" role="status" aria-live="polite">Kies een onderdeel uit je voorraad.</p>
+      <div class="build-toolbar-actions">
+        <button id="undo" type="button" disabled><svg class="ss-icon ss-icon-left" aria-hidden="true" focusable="false"><use href="./ui/icons.svg#left"/></svg><span class="ss-icon-label">Ongedaan maken</span></button>
+        <button id="remove" type="button" disabled><svg class="ss-icon ss-icon-bin" aria-hidden="true" focusable="false"><use href="./ui/icons.svg#bin"/></svg><span class="ss-icon-label">Verwijder en retourneer</span></button>
+        <button id="walk-enter" type="button" disabled><svg class="ss-icon ss-icon-steps" aria-hidden="true" focusable="false"><use href="./ui/icons.svg#steps"/></svg><span class="ss-icon-label">Rondlopen</span></button>
+      </div>
+      <div id="wall-finish-control" hidden>
+        <label for="wall-finish">Binnenkant van deze wand</label>
+        <select id="wall-finish"></select>
+      </div>
+      <p id="walk-gate-note">Plaats een Korenbloemdeur om Rondlopen te starten.</p>
+    <div id="parcel-zones" hidden class="parcel-zones" aria-label="Bouwvakken">
+      <button id="parcel-expand" type="button">Open twee bouwvakken</button>
+      <div id="parcel-zone-buttons" class="parcel-zone-buttons"></div>
+      <p id="parcel-zone-summary" role="status"></p>
+    </div>
+    </section>
 
     <section class="parcel-card" aria-label="Kavelgegevens">
       <small class="eyebrow">KAVEL · VERSIE 1.0.0</small>
@@ -33,11 +74,11 @@
       </label>
       <button id="parcel-save-name" type="button">Bewaar kavelnaam</button>
       <span id="parcel-meta">500 × 500 m · raster 1,2 m</span>
-      <p>Eerste bouwvak bij de poort: 24 × 24 m.</p>
+      <p id="parcel-area">Eerste bouwvak bij de poort: 24 × 24 m.</p>
     </section>
 
     <section class="balance">
-      <span>Testtegoed</span>
+      <span><svg class="ss-icon ss-icon-coin" aria-hidden="true" focusable="false"><use href="./ui/icons.svg#coin"/></svg><span class="ss-icon-label">Testtegoed</span></span>
       <strong id="balance">8 dukaten</strong>
       <small>Alleen lokaal op dit apparaat. Geen betaling of account.</small>
     </section>
@@ -54,31 +95,23 @@
     </section>
 
     <section>
-      <h2>Winkel</h2>
+      <h2><svg class="ss-icon ss-icon-shop" aria-hidden="true" focusable="false"><use href="./ui/icons.svg#shop"/></svg><span class="ss-icon-label">Winkel</span></h2>
       <p class="test-prices">Prijzen zijn tijdelijke testwaarden.</p>
       <div id="store"></div>
     </section>
 
     <section>
-      <h2>Voorraad</h2>
+      <h2><svg class="ss-icon ss-icon-box" aria-hidden="true" focusable="false"><use href="./ui/icons.svg#box"/></svg><span class="ss-icon-label">Voorraad</span></h2>
       <div id="stock" aria-live="polite"></div>
     </section>
 
     <section class="build">
-      <h2>Bouwen</h2>
-      <p id="selection" role="status" aria-live="polite">Kies een onderdeel uit je voorraad. Het amberkleurige vak is je eerste bouwplek bij de poort.</p>
-      <div class="controls">
-        <button id="rotate" type="button" disabled>Draai 90°</button>
-        <button id="move" type="button" disabled>Verplaats</button>
-        <button id="undo" type="button" disabled>Ongedaan maken</button>
-        <button id="remove" type="button" disabled>Verwijder en retourneer</button>
-        <button id="cancel" type="button" disabled>Annuleer selectie</button>
-      </div>
+      <h2><svg class="ss-icon ss-icon-home" aria-hidden="true" focusable="false"><use href="./ui/icons.svg#home"/></svg><span class="ss-icon-label">Bouwwerk</span></h2>
       <label class="placed-label">Geplaatste bouwdelen <select id="placed-parts"><option value="">Selecteer een bouwdeel</option></select></label>
       <output id="part-count">0 geplaatst</output>
       <details>
         <summary>Bouwtip</summary>
-        <p>De kavel start leeg. Kies een bouwdeel in je voorraad, bekijk de gekleurde preview en klik op een rastervak in het amberkleurige poortvak. Draai met R of de knop. Een rode preview past niet en kan niet worden geplaatst.</p>
+        <p>Kies een bouwdeel en draai het met de pijlen in het speelveld. Klik op een vrije plek om het neer te zetten. Wil je iets aanpassen? Klik op het onderdeel dat er al staat.</p>
       </details>
     </section>
 
@@ -88,7 +121,29 @@
     <button id="reset" class="reset" type="button">Herstart alleen deze proef</button>
   </aside>
 
-  <div class="hint">Klik binnen het amberkleurige poortvak · sleep om rond te kijken · R draait · Delete retourneert voorraad</div>
+  <section id="walk-hud" hidden aria-label="Rondlopen">
+    <strong><svg class="ss-icon ss-icon-steps" aria-hidden="true" focusable="false"><use href="./ui/icons.svg#steps"/></svg><span class="ss-icon-label">Rondlopen</span></strong>
+    <p id="walk-status" role="status" aria-live="polite">WASD lopen · ←/→ kijken · E bij een Korenbloemdeur · Esc naar bouwen</p>
+    <div class="walk-actions">
+    <button id="walk-seat" type="button" class="ss-button ss-button-primary" hidden>Ga zitten · E</button>
+    <button id="walk-weather" type="button" class="ss-button" hidden aria-pressed="false">Wind en water</button>
+    <button id="walk-door" type="button" class="ss-button ss-button-primary" hidden>Open deur · E</button>
+    <button id="yard-animal-motion" type="button" class="ss-button" hidden aria-pressed="false">Dierenbeweging</button>
+    <button id="walk-exit" type="button">Terug naar bouwen · Esc</button>
+    </div>
+  </section>
+  <div class="hint" id="yard-guide">Klik op een bouwdeel om het te kiezen · Sleep om rond te kijken</div>
+
+  <section id="werf-render-compare" hidden aria-label="Lokale renderervergelijking">
+    <strong>Beeldvergelijking · alleen lokaal</strong>
+    <div>
+      <button type="button" aria-pressed="true" data-werf-renderer="canvas">Canvas</button>
+      <button type="button" aria-pressed="false" data-werf-renderer="webgl2">WebGL 2</button>
+      <button id="werf-frame-reset" type="button">Wis meting</button>
+    </div>
+    <output id="werf-render-status" aria-live="polite">Canvas actief</output>
+    <div id="werf-frame-status"></div>
+  </section>
 
   <script type="module" src="./steenwerf.js"></script>
 </body>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Inloggen · Sleutelstad</title><link rel="stylesheet" href="./school.css"><link rel="stylesheet" href="./start.css">
+  <link rel="icon" href="../ui/sleutelstad.svg" type="image/svg+xml"><link rel="stylesheet" href="../ui/icons.css">
+</head>
+<body class="city-home" data-page="login">
+  <header class="city-top"><div class="city-wrap city-bar"><a class="city-brand" href="./"><span class="keymark" aria-hidden="true"><svg class="ss-icon ss-icon-key" aria-hidden="true" focusable="false"><use href="../ui/icons.svg#key"/></svg></span><span>Sleutel<span class="brand-accent">stad.</span></span></a><a class="plain-link" href="./">← Terug naar start</a></div></header>
+  <main class="city-wrap login-page" id="app">
+    <div class="login-layout">
+      <section class="login-card">
+        <p class="city-label">Jouw school</p><h1>Naar mijn school</h1>
+        <p>Gebruik de schoolcode van je docent en vul je naam in. Daarna kom je op de pagina van jouw eigen school.</p>
+        <p id="login-loading" role="status">Aanmelding laden…</p>
+        <form data-form="sign-in" id="school-login" hidden>
+          <label>Schoolcode<input required name="code" maxlength="16" placeholder="Vul je schoolcode in" autocapitalize="characters" autocomplete="off"></label>
+          <label id="demo-name">Je naam<input required name="name" maxlength="60" placeholder="Vul je naam in" autocomplete="off"></label>
+          <div id="firebase-login" hidden>
+            <label>Ik ben<select name="role"><option value="student">Leerling</option><option value="teacher">Docent</option></select></label>
+            <div class="fields" id="pupil-credentials">
+              <label>Leerling-ID<input name="alias" maxlength="9" placeholder="Van je docent" autocomplete="username"></label>
+              <label>Persoonlijke toegangscode<input type="password" name="access" maxlength="64" autocomplete="current-password"></label>
+            </div>
+            <p class="muted" id="teacher-google" hidden>Ga verder met het Google-account dat je school voor Sleutelstad heeft toegelaten.</p>
+          </div>
+          <button class="city-button" type="submit">Verder <svg class="ss-icon ss-icon-arrow ss-icon-trailing" aria-hidden="true" focusable="false"><use href="../ui/icons.svg#arrow"/></svg></button>
+        </form>
+        <details class="try-school" hidden><summary>Probeer met een fictieve school</summary><p>Schoolcode: <strong>VLIEGER</strong>. Log in als <strong>Juf Mara</strong> (docent) of <strong>Noor</strong> (leerling). Gebruik geen echte leerlinggegevens.</p></details>
+      </section>
+      <img class="login-art" src="./beelden/ontdekken.svg" width="480" height="245" alt="Een kaart wijst de weg naar je school.">
+    </div>
+  </main>
+  <p id="notice" role="status" aria-live="polite" hidden></p>
+  <script type="module" src="./login.js"></script>
+</body></html>

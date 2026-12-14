@@ -1,39 +1,100 @@
+import {yardZones,expandYard,zoneAt,zoneSnap,yardContains} from './steenwerf-zones.js';
+import {attachYardExtension} from './steenwerf-erfuitbreiding.js';
+import {mountFarmLandscape,makeYardFountain,makeFarmFlag} from './steenwerf-erfleven.js';
+import {yardDoorInReach,yardMotionAllowed,yardSeatPose} from './steenwerf-interactie.js';
+import {plant,animate as animateGarden,prune} from './stadsnatuur.js';
+import {isFarmProfile,FARM_START} from './steenwerf-boerderij.js';
+import {makeYardAnimal,animateYardAnimal} from './steenwerf-erfdieren.js';
 import * as T from './vendor/three.module.min.js';
 import { nativePiece } from './props.js';
 import { canvasRenderer } from './fallback.js';
+import { chooseStreetRenderer, localComparisonEnabled } from './straat-compare.js';
+import { summarizeFrameTimes } from './steenwerf-frame-times.js';
+import { WALL_FINISHES, canFinishWall, savedWallFinish } from './steenwerf-finish.js';
+import { decorateInteriorWall } from './steenwerf-wall-visual.js';
+import { canOpenDevPrototypes } from './route-guidance.js';
 import { catalog } from './catalogus-data.js';
 import {
-  PARTS, CELL, GRID_LIMIT, BUILD_ZONE_HALF, PARCEL, KORENBLOEM_ASSETS, STORAGE_KEY, HOME_LAYOUT,
-  initialState, restoreState, grantLocalTestDukaten, awardQuest, buyPart, snapIndex, canPlace, captureBuildSnapshot, restoreBuildSnapshot
+  PARTS, CELL, GRID_LIMIT, BUILD_ZONE_HALF, placementLimit, PARCEL, KORENBLOEM_ASSETS, STORAGE_KEY, HOME_LAYOUT, ROOM_ROOF, hasRoomRoofSupports,
+  initialState, restoreState, grantLocalTestDukaten, awardQuest, buyPart, placementIssue, fenceJoints, captureBuildSnapshot, restoreBuildSnapshot, walkCollisionShapes, isWalkBlocked
 } from './steenwerf-core.js';
 import {createActiveClock,mountMyCity,partCard} from './ui/mijn-stad.js';
+import {createLocalTestProfiles,restoreProfileWallet} from './ui/test-profiles.js';
+import {updateLocalSave} from './ui/local-save.js';
+import {connectGamepad,controllerFocus,driveGamepadMenu,menuControls,menuStep} from './ui/gamepad.js';
 
 const $ = selector => document.querySelector(selector);
-const fromCity = new URLSearchParams(location.search).get('from') === 'city';
+const query=new URLSearchParams(location.search);
+const schoolYard=query.get('school')==='1';
+const fromCity=query.get('from')==='city'||schoolYard;
+let cloudYard=null,cloudBusy=false,cloudFailed=false;
+const memory=new Map();
+const volatileStorage={getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,String(v)),removeItem:k=>memory.delete(k)};
+async function yardRequest(operation){
+ const r=await fetch(operation?'/school/api/yard-write':'/school/api/yard',{
+  cache:'no-store',...(operation?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({rev:cloudYard.rev,operation})}:{})
+ });
+ const result=await r.json();if(!r.ok)throw Error(result.error||'De bouwplaats is niet beschikbaar.');
+ return result;
+}
+if(schoolYard){
+ try{cloudYard=await yardRequest();}
+ catch(e){
+  document.querySelector('#status').textContent=e.message;
+  location.replace('/school/mijn-school.html');
+  throw e;
+ }
+}
+
+const profiles=createLocalTestProfiles(), storage=schoolYard?volatileStorage:profiles.storage, tabStorage=schoolYard?volatileStorage:profiles.sessionStorage;
+const farmProfile=!schoolYard&&isFarmProfile(profiles), reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const motionKey='sleutelstad:kavel-dierenbeweging:v1',weatherKey='sleutelstad:kavel-wind-water:v1';
+let motionSetting=null,weatherSetting=null;
+try{motionSetting=farmProfile?storage.getItem(motionKey):null;weatherSetting=farmProfile?storage.getItem(weatherKey):null;}catch{}
+const weatherAllowed=()=>yardMotionAllowed(weatherSetting,reducedMotion.matches);
+const motionAllowed=()=>yardMotionAllowed(motionSetting,reducedMotion.matches);
+if(!schoolYard&&profiles.enabled&&!profiles.current)location.replace('./index.html#spelers');
 if (fromCity) {
   $('#back-link').href = './index.html?return=werf';
   $('#back-link').textContent = '← Door de poort terug naar de stad';
-  $('#walk-erf').href = './kromme-erf/index.html?from=city';
+  $('#reset').hidden = true;
+  if(schoolYard){
+   $('#back-link').href='/school/mijn-school.html';
+   $('#back-link').textContent='← Terug naar mijn les';
+   $('.balance > span').textContent='Dukaten';
+   $('.balance > small').textContent='Je saldo en bouwwerk worden bij je schoolprofiel bewaard.';
+   $('#builder-panel .job').hidden=true;
+  }
 }
-const canvas = $('#yard');
+if (canOpenDevPrototypes(location) && !fromCity) {
+  $('#walk-erf').hidden = false;
+  $('#yard-role').textContent = 'LOKALE BOUWPROEF';
+}
+let canvas = $('#yard');
 const scene = new T.Scene();
-const renderer = canvasRenderer(canvas);
+let farmGarden, farmGrid, farmMarker, farmSkies;
+let renderer = canvasRenderer(canvas);
+let rendererMode = 'canvas';
+let trackWalkFrame = null;
 const camera = new T.PerspectiveCamera(43, 1, 0.1, 600);
 const raycaster = new T.Raycaster();
 const pointer = new T.Vector2();
-const floorSize = PARCEL.width;
+const groundPlane=new T.Plane(new T.Vector3(0,1,0),0),groundPoint=new T.Vector3();
+const floorSize = farmProfile?24:PARCEL.width;
 const floor = new T.Mesh(
-  new T.BoxGeometry(floorSize, 0.08, PARCEL.depth),
-  new T.MeshBasicMaterial({ color: 0x6f8952 })
+  new T.BoxGeometry(floorSize, 0.08, floorSize),
+  farmProfile?new T.MeshStandardMaterial({color:0x688446,roughness:.97}):new T.MeshBasicMaterial({color:0x6f8952})
 );
 floor.position.y = -0.04;
+floor.receiveShadow=farmProfile;
 scene.add(floor);
 
 const quad = (x1, z1, x2, z2, y) => [[x1,y,z1],[x1,y,z2],[x2,y,z2],[x2,y,z1]];
-floor.userData.groundFaces = [quad(-PARCEL.width/2,-PARCEL.depth/2,PARCEL.width/2,PARCEL.depth/2,0)];
+floor.userData.groundFaces = [quad(-floorSize/2,-floorSize/2,floorSize/2,floorSize/2,0)];
 floor.userData.groundOrder = -99;
 const gridMaterial = new T.MeshBasicMaterial({ color: 0xb6a98d });
 const grid = new T.Mesh(new T.BoxGeometry(),gridMaterial);
+grid.layers.set(1); // The Canvas polygon pass reads this marker; WebGL must not draw the dummy box.
 grid.userData.groundOrder = -98;
 grid.userData.groundFaces = [];
 for (let i=-9;i<=9;i++) {
@@ -48,30 +109,60 @@ for (const [x1,z1,x2,z2] of [
 ]) grid.userData.groundFaces.push(quad(x1,z1,x2,z2,.025));
 scene.add(grid);
 
-let state = initialState();
+let state=schoolYard?restoreState(cloudYard.state):restoreProfileWallet(profiles,{key:STORAGE_KEY,restore:restoreState,grant:grantLocalTestDukaten,hostname:location.hostname});
+if(!schoolYard&&!profiles.enabled){const before=JSON.stringify(state);if(grantLocalTestDukaten(state,location.hostname)){try{storage.setItem(STORAGE_KEY,JSON.stringify(state));}catch{state=restoreState(JSON.parse(before));}}}
+let savedRaw = null;
 try {
-  state = restoreState(JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'));
-} catch {
-  state = initialState();
-}
-
-const savedBeforeTestGrant = JSON.stringify(state);
-if (grantLocalTestDukaten(state, location.hostname)) {
+  savedRaw = storage.getItem(STORAGE_KEY);
+  if(!schoolYard)state = restoreState(JSON.parse(savedRaw || 'null'));
+} catch {}
+const STALE_KAVEL = 'Deze kavel is gewijzigd in een ander tabblad. Je wijziging is niet bewaard. Vernieuw dit tabblad om verder te gaan.';
+function ensureCurrentSave() {
+  if(schoolYard)return !cloudBusy&&!cloudFailed;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    if (storage.getItem(STORAGE_KEY) === savedRaw) return true;
+    setStatus(STALE_KAVEL);
   } catch {
-    state = restoreState(JSON.parse(savedBeforeTestGrant));
+    setStatus('De browseropslag is niet beschikbaar. Je wijziging is niet bewaard.');
   }
+  return false;
 }
 
-let catalogById = new Map();
+
+let catalogById = new Map(), activeZone='poortvak',extraGrids=null;
 let placed = [];
 let activeId = null;
 let activeTurn = 0;
-let selectedKey = null;
+let selectedKey = null, hoverKey = null, hoverPointer = null, lastHoverTime = -Infinity;
+const buildDock=$('#build-dock'), buildFeedback=$('#build-feedback'), outline=$('#build-outline');
+const jointGroup=new T.Group();
+const jointBox=new T.BoxGeometry(1,1,1), jointWood=new T.MeshStandardMaterial({color:0x9a6b45,roughness:.92});
+scene.add(jointGroup);
+let jointsSignature='';
+
+function syncFenceJoints() {
+  const joints=fenceJoints(placed);
+  const signature=JSON.stringify(joints);
+  if(signature===jointsSignature)return;
+  jointsSignature=signature;
+  jointGroup.clear();
+  for(const {ix,iz,height} of joints){
+    const post=new T.Mesh(jointBox,jointWood);
+    post.scale.set(.128,height+.025,.128);
+    post.position.set(ix*CELL,post.scale.y/2,iz*CELL);
+    post.castShadow=true;post.receiveShadow=true;
+    jointGroup.add(post);
+  }
+}
+
+function showBuildFeedback(text,fit='') {
+  if(buildFeedback.textContent!==text)buildFeedback.textContent=text;
+  if(buildFeedback.dataset.fit!==fit)buildFeedback.dataset.fit=fit;
+}
+
 let busy = false;
 let dirty = true;
-let viewYaw = Math.PI;
+let viewYaw = farmProfile?-.39:Math.PI;
 let viewElevation = 0.48;
 let drag = null;
 let previewObject = null;
@@ -81,20 +172,40 @@ let lastPointer = null;
 let moveKey = null;
 let retainedPieces = [];
 const undoStack = [];
-const activeClock=createActiveClock();
+let walking = false, sitting=null;
+let walkPlayer = { x: 0, z: 0, yaw: 0, pitch: 0 };
+let walkKeys = new Set();
+const yardPad=connectGamepad(mode=>{if(mode==='gamepad'){walkKeys.clear();drag=null;hoverPointer=null;}});
+const yardKey=(keyboard,pad)=>yardPad.mode==='gamepad'?pad:keyboard;
+const openDoorKeys = new Set();
+const doorSwings = new Map(), pivotCache=new WeakMap();
+let walkRecords=null,walkShapes=[],walkShapeKey=null;
+let previousFrameTime = performance.now();
+const WALK_RADIUS = 0.24;
+const WALK_SPEED = 2.5;
+const WALK_TURN_SPEED = 2.0;
+const activeClock=createActiveClock({storage});
 function routeAssignments(){
   try{
-    const saved=JSON.parse(sessionStorage.getItem('sleutelstad:werf-return:v1')||'null');
+    const saved=JSON.parse(tabStorage.getItem('sleutelstad:werf-return:v1')||'null');
     const questions=saved?.lesson?.questions||[],done=new Set(saved?.completed||[]);
     const next=questions.find(q=>!done.has(q.id));
     return questions.map(q=>({id:q.id,title:q.title,subject:q.subject,level:q.level,station:q.station,done:done.has(q.id),available:q.id===next?.id,next:next?.station,hintEnabled:Boolean(saved?.lesson?.hints&&q.hint),reward:q.level*10}));
   }catch{return [];}
 }
-const cityPanel=mountMyCity({clock:activeClock,getSnapshot:()=>({wallet:state,placed:currentPieceRecords(),assignments:routeAssignments(),time:activeClock.read()}),onChoosePart:id=>choosePart(id)});
+const cityPanel=mountMyCity({clock:activeClock,profileEnabled:!schoolYard&&profiles.enabled,profileName:()=>schoolYard?'Schoolprofiel':profiles.current?.name||'',onSwitchProfile:()=>location.href='./index.html#spelers',getSnapshot:()=>({wallet:state,placed:currentPieceRecords(),assignments:routeAssignments(),time:activeClock.read()}),onChoosePart:id=>choosePart(id)});
 const cityEntry=document.createElement('button');cityEntry.type='button';cityEntry.className='ss-button ss-button-primary ss-city-entry';cityEntry.textContent='Mijn stad';cityEntry.addEventListener('click',()=>cityPanel.open());$('.topbar').append(cityEntry);
 window.addEventListener('pointerdown',()=>activeClock.activity(),{passive:true});
 for(const control of document.querySelectorAll('.panel button,#back-link'))control.classList.add('ss-button');
 const builderPanel = $('#builder-panel');
+const buildBar = $('.build-toolbar');
+const measureBuildClearance = () => {
+  const toolbarHeight = buildBar.getBoundingClientRect().height;
+  if (toolbarHeight) builderPanel.style.setProperty('--sticky-build-clearance', `${toolbarHeight + 54}px`);
+};
+measureBuildClearance();
+if (typeof ResizeObserver === 'function') new ResizeObserver(measureBuildClearance).observe(buildBar);
+
 $('#panel-side').addEventListener('click', event => {
   const left = builderPanel.classList.toggle('left-side');
   event.currentTarget.setAttribute('aria-label', left ? 'Verplaats zijpaneel naar rechts' : 'Verplaats zijpaneel naar links');
@@ -108,7 +219,8 @@ $('#panel-collapse').addEventListener('click', event => {
 });
 $('#parcel-name-input').value = state.parcel?.name || PARCEL.name;
 $('#parcel-meta').textContent = `${PARCEL.width} × ${PARCEL.depth} m · raster ${String(CELL).replace('.', ',')} m`;
-$('#parcel-save-name').addEventListener('click', () => {
+$('#parcel-save-name').addEventListener('click', async () => {
+  if (!ensureCurrentSave()) return;
   const name = $('#parcel-name-input').value.trim().slice(0, 80);
   if (!name) {
     setStatus('Geef de kavel eerst een naam.');
@@ -116,11 +228,58 @@ $('#parcel-save-name').addEventListener('click', () => {
     return;
   }
   state.parcel = { ...(state.parcel || PARCEL), name };
-  save();
+  if (!await save({type:'rename',name})) return;
   setStatus(`Kavelnaam bewaard: ${name}.`);
 });
 
 function setStatus(text) { $('#status').textContent = text; }
+
+const currentZone=()=>yardZones(state.parcel).find(z=>z.id===activeZone)??yardZones(state.parcel)[0];
+function updateZoneGrid(){
+  const central=activeZone==='poortvak';
+  grid.visible=!walking&&central;
+  if(farmGrid)farmGrid.visible=rendererMode==='webgl2'&&!walking&&central;
+  for(const [id,g] of extraGrids||[])g.visible=!walking&&id===activeZone;
+}
+function renderZoneControls(){
+  const container=$('#parcel-zones');
+  container.hidden=!farmProfile;
+  if(!farmProfile)return;
+  const zones=yardZones(state.parcel),list=$('#parcel-zone-buttons');
+  $('#parcel-expand').hidden=zones.length>1;
+  if(zones.length>1){
+    canvas.setAttribute('aria-label','3D-bouwkavel met drie open vakken. Kies een vak en klik op de grond om te bouwen.');
+    $('.hint').textContent='Kies een bouwvak · Klik op een onderdeel om het te kiezen · Sleep om rond te kijken';
+  }
+
+  $('#parcel-area').textContent=zones.length>1?'3 bouwvakken van 24 × 24 m · samen 1.728 m²':'Eerste bouwvak bij de poort: 24 × 24 m.';
+  $('#parcel-zone-summary').textContent=zones.length>1?'Kies een vak om er te bouwen. Te voet volg je het erfpad.':'Breid uit zonder je gebouwen of voorraad te veranderen.';
+  list.replaceChildren();
+  if(zones.length>1)for(const z of zones){
+    const btn=button(z.label,()=>{
+      activeZone=z.id;clearPreview();lastPointer=null;
+      updateZoneGrid();updateCamera();renderZoneControls();
+      list.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
+      if(activeId)void loadPlacementPreview();
+      dirty=true;
+    });
+    btn.classList.add('ss-button');btn.setAttribute('aria-pressed',String(z.id===activeZone));
+    list.append(btn);
+  }
+  updateZoneGrid();
+}
+function mountExtension(){
+  if(!extraGrids)extraGrids=attachYardExtension(T,scene,state.parcel);
+  renderZoneControls();
+}
+$('#parcel-expand').addEventListener('click',async()=>{
+  if(!farmProfile||walking||busy||yardZones(state.parcel).length!==1||!ensureCurrentSave())return;
+  const original=state.parcel;
+  state.parcel=expandYard(original);
+  if(!await save({type:'extend'})){state.parcel=original;return;}
+  mountExtension();dirty=true;
+  setStatus('Oostweide en Noorderhof zijn open en bewaard. Je bestaande erf is ongewijzigd.');
+});
 
 function currentPieceRecords() {
   const visible = placed.map(partRecord);
@@ -131,11 +290,26 @@ function currentPieceRecords() {
   ];
 }
 
-function save() {
+async function save(operation) {
+  if(schoolYard){
+    if(!operation||cloudBusy||cloudFailed)return false;
+    cloudBusy=true;
+    try{
+      cloudYard=await yardRequest(operation);
+      state=restoreState(cloudYard.state);
+      setStatus('Bewaard bij je schoolprofiel.');
+      return true;
+    }catch(error){
+      cloudFailed=true;
+      setStatus(error.message+' Vernieuw om je bewaarde kavel te openen.');
+      const refresh=document.createElement('button');refresh.textContent='Herlaad bewaarde kavel';
+      refresh.onclick=()=>location.reload();$('#status').after(refresh);
+      return false;
+    }finally{cloudBusy=false;}
+  }
   try {
     const pieces = currentPieceRecords();
-    state.pieces = pieces;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+    const next = JSON.stringify({
       schema: 2,
       parcel: state.parcel || PARCEL,
       balance: state.balance,
@@ -145,10 +319,18 @@ function save() {
       starterKitGranted: true,
       stock: state.stock,
       pieces
-    }));
+    });
+    if (!updateLocalSave(storage, STORAGE_KEY, savedRaw, next)) {
+      setStatus(STALE_KAVEL);
+      return false;
+    }
+    savedRaw = next;
+    state.pieces = pieces;
     setStatus('Opgeslagen op dit apparaat. De rest van Sleutelstad is niet aangepast.');
+    return true;
   } catch {
     setStatus('Opslaan lukte niet; controleer de browseropslag op dit apparaat.');
+    return false;
   }
 }
 
@@ -180,12 +362,13 @@ function renderUI() {
   for (const part of PARTS) {
     const meta = catalogById.get(part.id);
     const partPlaced = currentPieceRecords().filter(piece => piece.partId === part.id).length;
-    store.append(partCard(part, {
+    const card=partCard(part, {
       meta, stock: state.stock[part.id], placed: partPlaced, balance: state.balance, canBuy: state.stock[part.id] < 99,
       onBuy: () => purchase(part.id),
       onPlace: () => choosePart(part.id),
       placeLabel: 'Kies om te plaatsen'
-    }));
+    });
+    card.dataset.yardPart=part.id;store.append(card);
     const stockRow = document.createElement('div');
     stockRow.className = 'stock-row';
     stockRow.textContent = `${part.label}: ${state.stock[part.id]}`;
@@ -193,15 +376,23 @@ function renderUI() {
   }
 
   const selected = placed.find(piece => piece.key === selectedKey);
-  $('#selection').textContent = activeId
-    ? `Te plaatsen: ${PARTS.find(p => p.id === activeId).label} · draai ${activeTurn * 90}°`
-    : selected
-      ? `Geselecteerd: ${PARTS.find(p => p.id === selected.partId).label} · ${selected.turn * 90}°`
-      : 'Kies een onderdeel uit je voorraad.';
+  const partName=PARTS.find(p=>p.id===(activeId||selected?.partId))?.label;
+  $('#selection').textContent = partName || 'Kies een onderdeel uit je voorraad of klik erop in het speelveld.';
+  buildDock.hidden=walking||!partName;
+  $('#build-mode').textContent=activeId?(moveKey?'Verplaatsen':'Neerzetten'):'Gekozen';
+  $('#build-name').textContent=partName||'';
+  $('#cancel').textContent=activeId?'Stop':'Klaar';
+  $('#move').hidden=!!activeId;
+  if(!activeId)showBuildFeedback('Draai of verplaats dit onderdeel.');
+  $('.hint').hidden=walking||!buildDock.hidden;
 
+  const finishVisible = Boolean(selected && !activeId && canFinishWall(selected.partId));
+  $('#wall-finish-control').hidden = !finishVisible;
+  $('#wall-finish').disabled = busy || !finishVisible;
+  $('#wall-finish').value = selected?.finish || 'hout';
   $('#move').disabled = busy || !selected || !!activeId;
-  $('#undo').disabled = busy || undoStack.length === 0;
-  $('#rotate').disabled = busy || (!activeId && !selected);
+  $('#undo').disabled = busy || (schoolYard?!cloudYard.canUndo:undoStack.length===0);
+  $('#rotate-left').disabled = $('#rotate').disabled = busy || (!activeId && !selected);
   $('#remove').disabled = busy || !selected || !!activeId;
     const list = $('#placed-parts');
   list.replaceChildren(new Option('Selecteer een bouwdeel', ''));
@@ -212,17 +403,25 @@ function renderUI() {
   list.value = selectedKey || '';
   $('#part-count').textContent = placed.length + ' geplaatst';
   $('#cancel').disabled = busy || (!activeId && !selected);
+  syncFenceJoints();
+  const canWalk = walkingDoors().length > 0;
+  $('#walk-enter').disabled = busy || !canWalk;
+  $('#walk-gate-note').textContent = canWalk
+    ? 'Loop op ooghoogte en gebruik E om je deur te openen.'
+    : 'Plaats eerst een Korenbloemdeur met scharnieren om Rondlopen te starten.';
   dirty = true;
 }
 
-function purchase(id) {
+async function purchase(id) {
+  if (!ensureCurrentSave()) return;
   if (!buyPart(state, id)) {
     setStatus('Te weinig testdukaten voor dit onderdeel.');
     return;
   }
-  save();
+  if (!await save({type:'buy',partId:id})) return;
   renderUI();
   setStatus('Onderdeel gekocht en aan je voorraad toegevoegd.');
+  if(yardPad.mode==='gamepad')controllerFocus($('#store [data-yard-part="'+CSS.escape(id)+'"] .ss-button-primary:not(:disabled)'));
 }
 
 function choosePart(id) {
@@ -233,7 +432,9 @@ function choosePart(id) {
   activeTurn = 0;
   selectedKey = null;
   renderUI();
-  setStatus('Bekijk de gekleurde preview en klik op een rastervak. R draait het onderdeel.');
+  const instructions=yardKey('Draai met de pijlen. Klik op een plek om te bouwen.','Draai met LB/RB. Wijs een plek aan en druk op A.');
+  showBuildFeedback(instructions);setStatus(instructions);
+  if(yardPad.mode==='gamepad')canvas.focus({preventScroll:true});
   void loadPlacementPreview();
 }
 
@@ -246,7 +447,9 @@ function moveSelectionToPreview() {
   activeTurn = piece.turn;
   selectedKey = null;
   renderUI();
-  setStatus('Klik op een nieuw rastervak om dit onderdeel te verplaatsen.');
+  const instructions=yardKey('Klik op de nieuwe plek.','Wijs de nieuwe plek aan en druk op A.');
+  showBuildFeedback(instructions);setStatus(instructions);
+  if(yardPad.mode==='gamepad')canvas.focus({preventScroll:true});
   void loadPlacementPreview();
 }
 
@@ -260,7 +463,8 @@ function partRecord(piece) {
     x: piece.ix * CELL,
     z: piece.iz * CELL,
     turn: piece.turn,
-    rotationY: piece.turn * Math.PI / 2
+    rotationY: piece.turn * Math.PI / 2,
+    ...savedWallFinish(piece.partId, piece.finish)
   };
 }
 
@@ -275,6 +479,261 @@ function setPieceTransform(object, piece) {
     piece.iz * CELL - ox * s + oz * c
   );
   object.rotation.set(0, angle, 0);
+  if (canFinishWall(piece.partId)) decorateInteriorWall(object, piece.finish);
+}
+
+function doorPivots(object) {
+  if (!object) return null;
+  if(pivotCache.has(object))return pivotCache.get(object);
+  // GLTFLoader sanitizes node.name; the Blender source name stays in userData.
+  const find = (root, name) => {
+    let match = null;
+    root?.traverse(node => { if (!match && node.userData.name === name) match = node; });
+    return match || root?.getObjectByName(T.PropertyBinding.sanitizeNodeName(name));
+  };
+  const base = find(object, 'deur.Basis');
+  const left = find(object, 'Scharnier.L');
+  const right = find(object, 'Scharnier.R');
+  const leftLeaf = find(left, 'deur.Scharnier.L');
+  const rightLeaf = find(right, 'deur.Scharnier.R');
+  const value=base&&left&&right&&leftLeaf&&rightLeaf?{base,left,right}:null;
+  pivotCache.set(object,value);
+  return value;
+}
+
+function walkingDoors() {
+  return placed.filter(piece => piece.partId === 'kb-deur' && doorPivots(piece.object));
+}
+
+function resetDoorSwings() {
+  for (const piece of walkingDoors()) {
+    const pivots = doorPivots(piece.object);
+    pivots.left.rotation.y = 0;
+    pivots.right.rotation.y = 0;
+  }
+  openDoorKeys.clear();
+  doorSwings.clear();
+  dirty = true;
+}
+
+function enterWalkMode() {
+  const doors = walkingDoors();
+  if (!doors.length) {
+    setStatus('Plaats eerst een Korenbloemdeur met scharnieren om Rondlopen te starten.');
+    return;
+  }
+  resetDoorSwings();
+  scene.updateMatrixWorld(true);
+  const shapes = walkCollisionShapes(currentPieceRecords(), catalogById);
+  let spawn = farmProfile&&!isWalkBlocked(FARM_START.x,FARM_START.z,WALK_RADIUS,shapes)?FARM_START:null;
+  for (const piece of doors) {
+    if(spawn)break;
+    const center = piece.object.localToWorld(new T.Vector3(0, 0, 0.144));
+    const normal = new T.Vector3(0, 0, 1).applyQuaternion(piece.object.getWorldQuaternion(new T.Quaternion())).normalize();
+    for (const side of [1, -1]) {
+      const x = center.x + normal.x * side * 2.0;
+      const z = center.z + normal.z * side * 2.0;
+      if(!yardContains(state.parcel,x,z,WALK_RADIUS))continue;
+      if (isWalkBlocked(x, z, WALK_RADIUS, shapes)) continue;
+      spawn = { x, z, yaw: Math.atan2(normal.x * side, normal.z * side) };
+      break;
+    }
+    if (spawn) break;
+  }
+  if (!spawn) {
+    setStatus('Er is geen vrije startplek bij de deur. Verplaats de Korenbloemdeur naar een vrije rand.');
+    return;
+  }
+
+  walkPlayer = { ...spawn, pitch: 0 };
+  drag = null;
+  walking = true;sitting=null;walkRecords=currentPieceRecords();walkShapeKey=null;
+  if(farmProfile){updateZoneGrid();if(farmMarker)farmMarker.visible=false;}
+  walkKeys.clear();
+  builderPanel.hidden = true;
+  $('.topbar').hidden = true;
+  $('.hint').hidden = true;
+  $('#walk-hud').hidden = false;
+  buildDock.hidden=true; outline.hidden=true; hoverKey=null;
+  canvas.style.cursor = 'default';
+  updateCamera();
+  updateWalkPrompt();
+  dirty = true;
+  canvas.focus({ preventScroll: true });
+}
+
+function exitWalkMode() {
+  if (!walking) return;
+  walking = false;sitting=null;walkRecords=null;walkShapeKey=null;walkShapes=[];
+  for(const piece of placed)if(piece.object.userData.erfdier)setPieceTransform(piece.object,piece);
+  if(farmProfile){updateZoneGrid();if(farmMarker)farmMarker.visible=true;}
+  drag = null;
+  walkKeys.clear();
+  resetDoorSwings();
+  $('#walk-hud').hidden = true;
+  $('.topbar').hidden = false;
+  $('.hint').hidden = false;
+  builderPanel.hidden = false;
+  canvas.style.cursor = 'crosshair';
+  updateCamera();
+  renderUI();
+  $('#walk-enter').focus({ preventScroll: true });
+}
+
+function closestWalkDoor() {
+  let closest = null, best = Infinity;
+  for (const piece of walkingDoors()) {
+    const dx = walkPlayer.x - piece.object.position.x;
+    const dz = walkPlayer.z - piece.object.position.z;
+    const distance = Math.hypot(dx, dz);
+    if (distance <= best && (farmProfile?yardDoorInReach(walkPlayer.x,walkPlayer.z,piece):distance<=1.8)) { closest = piece; best = distance; }
+  }
+  return closest;
+}
+
+function nearbySeat(){
+  if(sitting)return sitting.target;
+  let found=null,best=1.69;
+  for(const piece of placed){
+    const pose=yardSeatPose(piece);
+    if(!pose)continue;
+    const d=Math.hypot(walkPlayer.x-pose.x,walkPlayer.z-pose.z);
+    if(d>=.28&&d<best){best=d;found={piece,pose};}
+  }
+  return found;
+}
+function toggleSeat(target=nearbySeat()){
+  if(sitting){
+    const safe=canWalkTo(sitting.back.x,sitting.back.z,walkingCollision());
+    if(!safe)return;
+    const yaw=walkPlayer.yaw,pitch=walkPlayer.pitch;
+    Object.assign(walkPlayer,sitting.back,{yaw,pitch});sitting=null;
+  }else if(target){
+    sitting={back:{...walkPlayer},target};
+    Object.assign(walkPlayer,target.pose,{pitch:0});
+  }else return;
+  walkKeys.clear();updateCamera();updateWalkPrompt();dirty=true;
+}
+function useWalkTarget(){
+  if(sitting)toggleSeat();
+  else if(closestWalkDoor())toggleWalkDoor();
+  else if(nearbySeat())toggleSeat();
+  else toggleWalkDoor();
+}
+function updateWalkPrompt() {
+  const nearby = sitting?null:closestWalkDoor();
+  const swing = nearby && doorSwings.get(nearby.key);
+  const useKey=yardKey('E','A'),look=yardKey('links slepen of ←/→ kijken','rechter stick: kijken');
+  const hint = !nearby ? yardKey('WASD lopen','linker stick: lopen')+' · '+look+' · '+useKey+' bij de deur'
+    : swing?.target
+      ? (openDoorKeys.has(nearby.key) ? 'Deur open · '+useKey+' om te sluiten' : 'Deur opent…')
+      : 'Deur dicht · '+useKey+' om te openen';
+  const doorButton=$('#walk-door');
+  doorButton.hidden=!nearby;
+  if(nearby){
+    const what=farmProfile?(nearby.x>0?'schuurdeur':'voordeur'):'deur';
+    const label=(swing?.target?'Sluit ':'Open ')+what+' · '+useKey;
+    if(doorButton.textContent!==label)doorButton.textContent=label;
+  }
+  const seatButton=$('#walk-seat'),seat=nearbySeat();
+  seatButton.hidden=!seat||!!nearby;
+  const seatLabel=(sitting?'Sta op · ':'Ga zitten · ')+useKey;
+  if(seatButton.textContent!==seatLabel)seatButton.textContent=seatLabel;
+  const weatherButton=$('#walk-weather');
+  weatherButton.hidden=!farmProfile;
+  if(farmProfile){
+    const enabled=weatherAllowed(),label=enabled?'Wind en water uitzetten':'Wind en water aanzetten';
+    if(weatherButton.textContent!==label)weatherButton.textContent=label;
+    if(weatherButton.getAttribute('aria-pressed')!==String(enabled))weatherButton.setAttribute('aria-pressed',String(enabled));
+  }
+  const motionButton=$('#yard-animal-motion');
+  motionButton.hidden=!farmProfile;
+  if(farmProfile){
+    const enabled=motionAllowed(),label=enabled?'Dierenbeweging uitzetten':'Dierenbeweging aanzetten';
+    if(motionButton.textContent!==label)motionButton.textContent=label;
+    if(motionButton.getAttribute('aria-pressed')!==String(enabled))motionButton.setAttribute('aria-pressed',String(enabled));
+  }
+  const {x,z}=walkPlayer;
+  if(farmProfile){canvas.dataset.walkX=x.toFixed(3);canvas.dataset.walkZ=z.toFixed(3);}
+  const sector=zoneAt(state.parcel,x,z);
+  if(farmProfile)canvas.dataset.walkZone=sector?.id??'';
+  const place=farmProfile?(sector&&sector.id!=='poortvak'?sector.label:z>3.1?'Weides':z<-3.94&&x<-3.65?'Woonhuis':z<-3.94&&x>3.65?'Schuur':'Binnenplaats'):'';
+  const display = sitting?'Je zit · '+look+' · '+useKey+' om op te staan':(place?place+' · ':'')+(nearby ? hint + ' · '+look : hint);
+  const status = $('#walk-status');
+  if (status.textContent !== display) status.textContent = display;
+  const exit=$('#walk-exit'),exitText='Terug naar bouwen · '+yardKey('Esc','B');
+  if(exit.textContent!==exitText)exit.textContent=exitText;
+}
+
+function toggleWalkDoor(piece = closestWalkDoor()) {
+  if (!piece) {
+    $('#walk-status').textContent = 'Loop dichter naar de Korenbloemdeur en druk E.';
+    return;
+  }
+  let swing = doorSwings.get(piece.key);
+  if (!swing) {
+    const pivots = doorPivots(piece.object);
+    if (!pivots) return;
+    swing = { pivots, angle: 0, target: 0 };
+    doorSwings.set(piece.key, swing);
+  }
+  const opening = swing.target < 0.5;
+  if (!opening) {
+    const closedShapes = walkCollisionShapes(currentPieceRecords(), catalogById);
+    if (isWalkBlocked(walkPlayer.x, walkPlayer.z, WALK_RADIUS, closedShapes)) {
+      $('#walk-status').textContent = 'Stap eerst helemaal door de deuropening voordat je sluit.';
+      return;
+    }
+    openDoorKeys.delete(piece.key);
+  }
+  swing.target = opening ? 1 : 0;
+  updateWalkPrompt();
+}
+
+function walkingCollision() {
+  const key=JSON.stringify([...openDoorKeys].sort());
+  if(walkShapeKey!==key){walkShapeKey=key;walkShapes=walkCollisionShapes(walkRecords||currentPieceRecords(),catalogById,openDoorKeys);}
+  return walkShapes;
+}
+function canWalkTo(x, z, shapes) {
+  return yardContains(state.parcel,x,z,WALK_RADIUS) &&
+    !isWalkBlocked(x, z, WALK_RADIUS, shapes);
+}
+
+function updateWalkMode(dt,pad=null) {
+  const left = walkKeys.has('arrowleft'), right = walkKeys.has('arrowright');
+  walkPlayer.yaw += ((left ? 1 : 0) - (right ? 1 : 0) - (pad?.lookX??0)) * WALK_TURN_SPEED * dt;
+  walkPlayer.pitch=Math.max(-.65,Math.min(.65,walkPlayer.pitch-(pad?.lookY??0)*1.58*dt));
+  const forward = sitting?0:pad?-pad.moveY:(walkKeys.has('w') || walkKeys.has('arrowup') ? 1 : 0) -
+    (walkKeys.has('s') || walkKeys.has('arrowdown') ? 1 : 0);
+  const strafe = sitting?0:pad?pad.moveX:(walkKeys.has('d') ? 1 : 0) - (walkKeys.has('a') ? 1 : 0);
+  const length = Math.max(1,Math.hypot(forward, strafe));
+  const speed = WALK_SPEED * dt / length;
+  const dx = -Math.sin(walkPlayer.yaw) * forward + Math.cos(walkPlayer.yaw) * strafe;
+  const dz = -Math.cos(walkPlayer.yaw) * forward - Math.sin(walkPlayer.yaw) * strafe;
+  const shapes = walkingCollision();
+  const nextX = walkPlayer.x + dx * speed;
+  if (!sitting&&canWalkTo(nextX, walkPlayer.z, shapes)) walkPlayer.x = nextX;
+  const nextZ = walkPlayer.z + dz * speed;
+  if (!sitting&&canWalkTo(walkPlayer.x, nextZ, shapes)) walkPlayer.z = nextZ;
+
+  let swingChanged = false;
+  for (const piece of walkingDoors()) {
+    const swing = doorSwings.get(piece.key);
+    if (!swing) continue;
+    const step = Math.PI * 2.4 * dt;
+    const previousAngle = swing.angle;
+    if (swing.angle < swing.target) swing.angle = Math.min(swing.target, swing.angle + step);
+    else if (swing.angle > swing.target) swing.angle = Math.max(swing.target, swing.angle - step);
+    swing.pivots.left.rotation.y = swing.angle * (Math.PI / 2);
+    swing.pivots.right.rotation.y = -swing.angle * (Math.PI / 2);
+    if (swing.angle >= 0.92) openDoorKeys.add(piece.key);
+    else openDoorKeys.delete(piece.key);
+    if (swing.angle !== previousAngle) swingChanged = true;
+  }
+  updateCamera();
+  updateWalkPrompt();
+  if (Math.hypot(dx, dz) || left || right || pad?.lookX || pad?.lookY || swingChanged) dirty = true;
 }
 
 function boxPart(width, height, depth, color, x = 0, y = 0, z = 0) {
@@ -299,10 +758,127 @@ function markGateAndPlot() {
   marker.add(boxPart(.18, 2.1, .18, wood, 1.3, 1.05, PARCEL.gate.z));
   marker.add(boxPart(2.7, .16, .18, amber, 0, 2.14, PARCEL.gate.z));
   scene.add(marker);
+  if(farmProfile)farmMarker=marker;
 }
+function makeRoomRoof() {
+  const roof = new T.Group();
+  const {wallHalf, eaveHalf, rise, thickness} = ROOM_ROOF;
+  const pitch = Math.atan2(rise, wallHalf);
+  const length = Math.hypot(eaveHalf, eaveHalf * Math.tan(pitch));
+  for (const side of [-1, 1]) {
+    const face = new T.Group();
+    face.rotation.z = -side * pitch;
+    face.position.set(side * eaveHalf / 2, rise - eaveHalf * Math.tan(pitch) / 2, 0);
+    const base = boxPart(length, thickness, eaveHalf * 2, 0x824734, 0, thickness / 2, 0);
+    // Short faces avoid painting a single five-metre triangle over near tiles in Canvas.
+    base.geometry.dispose();
+    base.geometry = new T.BoxGeometry(1, 1, 1, 8, 1, 8);
+    face.add(base, boxPart(0.10, 0.13, eaveHalf * 2, 0x634737, side * (length / 2 - .025), .015, 0));
+    const tones = [0xa65a41, 0xad5d44, 0x994d39, 0xa1533b, 0xa7583f];
+    const rows = 10, cols = 12;
+    if(farmProfile){
+    const run = length / rows, width = (2 * eaveHalf - .08) / cols;
+    const batch=tones.map(()=>({p:[],n:[]}));
+    const tile=new T.BoxGeometry().toNonIndexed(),vtx=tile.getAttribute('position'),normal=tile.getAttribute('normal');
+    for (let row = 0; row < rows; row++) {
+      const rowX = -length / 2 + (row + 0.5) * run;
+      for (let col = 0; col <= cols; col++) {
+        const shift = row % 2 ? width * .5 : 0;
+        const z0 = -eaveHalf + .04, z1 = -z0;
+        const start = Math.max(z0, z0 + col * width - shift);
+        const end = Math.min(z1, z0 + (col + 1) * width - shift);
+        if (end - start < .04) continue;
+        const index=(row * 3 + col * 7 + side + 1) % tones.length;
+        const {p,n}=batch[index];
+        for(let i=0;i<vtx.count;i++){
+          p.push(rowX+vtx.getX(i)*(run-.013),thickness+.016+vtx.getY(i)*.027,(start+end)/2+vtx.getZ(i)*(end-start-.012));
+          n.push(normal.getX(i),normal.getY(i),normal.getZ(i));
+        }
+      }
+    }
+    tile.dispose();
+    for(let i=0;i<tones.length;i++){
+      const geo=new T.BufferGeometry();
+      geo.setAttribute('position',new T.Float32BufferAttribute(batch[i].p,3));
+      geo.setAttribute('normal',new T.Float32BufferAttribute(batch[i].n,3));
+      const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({color:tones[i],roughness:.92}));
+      mesh.userData.renderRealGeometry=true;face.add(mesh);
+    }
+    }else{
+    const run = length / rows, width = (2 * eaveHalf - .08) / cols;
+    for (let row = 0; row < rows; row++) {
+      const rowX = -length / 2 + (row + 0.5) * run;
+      for (let col = 0; col <= cols; col++) {
+        const shift = row % 2 ? width * .5 : 0;
+        const z0 = -eaveHalf + .04, z1 = -z0;
+        const start = Math.max(z0, z0 + col * width - shift);
+        const end = Math.min(z1, z0 + (col + 1) * width - shift);
+        if (end - start < .04) continue;
+        face.add(boxPart(run - .013, .027, end - start - .012,
+          tones[(row * 3 + col * 7 + side + 1) % tones.length], rowX, thickness + .016, (start + end) / 2));
+      }
+    }
+    }
+    for (const end of [-1, 1]) {
+      face.add(boxPart(length, .13, .065, 0x664839, 0, .032, end * (eaveHalf - .018)));
+    }
+    roof.add(face);
+  }
+  const infill = new T.Shape();
+  infill.moveTo(-wallHalf, 0);
+  infill.lineTo(0, rise);
+  infill.lineTo(wallHalf, 0);
+  infill.closePath();
+  for (const side of [-1, 1]) {
+    const gable = new T.Mesh(new T.ExtrudeGeometry(infill, {depth: 0.075, bevelEnabled: false}),
+      new T.MeshStandardMaterial({color: 0x984731, roughness: 0.94}));
+    gable.userData.renderRealGeometry = true;
+    gable.position.z = side * (wallHalf - 0.038) - 0.038;
+    roof.add(gable);
+  }
+  const segments = 14;
+  for (let i = 0; i < segments; i++) {
+    const run = (2 * eaveHalf) / segments;
+    const cap = new T.Mesh(
+      new T.CylinderGeometry(.112, .112, run - .009, 10, 1),
+      new T.MeshStandardMaterial({color: i % 3 ? 0x9c503a : 0xa15038, roughness: .88})
+    );
+    cap.rotation.x = Math.PI / 2;
+    cap.position.set(0, rise + .027, -eaveHalf + (i + .5) * run);
+    cap.userData.renderRealGeometry = true;
+    roof.add(cap);
+  }
+  return roof;
+}
+
 function makeBuiltin(part) {
+  if (part.builtin === ROOM_ROOF.id) return makeRoomRoof();
   const group = new T.Group();
-  if (part.builtin === 'floor-concrete') {
+  if(part.builtin==='farm-chair'){
+    group.add(boxPart(.52,.065,.51,0xa6764c,0,.47,0),boxPart(.53,.095,.044,0x8e5d38,0,.87,-.25));
+    for(const x of [-.235,.235])for(const z of [-.225,.225]){
+      const h=z<0?.90:.45;
+      group.add(boxPart(.063,h,.066,0x886141,x,h*.5,z));
+    }
+    for(const x of [-.16,0,.16])group.add(boxPart(.074,.36,.038,0xa6764c,x,.66,-.251));
+  } else if(part.builtin==='farm-path'){
+    // Shared layer so the path joins flush at a two-cell snap.
+    const shades=['#a88c76','#b19a83','#927969','#b39178','#9e826b'];
+    const batches=shades.map(()=>[]);
+    for(let j=0;j<12;j++)for(let i=0;i<8;i++){
+      const x=-1.05+i*.30,z=-1.1+j*.20;
+      batches[(i*13+j*31+j%3)%shades.length].push(quad(x-.145,z-.095,x+.145,z+.095,.034));
+    }
+    const base=boxPart(2.4,.022,2.4,0x8c7b66,0,.011,0);
+    base.userData.groundFaces=[quad(-1.2,-1.2,1.2,1.2,.022)];
+    base.userData.groundOrder=-97.9;group.add(base);
+    batches.forEach((faces,k)=>{
+      const positions=faces.flatMap(f=>[...f.slice(0,3),f[0],f[2],f[3]].flat());
+      const g=new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(positions,3));
+      const m=new T.Mesh(g,new T.MeshBasicMaterial({color:shades[k],side:T.DoubleSide}));
+      m.userData.groundOrder=-97.8;m.userData.groundFaces=faces;group.add(m);
+    });
+  } else if (part.builtin === 'floor-concrete') {
     group.add(boxPart(2.4, 0.12, 2.4, 0x96938b, 0, 0.06, 0));
   } else if (part.builtin === 'floor-wood') {
     group.add(boxPart(2.4, 0.12, 2.4, 0x806044, 0, 0.06, 0));
@@ -325,6 +901,11 @@ function makeBuiltin(part) {
 async function modelFor(id) {
   const part = PARTS.find(item => item.id === id);
   if (part?.builtin) return makeBuiltin(part);
+  if(part?.activity){
+    const high=Boolean(farmProfile&&rendererMode==='webgl2'&&part.fullPath);
+    try{return await makeYardAnimal(part,high);}
+    catch(e){if(!high)throw e;return makeYardAnimal(part);}
+  }
   if (part?.modelPath) return nativePiece(part.modelPath);
 
   const meta = catalogById.get(id);
@@ -332,16 +913,28 @@ async function modelFor(id) {
   if (!variant || meta.version !== part?.version) {
     throw new Error(`Catalogusversie voor ${id} ontbreekt.`);
   }
-  return nativePiece(variant.path.startsWith('models/') ? variant.path.slice(7) : variant.path);
+  const model=await nativePiece(variant.path.startsWith('models/') ? variant.path.slice(7) : variant.path);
+  if(id==='fontein'&&farmProfile){model.userData.water=makeYardFountain(T,model);model.userData.water(0);}
+  if(id==='wegwijzer'&&farmProfile){
+    const c=document.createElement('canvas');c.width=640;c.height=192;
+    const g=c.getContext('2d');g.fillStyle='#174d4a';g.fillRect(0,0,640,192);
+    g.strokeStyle='#dbb978';g.lineWidth=7;g.strokeRect(10,10,620,172);
+    g.fillStyle='#fff0c8';g.textAlign='center';g.textBaseline='middle';
+    g.font='bold 59px Georgia';g.fillText('DE KROMME WEIDE',320,100,596);
+    const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;
+    const sign=new T.Mesh(new T.PlaneGeometry(1.47,.38),new T.MeshBasicMaterial({map:texture}));
+    sign.position.set(0,2.52,.144);model.add(sign);model.userData.flag=makeFarmFlag(T,model);model.userData.flag(0);
+  }
+  return model;
 }
 
 markGateAndPlot();
 
-function collides(candidate, exceptKey = null) {
-  return !canPlace(
+function buildIssue(candidate, exceptKey = null) {
+  return placementIssue(
     candidate,
     currentPieceRecords().filter(piece => piece.key !== exceptKey),
-    catalogById
+    catalogById,state.parcel
   );
 }
 
@@ -390,7 +983,10 @@ function placePreviewAt(ix, iz) {
   };
   setPieceTransform(previewObject, candidate);
   previewObject.visible = true;
-  tintPreview(!collides(candidate, moveKey));
+  const issue=buildIssue(candidate,moveKey)||
+    (!moveKey && placed.length+retainedPieces.length>=placementLimit(state.parcel)?'Je bouwplaats is vol.':null);
+  tintPreview(!issue);
+  showBuildFeedback(issue?`Past niet. ${issue}`:yardKey('Past hier. Klik om neer te zetten.','Past hier. Druk op A om neer te zetten.'),issue?'no':'yes');
 }
 
 function updatePreviewFromEvent(event) {
@@ -404,19 +1000,10 @@ function updatePreviewFromEvent(event) {
   camera.updateMatrixWorld(true);
   scene.updateMatrixWorld(true);
   raycaster.setFromCamera(pointer, camera);
-  const hit = raycaster.intersectObject(floor, false)[0];
-  if (!hit) {
-    previewObject.visible = false;
-    previewSpot = null;
-    dirty = true;
-    return;
-  }
-  const ix = snapIndex(hit.point.x), iz = snapIndex(hit.point.z);
-  placePreviewAt(ix, iz);
-  if (Math.abs(hit.point.x) > BUILD_ZONE_HALF || Math.abs(hit.point.z) > BUILD_ZONE_HALF) {
-    tintPreview(false);
-    previewSpot = null;
-  }
+  const ground=raycaster.ray.intersectPlane(groundPlane,groundPoint);
+  const spot=ground&&zoneSnap(state.parcel,ground.x,ground.z);
+  if(!spot){previewObject.visible=false;previewSpot=null;dirty=true;showBuildFeedback('Past niet. Kies een plek binnen een open bouwvak.','no');return;}
+  placePreviewAt(spot.ix,spot.iz);
 }
 
 function ghostCopy(source) {
@@ -448,7 +1035,7 @@ async function loadPlacementPreview() {
     previewObject.visible = false;
     scene.add(previewObject);
     if (lastPointer) updatePreviewFromEvent(lastPointer);
-    if (!previewSpot) placePreviewAt(0, 0);
+    if(!previewSpot){const z=currentZone();placePreviewAt(z.ix,z.iz);}
   } catch (error) {
     setStatus(`Preview laden lukte niet: ${error.message}`);
   }
@@ -460,7 +1047,12 @@ function rememberBuild(stockDelta = {}) {
 }
 
 async function undoLastBuild() {
-  if (busy || !undoStack.length) return;
+  if(schoolYard){
+    if(busy||!cloudYard.canUndo||!ensureCurrentSave())return;
+    if(await save({type:'undo'}))location.reload();
+    return;
+  }
+  if (busy || !undoStack.length || !ensureCurrentSave()) return;
   const saved = undoStack[undoStack.length - 1];
   const trial = { ...state, stock: { ...state.stock } };
   const descriptors = restoreBuildSnapshot(trial, saved);
@@ -489,6 +1081,7 @@ async function undoLastBuild() {
       }
     }
 
+    if (!ensureCurrentSave()) return;
     for (const piece of placed) scene.remove(piece.object);
     placed = restored;
     retainedPieces = retained;
@@ -496,7 +1089,7 @@ async function undoLastBuild() {
     undoStack.pop();
 
     selectedKey = null;
-    save();
+    if (!await save()) return;
     setStatus('Laatste bouwstap ongedaan gemaakt; voorraad en schuurtje zijn hersteld.');
   } finally {
     busy = false;
@@ -505,11 +1098,11 @@ async function undoLastBuild() {
 }
 
 async function placeAt(ix, iz) {
-  if (!activeId || busy) return;
+  if (!activeId || busy || !ensureCurrentSave()) return;
   const spec = PARTS.find(part => part.id === activeId);
   const movingKey = moveKey;
   if (!movingKey && state.stock[spec.id] < 1) return;
-  if (!movingKey && placed.length + retainedPieces.length >= 100) {
+  if (!movingKey && placed.length + retainedPieces.length >= placementLimit(state.parcel)) {
     setStatus('De bouwplaats is vol. Haal eerst een onderdeel weg.');
     return;
   }
@@ -518,8 +1111,9 @@ async function placeAt(ix, iz) {
     key: movingKey || `p-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
     partId: spec.id, version: spec.version, ix, iz, turn: activeTurn
   };
-  if (collides(candidate, movingKey)) {
-    setStatus('Dit vak past niet. De rode preview botst; kies een ander rastervak of draai het.');
+  const issue=buildIssue(candidate,movingKey);
+  if (issue) {
+    setStatus(`Past niet. ${issue}`);
     placePreviewAt(ix, iz);
     return;
   }
@@ -537,7 +1131,7 @@ async function placeAt(ix, iz) {
     activeId = null;
     moveKey = null;
     clearPreview();
-    save();
+    if (!await save({type:'move',key:movingKey,ix,iz,turn:candidate.turn})) return;
     renderUI();
     setStatus('Verplaatst en bewaard.');
     return;
@@ -547,6 +1141,7 @@ async function placeAt(ix, iz) {
   renderUI();
   try {
     const object = await modelFor(spec.id);
+    if (!ensureCurrentSave()) return;
     rememberBuild({ [spec.id]: -1 });
     setPieceTransform(object, candidate);
     object.userData.steenwerfKey = candidate.key;
@@ -558,7 +1153,7 @@ async function placeAt(ix, iz) {
     activeTurn = 0;
     moveKey = null;
     clearPreview();
-    save();
+    if (!await save({type:'place',...candidate})) return;
     setStatus('Geplaatst. Je kunt het selecteren, draaien, verplaatsen of ongedaan maken.');
   } catch {
     setStatus('Het onderdeel kon niet worden geladen; je voorraad is niet aangepast.');
@@ -568,34 +1163,43 @@ async function placeAt(ix, iz) {
   }
 }
 
-function rotateSelection() {
+async function rotateSelection(direction=1) {
   if (busy) return;
   if (activeId) {
-    activeTurn = (activeTurn + 1) % 4;
+    activeTurn = (activeTurn + direction + 4) % 4;
     if (previewSpot) placePreviewAt(previewSpot.ix, previewSpot.iz);
     renderUI();
-    setStatus('De preview is een kwartslag gedraaid.');
+    setStatus('Je onderdeel is gedraaid.');
     return;
   }
+  if (!ensureCurrentSave()) return;
   const piece = placed.find(item => item.key === selectedKey);
   if (!piece) return;
-  const candidate = { ...partRecord(piece), turn: (piece.turn + 1) % 4 };
-  if (collides(candidate, piece.key)) {
-    setStatus('Draaien botst met een ander onderdeel; de vorige draai blijft staan.');
+  const candidate = { ...partRecord(piece), turn: (piece.turn + direction + 4) % 4 };
+  const issue=buildIssue(candidate,piece.key);
+  if (issue) {
+    showBuildFeedback(`Kan hier niet draaien. ${issue}`,'no');
+    setStatus(`Kan hier niet draaien. ${issue}`);
     return;
   }
   rememberBuild();
   piece.turn = candidate.turn;
   setPieceTransform(piece.object, piece);
-  save();
-  renderUI();
+  if(await save({type:'move',key:piece.key,ix:piece.ix,iz:piece.iz,turn:piece.turn})){renderUI();showBuildFeedback('Gedraaid.');}
 }
 
-function removeSelection() {
-  if (busy) return;
+async function removeSelection() {
+  if (busy || !ensureCurrentSave()) return;
   const index = placed.findIndex(piece => piece.key === selectedKey);
   if (index < 0) return;
   const piece = placed[index];
+  if (PARTS.find(part => part.id === piece.partId)?.layer === 'wall') {
+    const remaining = currentPieceRecords().filter(part => part.key !== piece.key);
+    if (!remaining.every(part => hasRoomRoofSupports(part, remaining))) {
+      setStatus('Haal eerst het zadeldak weg voordat je deze wand verwijdert.');
+      return;
+    }
+  }
   if (state.stock[piece.partId] >= 99) {
     setStatus('De voorraad is vol. Plaats eerst een deel voordat je dit teruggeeft.');
     return;
@@ -605,7 +1209,7 @@ function removeSelection() {
   scene.remove(piece.object);
   state.stock[piece.partId] += 1;
   selectedKey = null;
-  save();
+  if (!await save({type:'remove',key:piece.key})) return;
   renderUI();
   setStatus('Onderdeel verwijderd en teruggegeven aan je voorraad.');
 }
@@ -616,7 +1220,7 @@ function socketKeyFromHit(hit) {
   return node?.userData.steenwerfKey || null;
 }
 
-async function pickOrPlace(event) {
+function aimAtPointer(event) {
   const rect = canvas.getBoundingClientRect();
   pointer.set(
     ((event.clientX - rect.left) / rect.width) * 2 - 1,
@@ -626,9 +1230,40 @@ async function pickOrPlace(event) {
   scene.updateMatrixWorld(true);
   raycaster.setFromCamera(pointer, camera);
 
+}
+function pickPiece() {
+  return socketKeyFromHit(raycaster.intersectObjects(placed.map(p => p.object),true)[0]);
+}
+function syncBuildOutline() {
+  const key=selectedKey||hoverKey;
+  const piece=!walking&&!activeId&&key?placed.find(p=>p.key===key):null;
+  outline.hidden=true;
+  if(!piece)return;
+  const box=new T.Box3().setFromObject(piece.object);
+  if(box.isEmpty())return;
+  const rect=canvas.getBoundingClientRect();
+  const v=new T.Vector3(),limit=[Infinity,Infinity,-Infinity,-Infinity];
+  camera.updateMatrixWorld(true);
+  for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z]){
+    v.set(x,y,z).project(camera);
+    if(v.z < -1 || v.z > 1)continue;
+    const px=rect.left+(v.x+1)*rect.width/2, py=rect.top+(1-v.y)*rect.height/2;
+    limit[0]=Math.min(limit[0],px); limit[1]=Math.min(limit[1],py);
+    limit[2]=Math.max(limit[2],px); limit[3]=Math.max(limit[3],py);
+  }
+  const left=Math.max(rect.left+3,limit[0]-5), top=Math.max(rect.top+25,limit[1]-5);
+  const right=Math.min(rect.right-3,limit[2]+5),bottom=Math.min(rect.bottom-3,limit[3]+5);
+  if(right<=left||bottom<=top)return;
+  outline.style.cssText=`left:${left}px;top:${top}px;width:${right-left}px;height:${bottom-top}px`;
+  outline.dataset.kind=selectedKey?'selected':'hover';
+  $('#build-outline-name').textContent=PARTS.find(p=>p.id===piece.partId).label;
+  outline.hidden=false;
+}
+async function pickOrPlace(event) {
+  if(busy)return;
+  aimAtPointer(event);
   if (!activeId) {
-    const hit = raycaster.intersectObjects(placed.map(p => p.object), true)[0];
-    const key = socketKeyFromHit(hit);
+    const key = pickPiece();
     if (key) {
       selectedKey = key;
       renderUI();
@@ -636,63 +1271,274 @@ async function pickOrPlace(event) {
     }
   }
 
-  const groundHit = raycaster.intersectObject(floor, false)[0];
-  if (busy) return;
-  if (!groundHit) {
-    selectedKey = null;
-    renderUI();
-    return;
-  }
-
-  if (!activeId) {
-    selectedKey = null;
-    renderUI();
-    setStatus('Kies een onderdeel uit je voorraad om te bouwen.');
-    return;
-  }
-
-  if (Math.abs(groundHit.point.x) > BUILD_ZONE_HALF || Math.abs(groundHit.point.z) > BUILD_ZONE_HALF) {
-    setStatus('Dit valt buiten het gemarkeerde poortvak. Bouw voorlopig binnen het amberkleurige raster.');
-    return;
-  }
-  const ix = snapIndex(groundHit.point.x);
-  const iz = snapIndex(groundHit.point.z);
-  await placeAt(ix, iz);
+  const ground=raycaster.ray.intersectPlane(groundPlane,groundPoint);
+  if(!ground||!activeId){selectedKey=null;hoverKey=null;renderUI();return;}
+  const spot=zoneSnap(state.parcel,ground.x,ground.z);
+  if(!spot){showBuildFeedback('Past niet. Kies een plek binnen een open bouwvak.','no');return;}
+  await placeAt(spot.ix,spot.iz);
 }
 
 function updateCamera() {
-  const radius = 20;
+  if (walking) {
+    camera.position.set(walkPlayer.x, sitting?sitting.target.pose.eye:1.62, walkPlayer.z);
+    camera.rotation.order = 'YXZ';
+    camera.rotation.set(walkPlayer.pitch, walkPlayer.yaw, 0);
+    return;
+  }
+  const radius = farmProfile ? 24 : 20;
+  const z=currentZone();
   const flat = radius * Math.cos(viewElevation);
   camera.position.set(
-    Math.sin(viewYaw) * flat,
-    Math.sin(viewElevation) * radius,
-    Math.cos(viewYaw) * flat
+    z.x+Math.sin(viewYaw)*flat,
+    Math.sin(viewElevation)*radius,
+    z.z+Math.cos(viewYaw)*flat
   );
-  camera.lookAt(0, 1.4, 0);
+  camera.lookAt(z.x,1.4,z.z);
 }
 
 function resize() {
   const {width: w,height: h} = canvas.getBoundingClientRect();
   camera.aspect = Math.max(1,w) / Math.max(1,h);
   camera.updateProjectionMatrix();
-  renderer.setSize(w,h);
+  renderer.setSize(w,h,false);
   updateCamera();
   dirty = true;
 }
 
+function wireRendererComparison(preferred) {
+  const panel = $('#werf-render-compare');
+  const status = $('#werf-render-status');
+  const metrics = $('#werf-frame-status');
+  const samples = [];
+  let previousMotion = null;
+  function resetMeasurement() {
+    previousMotion = null;
+    samples.length = 0;
+    metrics.textContent = 'Loop of kijk rond om beeldtijden te meten.';
+  }
+  trackWalkFrame = (now, moving) => {
+    if (!moving || document.hidden) { previousMotion = null; return; }
+    if (previousMotion !== null) {
+      samples.push(now - previousMotion);
+      if (samples.length > 300) samples.shift();
+      if (samples.length >= 20) {
+        const summary = summarizeFrameTimes(samples);
+        const show = n => n.toLocaleString('nl-NL');
+        const text = `Mediaan ${show(summary.median)} ms · p95 ${show(summary.p95)} ms · ${summary.count} beelden`;
+        if (metrics.textContent !== text) metrics.textContent = text;
+      }
+    }
+    previousMotion = now;
+  };
+  $('#werf-frame-reset').addEventListener('click', resetMeasurement);
+  resetMeasurement();
+  const buttons = [...panel.querySelectorAll('[data-werf-renderer]')];
+  panel.hidden = !localComparisonEnabled(location);
+  const sky = new T.HemisphereLight('#fff8e9', '#839298', 1.65);
+  const sun = new T.DirectionalLight('#fff0d4', 1.85);
+  sun.position.set(-11, 20, 7);
+  scene.add(sky, sun);
+  const realGrid = new T.Group();
+  if(farmProfile)farmGrid=realGrid;
+  const geometry = new T.PlaneGeometry(1, 1);
+  const material = new T.MeshBasicMaterial({color: 0xb6a98d, side: T.DoubleSide});
+  for (const [a, , c] of grid.userData.groundFaces) {
+    const line = new T.Mesh(geometry, material);
+    line.rotation.x = -Math.PI / 2;
+    line.scale.set(Math.abs(c[0] - a[0]), Math.abs(c[2] - a[2]), 1);
+    line.position.set((a[0] + c[0]) / 2, a[1], (a[2] + c[2]) / 2);
+    realGrid.add(line);
+  }
+  realGrid.visible = false;
+  scene.add(realGrid);
+
+  function switchRenderer(mode, notice = '') {
+    if (mode === rendererMode && !notice) return;
+    if (busy && !notice) {
+      status.textContent = 'Wacht tot de bouwhandeling klaar is.';
+      return;
+    }
+    const before = canvas;
+    const oldRenderer = renderer;
+    const size = before.getBoundingClientRect();
+    const freshCanvas = () => before.cloneNode(false);
+    const choice = chooseStreetRenderer(mode, {
+      createCanvas: () => {
+        if (rendererMode === 'canvas') return {canvas: before, renderer: oldRenderer};
+        const element = freshCanvas();
+        return {canvas: element, renderer: canvasRenderer(element)};
+      },
+      createWebGL: () => {
+        const element = freshCanvas();
+        const context = element.getContext('webgl2', {antialias:true, alpha:false, depth:true});
+        if (!context) throw Error('Geen WebGL 2-context');
+        const instance = new T.WebGLRenderer({canvas:element, context, antialias:true, alpha:false});
+        instance.setClearColor('#b6d6dc', 1);
+        return {canvas:element, renderer:instance};
+      },
+      verifyWebGL: instance => {
+        instance.setSize(size.width, size.height, false);
+        instance.render(scene, camera);
+        const context = instance.getContext();
+        return !context.isContextLost() && context.getContextAttributes()?.depth === true &&
+          context.isEnabled(context.DEPTH_TEST);
+      }
+    });
+    renderer = choice.renderer;
+    if (rendererMode !== choice.mode) resetMeasurement();
+    rendererMode = choice.mode;
+    canvas.dataset.renderer=rendererMode;choice.canvas.dataset.renderer=rendererMode;
+    if(farmProfile){
+      if(farmGarden){prune(farmGarden);scene.remove(farmGarden);}
+      farmGarden=new T.Group();scene.add(farmGarden);
+      plant(farmGarden,{kind:'erf',n:43},rendererMode==='webgl2');
+      animateGarden(farmGarden,0,0,0,rendererMode==='webgl2');
+    }
+    realGrid.visible = rendererMode === 'webgl2'&&!walking&&activeZone==='poortvak';
+    if (choice.canvas !== before) {
+      canvas = choice.canvas;
+      before.replaceWith(canvas);
+      oldRenderer.dispose?.();
+      drag = null;
+      lastPointer = null;
+      bindCanvasInput();
+      if (rendererMode === 'webgl2') {
+        const glCanvas = canvas;
+        glCanvas.addEventListener('webglcontextlost', event => {
+          event.preventDefault();
+          if (canvas === glCanvas) switchRenderer('canvas', 'WebGL 2 viel weg; Canvas hersteld.');
+        }, {once:true});
+      }
+      resize();
+      if (walking) canvas.focus({preventScroll:true});
+    }
+    for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.werfRenderer === rendererMode));
+    status.textContent = notice || choice.reason ||
+      (rendererMode === 'webgl2' ? 'WebGL 2 actief · dieptetest gecontroleerd' : 'Canvas actief');
+  }
+  for (const button of buttons) button.addEventListener('click', () => switchRenderer(button.dataset.werfRenderer));
+  if(preferred)switchRenderer(preferred);
+}
+
+const yardPadCursor=$('#yard-pad-cursor');
+let yardPadPoint=null,previousYardInput='keyboard';
+function positionYardPad(frame,dt) {
+  const rect=canvas.getBoundingClientRect(),panel=builderPanel.getBoundingClientRect();
+  let minX=rect.left+15,maxX=rect.right-15;
+  if(!builderPanel.hidden&&!builderPanel.classList.contains('collapsed')&&panel.width<rect.width*.65){
+    if(builderPanel.classList.contains('left-side'))minX=Math.min(maxX,panel.right+15);
+    else maxX=Math.max(minX,panel.left-15);
+  }
+  yardPadPoint??={clientX:(minX+maxX)/2,clientY:rect.top+rect.height*.49};
+  const x=Math.max(minX,Math.min(maxX,yardPadPoint.clientX+frame.moveX*dt*510));
+  const y=Math.max(rect.top+56,Math.min(rect.bottom-52,yardPadPoint.clientY+frame.moveY*dt*510));
+  yardPadPoint={clientX:x,clientY:y};
+  if(yardPadCursor.style.left!==x+'px')yardPadCursor.style.left=x+'px';
+  if(yardPadCursor.style.top!==y+'px')yardPadCursor.style.top=y+'px';
+}
+function handleYardPad(frame,dt) {
+  const usingPad=yardPad.mode==='gamepad',keys=frame.pressed;
+  const guide=$('#yard-guide'),text=yardKey('Klik op een bouwdeel om het te kiezen · Sleep om rond te kijken','Xbox · Richtingsknop: menu · Linker stick: wijs aan · Rechter stick: kijk · A: kies · Y: Mijn stad');
+  if(guide.textContent!==text)guide.textContent=text;
+  if(previousYardInput!==yardPad.mode){
+    previousYardInput=yardPad.mode;
+    if(activeId&&previewSpot)placePreviewAt(previewSpot.ix,previewSpot.iz);
+  }
+  const motion=frame.moveX||frame.moveY||frame.lookX||frame.lookY;
+  if(keys.size||motion)activeClock.activity();
+  yardPadCursor.hidden=true;
+  if(!usingPad)return;
+  if(cityPanel.isOpen){
+    if(keys.has('back')||keys.has('city')||keys.has('menu'))cityPanel.close();
+    else driveGamepadMenu(cityPanel.dialog,frame);
+    return;
+  }
+  if(walking){
+    if(keys.has('back')||keys.has('menu'))exitWalkMode();
+    else if(menuStep(keys))driveGamepadMenu($('#walk-hud'),frame,{prefer:$('#walk-door')});
+    else if(keys.has('confirm')){
+      const control=document.activeElement;
+      if(menuControls($('#walk-hud')).includes(control))control.click();
+      else useWalkTarget();
+    }
+    if(motion&&walking&&document.activeElement!==canvas)canvas.focus({preventScroll:true});
+    return;
+  }
+  if(busy)return;
+  if(keys.has('city')){cityPanel.open();return;}
+  if(keys.has('menu')){$('#walk-enter').click();return;}
+  if(keys.has('back')){if(!$('#cancel').disabled)$('#cancel').click();else controllerFocus($('#back-link'));return;}
+  if(keys.has('radar')){$('#undo').click();return;}
+  if(keys.has('turnLeft')!==keys.has('turnRight'))void rotateSelection(keys.has('turnLeft')?-1:1);
+  if(menuStep(keys)){driveGamepadMenu(document.body,frame,{prefer:$('#panel-collapse')});return;}
+  if(motion&&document.activeElement!==canvas)canvas.focus({preventScroll:true});
+  if(document.activeElement!==canvas&&menuControls(document.body).includes(document.activeElement)){
+    driveGamepadMenu(document.body,frame);return;
+  }
+  if(frame.lookX||frame.lookY){
+    viewYaw+=frame.lookX*dt*1.72;
+    viewElevation=Math.max(.2,Math.min(.95,viewElevation-frame.lookY*dt*.94));
+    updateCamera();dirty=true;
+  }
+  positionYardPad(frame,dt);
+  yardPadCursor.hidden=false;
+  if(activeId){
+    if(motion||!lastPointer||lastPointer.clientX!==yardPadPoint.clientX||lastPointer.clientY!==yardPadPoint.clientY){
+      lastPointer=yardPadPoint;
+      updatePreviewFromEvent(yardPadPoint);
+    }
+  }else if(motion&&!selectedKey)hoverPointer=yardPadPoint;
+  if(keys.has('confirm')){canvas.focus({preventScroll:true});void pickOrPlace(yardPadPoint);}
+}
+let animalFrame=-Infinity,erfTime=0,dierTime=0;
 function drawLoop() {
   activeClock.setPlaying(true);
+  const now = performance.now();
+  const dt = Math.min(0.05, Math.max(0, (now - previousFrameTime) / 1000));
+  previousFrameTime = now;
+  const pad=yardPad.poll();
+  const wasWalking=walking;
+  handleYardPad(pad,dt);
+  if (walking) updateWalkMode(dt,wasWalking&&yardPad.mode==='gamepad'?pad:null);
+  else if(hoverPointer && !drag && !activeId && !selectedKey && !busy && now-lastHoverTime>55){
+    lastHoverTime=now;
+    aimAtPointer(hoverPointer);hoverPointer=null;
+    hoverKey=pickPiece();
+    canvas.style.cursor=hoverKey?'pointer':'crosshair';
+    syncBuildOutline();
+  }
+  if (trackWalkFrame) trackWalkFrame(now, walking && dirty && Boolean(walkKeys.size||pad.moveX||pad.moveY||pad.lookX||pad.lookY));
+  if(walking&&now-animalFrame>1000/(rendererMode==='webgl2'?24:10)){
+    animalFrame=now;
+    let active=false;
+    if(farmProfile&&weatherAllowed()){
+      erfTime=now/1000;farmSkies?.(erfTime);
+      if(farmGarden)animateGarden(farmGarden,walkPlayer.x,walkPlayer.z,erfTime*1.35,rendererMode==='webgl2');
+      for(const piece of placed){piece.object.userData.water?.(erfTime);piece.object.userData.flag?.(erfTime);}
+      active=true;
+    }
+    if(motionAllowed()) for(const piece of placed){
+      dierTime=now/1000;
+      if(!piece.object.userData.erfdier)continue;
+      if(walking&&Math.hypot(walkPlayer.x-piece.x,walkPlayer.z-piece.z)>22)continue;
+      active=animateYardAnimal(piece,dierTime)||active;
+    }
+    dirty=dirty||active;
+  }
   if (dirty) {
+    scene.updateMatrixWorld(true);
     renderer.render(scene, camera);
+    syncBuildOutline();
     dirty = false;
   }
   requestAnimationFrame(drawLoop);
 }
 
 for (const answer of document.querySelectorAll('[data-answer]')) {
-  answer.addEventListener('click', () => {
+  answer.addEventListener('click', async () => {
+    if (schoolYard||!ensureCurrentSave()) return;
     if (awardQuest(state, answer.dataset.answer)) {
-      save();
+      if (!await save()) return;
       renderUI();
       setStatus('Opdracht voltooid: +36 testdukaten. Je kunt nu onderdelen kopen.');
     } else if (!state.jobDone) {
@@ -701,6 +1547,22 @@ for (const answer of document.querySelectorAll('[data-answer]')) {
   });
 }
 
+$('#walk-seat').addEventListener('click',()=>{if(walking){toggleSeat();canvas.focus({preventScroll:true});}});
+$('#walk-weather').addEventListener('click',()=>{
+  if(!farmProfile)return;
+  weatherSetting=weatherAllowed()?'off':'on';
+  try{storage.setItem(weatherKey,weatherSetting);}catch{}
+  updateWalkPrompt();dirty=true;canvas.focus({preventScroll:true});
+});
+$('#walk-door').addEventListener('click',()=>{if(walking){toggleWalkDoor();canvas.focus({preventScroll:true});}});
+$('#yard-animal-motion').addEventListener('click',()=>{
+  if(!farmProfile)return;
+  motionSetting=motionAllowed()?'off':'on';
+  try{storage.setItem(motionKey,motionSetting);}catch{}
+  updateWalkPrompt();dirty=true;canvas.focus({preventScroll:true});
+});
+$('#walk-enter').addEventListener('click', enterWalkMode);
+$('#walk-exit').addEventListener('click', exitWalkMode);
 $('#placed-parts').onchange = event => {
   if (busy) return;
   clearPreview();
@@ -710,61 +1572,134 @@ $('#placed-parts').onchange = event => {
   activeTurn = 0;
   renderUI();
 };
-$('#rotate').addEventListener('click', rotateSelection);
+$('#rotate').addEventListener('click', () => rotateSelection(1));
+$('#rotate-left').addEventListener('click', () => rotateSelection(-1));
 $('#move').addEventListener('click', moveSelectionToPreview);
 $('#undo').addEventListener('click', () => void undoLastBuild());
 $('#remove').addEventListener('click', removeSelection);
+const wallFinishInput = $('#wall-finish');
+for (const [value, finish] of Object.entries(WALL_FINISHES)) wallFinishInput.add(new Option(finish.label, value));
+wallFinishInput.addEventListener('change', async () => {
+  const piece = placed.find(item => item.key === selectedKey);
+  const next = wallFinishInput.value;
+  if (busy || !piece || !canFinishWall(piece.partId) || !Object.hasOwn(WALL_FINISHES,next) ||
+      !ensureCurrentSave()) { renderUI(); return; }
+  const previous = piece.finish;
+  if ((previous || 'hout') === next) return;
+  const undo = captureBuildSnapshot(currentPieceRecords());
+  if (next === 'hout') delete piece.finish;
+  else piece.finish = next;
+  decorateInteriorWall(piece.object, piece.finish);
+  if (!await save({type:'finish',key:piece.key,finish:next})) {
+    if (previous === undefined) delete piece.finish;
+    else piece.finish = previous;
+    decorateInteriorWall(piece.object, piece.finish);
+    renderUI();
+    return;
+  }
+  undoStack.push(undo);
+  if (undoStack.length > 25) undoStack.shift();
+  renderUI();
+  setStatus(`Binnenwand aangepast: ${WALL_FINISHES[next].label}. De buitenkant is niet gewijzigd.`);
+});
+
 $('#cancel').addEventListener('click', () => {
   clearPreview();
   moveKey = null;
   activeId = null;
   activeTurn = 0;
-  selectedKey = null;
+  selectedKey = null;hoverKey=null;
   renderUI();
+  canvas.focus({preventScroll:true});
 });
 $('#reset').addEventListener('click', () => {
   if (confirm('Alleen De Steenwerf-proef op dit apparaat opnieuw beginnen?')) {
-    localStorage.removeItem(STORAGE_KEY);
-    location.reload();
+    try {
+      if (!updateLocalSave(storage, STORAGE_KEY, savedRaw, null)) { setStatus(STALE_KAVEL); return; }
+      location.reload();
+    } catch {
+      setStatus('De browseropslag is niet beschikbaar. De kavel is niet gewist.');
+    }
   }
 });
 
-canvas.addEventListener('pointerdown', event => {
-  drag = {
-    x: event.clientX, y: event.clientY,
-    lastX: event.clientX, lastY: event.clientY,
-    moved: false
-  };
-  canvas.setPointerCapture(event.pointerId);
-});
-canvas.addEventListener('pointermove', event => {
-  lastPointer = {clientX: event.clientX, clientY: event.clientY};
-  if (!drag) { updatePreviewFromEvent(event); return; }
-  if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) > 5) drag.moved = true;
-  if (drag.moved) {
-    viewYaw += (event.clientX - drag.lastX) * 0.008;
-    viewElevation = Math.max(0.2, Math.min(0.95, viewElevation - (event.clientY - drag.lastY) * 0.006));
-    updateCamera();
-    dirty = true;
-  }
-  drag.lastX = event.clientX;
-  drag.lastY = event.clientY;
-});
-canvas.addEventListener('pointerup', event => {
-  if (!drag) return;
-  const moved = drag.moved;
-  drag = null;
-  if (!moved) void pickOrPlace(event);
-  else updatePreviewFromEvent(event);
-});
-canvas.addEventListener('pointercancel', () => { drag = null; });
+function bindCanvasInput() {
+  canvas.addEventListener('pointerdown', event => {
+    if (event.button !== 0) return;
+    hoverPointer=null;
+    drag = {
+      x: event.clientX, y: event.clientY,
+      lastX: event.clientX, lastY: event.clientY,
+      moved: false, pointerId: event.pointerId
+    };
+    canvas.setPointerCapture(event.pointerId);
+  });
+  canvas.addEventListener('pointermove', event => {
+    if (walking) {
+      if (!drag || drag.pointerId !== event.pointerId) return;
+      walkPlayer.yaw -= (event.clientX - drag.lastX) * 0.006;
+      walkPlayer.pitch = Math.max(-0.65, Math.min(0.65, walkPlayer.pitch - (event.clientY - drag.lastY) * 0.004));
+      drag.lastX = event.clientX;
+      drag.lastY = event.clientY;
+      updateCamera();
+      dirty = true;
+      return;
+    }
+    lastPointer = {clientX: event.clientX, clientY: event.clientY};
+    if (!drag) {
+      if(activeId)updatePreviewFromEvent(event);
+      else if(!busy&&!selectedKey)hoverPointer=lastPointer;
+      return;
+    }
+    if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) > 5) drag.moved = true;
+    if (drag.moved) {
+      viewYaw += (event.clientX - drag.lastX) * 0.008;
+      viewElevation = Math.max(0.2, Math.min(0.95, viewElevation - (event.clientY - drag.lastY) * 0.006));
+      updateCamera();
+      dirty = true;
+    }
+    drag.lastX = event.clientX;
+    drag.lastY = event.clientY;
+  });
+  canvas.addEventListener('pointerup', event => {
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    const moved = drag.moved;
+    drag = null;
+    if(walking&&!sitting&&!moved){
+      const eligible=closestWalkDoor();
+      if(eligible){
+        const rect=canvas.getBoundingClientRect();
+        pointer.set((event.clientX-rect.left)/rect.width*2-1,1-(event.clientY-rect.top)/rect.height*2);
+        raycaster.setFromCamera(pointer,camera);
+        if(raycaster.intersectObject(eligible.object,true).length){toggleWalkDoor(eligible);return;}
+      }
+    }
+    if (!walking && !moved) void pickOrPlace(event);
+    else if (!walking) updatePreviewFromEvent(event);
+  });
+  const clearDrag = event => { if (drag?.pointerId === event.pointerId) drag = null; };
+  canvas.addEventListener('pointerleave',()=>{hoverKey=null;hoverPointer=null;if(!walking)canvas.style.cursor='crosshair';syncBuildOutline();});
+  canvas.addEventListener('pointercancel', clearDrag);
+  canvas.addEventListener('lostpointercapture', clearDrag);
+}
+bindCanvasInput();
 
 window.addEventListener('keydown', event => {
   activeClock.activity();
   if (busy || event.target?.matches?.('input,textarea,select,[contenteditable="true"]')) return;
-  if (event.key.toLowerCase() === 'r') {
+  const key = event.key.toLowerCase();
+  if (walking) {
+    if (key === 'escape') { event.preventDefault(); if(sitting)toggleSeat();else exitWalkMode(); return; }
+    if (key === 'e' && !event.repeat) { event.preventDefault(); useWalkTarget(); return; }
+    if (['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(key)) {
+      event.preventDefault();
+      walkKeys.add(key);
+    }
+    return;
+  }
+  if (key === 'r' && !event.repeat) {
     event.preventDefault();
-    rotateSelection();
+    rotateSelection(event.shiftKey?-1:1);
   } else if (event.key === 'Delete') {
     removeSelection();
   } else if (event.key === 'Escape') {
@@ -772,10 +1707,12 @@ window.addEventListener('keydown', event => {
     moveKey = null;
     activeId = null;
     activeTurn = 0;
-    selectedKey = null;
+    selectedKey = null;hoverKey=null;
     renderUI();
   }
 });
+window.addEventListener('keyup', event => walkKeys.delete(event.key.toLowerCase()));
+window.addEventListener('blur', () => { walkKeys.clear(); drag = null; });
 window.addEventListener('resize', resize);
 
 async function boot() {
@@ -783,7 +1720,7 @@ async function boot() {
   catalogById = new Map(data.items.map(item => [item.id, item]));
   for (const part of PARTS) {
     if (part.modelPath) {
-      if (!KORENBLOEM_ASSETS[part.id]) throw new Error(`Assetpin voor ${part.id} ontbreekt.`);
+      if (!KORENBLOEM_ASSETS[part.id]&&!part.sha256) throw new Error(`Assetpin voor ${part.id} ontbreekt.`);
       catalogById.set(part.id, {
         id: part.id, name: part.label, version: part.version,
         bounds: part.bounds, sockets: part.sockets || {},
@@ -802,10 +1739,14 @@ async function boot() {
       throw new Error(`Vaste catalogusversie ${part.id}@${part.version} ontbreekt.`);
     }
   }
+  if(farmProfile){farmSkies=mountFarmLandscape(T,scene);wireRendererComparison('webgl2');}
   await restorePlaced();
+  if(farmProfile){mountExtension();}
+  if(farmProfile)canvas.dataset.animalDetail=placed.filter(p=>p.object.userData.erfdier?.detail==='full').length;
   renderUI();
-  setStatus(retainedPieces.length ? 'Kavel geladen. Sommige bewaarde delen zijn niet zichtbaar maar blijven bewaard.' : 'Kavel geladen. Je tegoed, voorraad en huis worden alleen lokaal bewaard.');
+  setStatus(schoolYard?'Je eigen schoolkavel is geladen.':retainedPieces.length ? 'Kavel geladen. Sommige bewaarde delen zijn niet zichtbaar maar blijven bewaard.' : 'Kavel geladen. Je tegoed, voorraad en huis worden alleen lokaal bewaard.');
   resize();
+  if (!farmProfile) { if (schoolYard) wireRendererComparison('webgl2'); else if (localComparisonEnabled(location)) wireRendererComparison(); }
   requestAnimationFrame(drawLoop);
 }
 

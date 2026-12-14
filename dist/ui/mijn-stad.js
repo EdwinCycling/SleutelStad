@@ -1,3 +1,6 @@
+import {normalizeFinds,normalizeAlleyProgress} from '../city-find-alleys.js';
+import { icon } from './icons.js';
+import {chooseCityPosition} from '../city-resume.js';
 import { PARTS, STORAGE_KEY, restoreState } from '../steenwerf-core.js';
 
 if (typeof document !== 'undefined' && !document.querySelector('[data-ss-ui-style]')) {
@@ -154,7 +157,7 @@ export function partCard(part, {
   } else {
     const fallback = document.createElement('span');
     fallback.setAttribute('aria-hidden', 'true');
-    fallback.textContent = '▧';
+    fallback.innerHTML = icon('box');
     preview.append(fallback);
   }
   const details = document.createElement('div');
@@ -179,14 +182,16 @@ export function partCard(part, {
 const stationLabel = { pc: 'Bibliotheek-pc', wall: 'Wandscherm', bus: 'Bushalte' };
 const money = ms => `${Math.floor(ms / 60000)} min`;
 
-export function mountMyCity({ root = document.body, getSnapshot, clock, onChoosePart = null, onOpen = null, onClose = null } = {}) {
+export function mountMyCity({ root = document.body, getSnapshot, clock, onChoosePart = null, onOpen = null, onClose = null, profileEnabled = false, profileName = () => '', onSwitchProfile = null } = {}) {
   const dialog = document.createElement('dialog');
   dialog.className = 'ss-dialog';
   dialog.setAttribute('aria-labelledby', 'ss-title');
-  dialog.innerHTML = '<div class="ss-shell"><header class="ss-header"><div><p class="ss-eyebrow">SLEUTELSTAD</p><h2 id="ss-title">Mijn stad</h2><p class="ss-wallet"></p></div><button type="button" class="ss-close" aria-label="Terug naar het spel">Terug naar het spel</button></header><div class="ss-tabs" role="tablist" aria-label="Mijn stad"><button id="ss-tab-stuff" role="tab" aria-controls="ss-panel" aria-selected="true" data-tab="stuff">Mijn spullen</button><button id="ss-tab-quests" role="tab" aria-controls="ss-panel" aria-selected="false" data-tab="quests">Opdrachten</button><button id="ss-tab-progress" role="tab" aria-controls="ss-panel" aria-selected="false" data-tab="progress">Voortgang</button></div><section class="ss-content" id="ss-panel" role="tabpanel" aria-labelledby="ss-tab-stuff" tabindex="0"></section></div>';
+  dialog.innerHTML = `<div class="ss-shell"><header class="ss-header"><div><p class="ss-eyebrow">SLEUTELSTAD</p><h2 id="ss-title">Mijn stad</h2><p class="ss-wallet">${icon("coin")}<span class="ss-icon-label"></span></p></div><button type="button" class="ss-close" aria-label="Terug naar het spel">Terug naar het spel</button></header><div class="ss-tabs" role="tablist" aria-label="Mijn stad"><button id="ss-tab-stuff" role="tab" aria-controls="ss-panel" aria-selected="true" data-tab="stuff">${icon("box")}<span class="ss-icon-label">Mijn spullen</span></button><button id="ss-tab-quests" role="tab" aria-controls="ss-panel" aria-selected="false" data-tab="quests">${icon("book")}<span class="ss-icon-label">Opdrachten</span></button><button id="ss-tab-progress" role="tab" aria-controls="ss-panel" aria-selected="false" data-tab="progress">${icon("chart")}<span class="ss-icon-label">Voortgang</span></button></div><section class="ss-content" id="ss-panel" role="tabpanel" aria-labelledby="ss-tab-stuff" tabindex="0"></section></div>`;
   root.append(dialog);
+  let playerTag=null;
+  if(profileEnabled){playerTag=document.createElement('div');playerTag.className='ss-player-tag';const name=document.createElement('span');name.className='ss-player-name';const switcher=document.createElement('button');switcher.type='button';switcher.className='ss-button';switcher.textContent='Wissel testspeler';switcher.addEventListener('click',()=>{dialog.close();onSwitchProfile?.();});playerTag.append(name,switcher);dialog.querySelector('.ss-header').append(playerTag);}
   const content = dialog.querySelector('.ss-content');
-  const walletLabel = dialog.querySelector('.ss-wallet');
+  const walletLabel = dialog.querySelector('.ss-wallet .ss-icon-label');
   const tabs = [...dialog.querySelectorAll('[role=tab]')];
   let tab = 'stuff', returnFocus = null, catalog = new Map();
   const catalogReady = fetch(new URL('../catalogus/index.json', import.meta.url)).then(r => r.ok ? r.json() : null).then(data => {
@@ -198,6 +203,7 @@ export function mountMyCity({ root = document.body, getSnapshot, clock, onChoose
     const snapshot = getSnapshot?.() || {};
     const wallet = snapshot.wallet || restoreState(null);
     walletLabel.textContent = `${wallet.balance} dukaten`;
+    if(playerTag)playerTag.querySelector('.ss-player-name').textContent=`Actieve testspeler: ${profileName()}`;
     content.replaceChildren();
     content.setAttribute('aria-labelledby', `ss-tab-${tab}`);
     for (const item of tabs) {
@@ -282,14 +288,26 @@ export function clearRouteProgress(storage, lesson) {
   try { storage.removeItem(routeProgressKey(lesson)); return true; } catch { return false; }
 }
 
+export function hasResumableProgress(save) {
+  const done = save?.completed;
+  const count = done instanceof Set || Array.isArray(done) ? done.size ?? done.length : 0;
+  if (count > 0 || chooseCityPosition(save?.position)) return true;
+  const game = save?.game;
+  return Boolean(game && (
+    Number(game.step) > 0 || Number(game.score) > 0 || Number(game.errors) > 0 ||
+    Number(game.keys) > 0 || game.officeSolved || game.phoneHunt>0 || game.cityCases?.length || game.streetThefts?.length || Object.keys(normalizeFinds(game.alleyFinds)).length || game.open || game.stolen || game.hit || game.done || Number(save?.bonus) > 0
+  ));
+}
+
 export function loadRouteSave(storage, lesson) {
   try {
     const raw=JSON.parse(storage.getItem(routeProgressKey(lesson))||'null');
     if(Array.isArray(raw)) return {version:1,completed:new Set(raw.filter(id=>(lesson?.questions||[]).some(q=>q.id===id))),game:null,bonus:null,legacy:true};
-    if(raw?.version===2) { const valid=new Set((lesson?.questions||[]).map(q=>q.id)); return {...raw,completed:new Set((raw.completed||[]).filter(id=>valid.has(id))),legacy:false}; }
+    if(raw?.version===2) { const valid=new Set((lesson?.questions||[]).map(q=>q.id)); return {...raw,...(raw.game?{game:{...raw.game,...(raw.game.alleyFinds?{alleyFinds:normalizeFinds(raw.game.alleyFinds)}:{}),...(raw.game.alleyProgress?{alleyProgress:normalizeAlleyProgress(raw.game.alleyProgress)}:{})}}:{}),completed:new Set((raw.completed||[]).filter(id=>valid.has(id))),legacy:false}; }
   } catch {}
   return {version:2,completed:new Set(),game:null,bonus:null,legacy:false};
 }
-export function saveRouteGame(storage, lesson, completed, game, bonus) {
-  try { storage.setItem(routeProgressKey(lesson),JSON.stringify({version:2,completed:[...completed],game:{score:game.score,errors:game.errors,step:game.step,keys:game.keys,open:game.open,stolen:game.stolen,hit:game.hit,done:game.done,scoreKnown:game.scoreKnown},bonus:Number(bonus)||0})); return true; } catch { return false; }
+export function saveRouteGame(storage, lesson, completed, game, bonus, position) {
+  const mark=chooseCityPosition(position);
+  try { storage.setItem(routeProgressKey(lesson),JSON.stringify({version:2,completed:[...completed],game:{score:game.score,errors:game.errors,step:game.step,keys:game.keys,open:game.open,stolen:game.stolen,hit:game.hit,done:game.done,scoreKnown:game.scoreKnown,...(game.officeSolved===true?{officeSolved:true}:{}),...(game.phoneHunt===1||game.phoneHunt===2?{phoneHunt:game.phoneHunt}:{}),...(Array.isArray(game.cityCases)&&game.cityCases.length?{cityCases:[...new Set(game.cityCases.filter(x=>typeof x==='string'))].slice(0,100)}:{}),...(Array.isArray(game.streetThefts)&&game.streetThefts.length?{streetThefts:[...new Set(game.streetThefts.filter(x=>typeof x==='string'&&/^straatdief-(?:[0-9]|1[0-9]|2[0-4])$/.test(x)))]}:{}),...(game.alleyFinds?{alleyFinds:normalizeFinds(game.alleyFinds)}:{}),...(game.alleyProgress?{alleyProgress:normalizeAlleyProgress(game.alleyProgress)}:{})},bonus:Number(bonus)||0,...(mark?{position:mark}:{})})); return true; } catch { return false; }
 }

@@ -10,10 +10,10 @@ const kit='raam deur boven balkon dakpannen platdak mansarde bank plantenbak lan
 const hall='trap overloop klokgevel luifel leestafel straatband wegwijzer fontein'.split(' ');
 const paths={abri:'abri-light.glb',huis:'portiek-light.glb',fiets:'fietsenrek-light.glb'};
 function file(id){return paths[id]??(kit.includes(id)?'bouwdoos/':hall.includes(id)?'stad/':'leeshof/')+id+'-Lite.glb';}
-export function view(host){
+export function view(host,{canvasOnly=false}={}){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(66,1,.07,85);
  scene.background=new T.Color('#beddeb');scene.fog=new T.Fog('#c4dfec',17,40);
- const canvas=document.createElement('canvas'),gl=canvas.getContext('webgl2',{antialias:true});
+ const canvas=document.createElement('canvas'),gl=canvasOnly?null:canvas.getContext('webgl2',{antialias:true});
  const renderer=gl?new T.WebGLRenderer({canvas,context:gl,antialias:true}):canvasRenderer();
  if(gl){renderer.setPixelRatio(Math.min(1.5,devicePixelRatio));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;}
  host.append(renderer.domElement);host.dataset.renderer=gl?'WebGL 2':'Canvas';

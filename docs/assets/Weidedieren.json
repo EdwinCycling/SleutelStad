@@ -1,0 +1,1101 @@
+{
+  "version": "1.1.0",
+  "family": "kinderboerderij",
+  "source": "Weide.blend",
+  "units": "m",
+  "front": "+Z",
+  "up": "+Y",
+  "three": "180",
+  "assets": {
+    "koe-zwartbont": {
+      "id": "erf.koe-zwartbont",
+      "name": "Fries-Hollands zwartbont",
+      "details": "Onregelmatige platen, witte bles, roze neus en lichte onderbenen",
+      "category": "Kinderboerderij",
+      "family": "kinderboerderij",
+      "version": "1.1.0",
+      "source": "Weide.blend",
+      "bundle": "Sleutelstad-Weidedieren.zip",
+      "origin": "Sleutelstad, eigen geometrie en procedurele kleurdata",
+      "preview": "Kop.jpg",
+      "units": "m",
+      "up": "+Y",
+      "front": "+Z",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "sockets": [],
+      "character": null,
+      "minimumEnclosure": null,
+      "minimumEnclosureStatus": "onbevestigd",
+      "characterStatus": "nog niet gekozen",
+      "variants": {
+        "full": {
+          "path": "web/koe-zwartbont.glb",
+          "bytes": 1564272,
+          "sha256": "8d448360704589e29b240bdeb6d8084df25a7ced59cd672022234d4979760ae7",
+          "triangles": 31084,
+          "bounds": {
+            "min": [
+              -0.378328,
+              0,
+              -1.091607
+            ],
+            "max": [
+              0.378328,
+              1.589,
+              1.727751
+            ],
+            "size": [
+              0.756656,
+              1.589,
+              2.819358
+            ]
+          },
+          "materials": [
+            {
+              "name": "Haar",
+              "vertexColors": true,
+              "texture": null,
+              "normalMap": 256
+            },
+            {
+              "name": "Ogen",
+              "vertexColors": true,
+              "texture": null,
+              "normalMap": null
+            },
+            {
+              "name": "Vacht.koe-zwartbont",
+              "vertexColors": true,
+              "texture": 1024,
+              "normalMap": 256
+            },
+            {
+              "name": "Neus.koe-zwartbont",
+              "vertexColors": true,
+              "texture": null,
+              "normalMap": 256
+            }
+          ]
+        },
+        "lite": {
+          "path": "web/koe-zwartbont-Lite.glb",
+          "bytes": 496084,
+          "sha256": "db8cf93e3c26a458a2e4b5290fa9d1d0b467e36e99f90fe584f78b4ff8957d47",
+          "triangles": 7718,
+          "bounds": {
+            "min": [
+              -0.37675,
+              0,
+              -1.091776
+            ],
+            "max": [
+              0.37675,
+              1.589,
+              1.727154
+            ],
+            "size": [
+              0.7535,
+              1.589,
+              2.818929
+            ]
+          },
+          "materials": [
+            {
+              "name": "Haar",
+              "vertexColors": true,
+              "texture": null,
+              "normalMap": 96
+            },
+            {
+              "name": "Ogen",
+              "vertexColors": true,
+              "texture": null,
+              "normalMap": null
+            },
+            {
+              "name": "Vacht.koe-zwartbont",
+              "vertexColors": true,
+              "texture": 512,
+              "normalMap": 96
+            },
+            {
+              "name": "Neus.koe-zwartbont",
+              "vertexColors": true,
+              "texture": null,
+              "normalMap": 96
+            }
+          ]
+        }
+      },
+      "startPhase": 0.05,
+      "path": "web/koe-zwartbont.glb",
+      "bytes": 1564272,
+      "sha256": "8d448360704589e29b240bdeb6d8084df25a7ced59cd672022234d4979760ae7",
+      "triangles": 31084,
+      "bounds": {
+        "min": [
+          -0.378328,
+          0,
+          -1.091607
+        ],
+        "max": [
+          0.378328,
+          1.589,
+          1.727751
+        ],
+        "size": [
+          0.756656,
+          1.589,
+          2.819358
+        ]
+      },
+      "materials": [
+        {
+          "name": "Haar",
+          "vertexColors": true,
+          "texture": null,
+          "normalMap": 256
+        },
+        {
+          "name": "Ogen",
+          "vertexColors": true,
+          "texture": null,
+          "normalMap": null
+        },
+        {
+          "name": "Vacht.koe-zwartbont",
+          "vertexColors": true,
+          "texture": 1024,
+          "normalMap": 256
+        },
+        {
+          "name": "Neus.koe-zwartbont",
+          "vertexColors": true,
+          "texture": null,
+          "normalMap": 256
+        }
+      ],
+      "rig": [
+        "Root",
+        "Body",
+        "Neck",
+        "Head",
+        "Tail",
+        "Switch",
+        "Eye-1",
+        "Ear-1",
+        "Eye1",
+        "Ear1",
+        "KneeFR",
+        "FootFR",
+        "KneeRR",
+        "FootRR",
+        "KneeFL",
+        "FootFL",
+        "KneeRL",
+        "FootRL"
+      ],
+      "clips": [
+        {
+          "name": "Idle",
+          "duration": 4,
+          "loop": true
+        },
+        {
+          "name": "Walk",
+          "duration": 1.5,
+          "loop": true,
+          "inPlace": true,
+          "stride": 1.14,
+          "metresPerSecond": 0.7599999999999999
+        },
+        {
+          "name": "Graze",
+          "duration": 4,
+          "loop": true
+        }
+      ],
+      "collision": {
+        "type": "box",
+        "center": [
+          0,
+          0.7945,
+          0.318072
+        ],
+        "size": [
+          0.756656,
+          1.589,
+          2.819358
+        ],
+        "proposed": true,
+        "pose": "Idle"
+      },
+      "qa": "Three.js r180 GLTFLoader + AnimationMixer, 24 Hz, voeten en lus gecontroleerd. Geen speltest.",
+      "previewVersion": "1.1.0"
+    },
+    "koe-lakenvelder": {
+      "id": "erf.koe-lakenvelder",
+      "name": "Zwarte Lakenvelder",
+      "details": "Wit laken om de middenhand, donkere klauwen, uier en zwarte hoornpunten",
+      "category": "Kinderboerderij",
+      "family": "kinderboerderij",
+      "version": "1.1.0",
+      "source": "Weide.blend",
+      "bundle": "Sleutelstad-Weidedieren.zip",
+      "origin": "Sleutelstad, eigen geometrie en procedurele kleurdata",
+      "preview": "koe-lakenvelder.jpg",
+      "units": "m",
+      "up": "+Y",
+      "front": "+Z",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "sockets": [],
+      "character": null,
+      "minimumEnclosure": null,
+      "minimumEnclosureStatus": "onbevestigd",
+      "characterStatus": "nog niet gekozen",
+      "variants": {
+        "full": {
+          "path": "web/koe-lakenvelder.glb",
+          "bytes": 1539940,
+          "sha256": "f3812e3376676f61f924d285194a7eb2e26a7a6f9cec8fa91cabf68f0fd055e7",
+          "triangles": 31640,
+          "bounds": {
+            "min": [
+              -0.374545,
+              0,
+              -1.041393
+            ],
+            "max": [
+              0.374545,
+              1.604306,
+              1.648274
+            ],
+            "size": [
+              0.749089,
+              1.604306,
+              2.689668
+            ]
+          },
+          "materials": [
+            {
+              "name": "Haar.001",
+              "vertexColors": true,
+              "texture": null,
+              "normalMap": 256
+            },
+            {
+              "name": "Ogen",
+              "vertexColors": true,
+              "texture": null,
+              "normalMap": null
+            },
+            {
+              "name": "Vacht.koe-lakenvelder",
+              "vertexColors": true,
+              "texture": 1024,
+              "normalMap": 256
+            },
+            {
+              "name": "Neus.koe-lakenvelder",
+              "vertexColors": true,
+              "texture": null,
+              "normalMap": 256
+            }
+          ]
+        },
+        "lite": {
+          "path": "web/koe-lakenvelder-Lite.glb",
+          "bytes": 485776,
+          "sha256": "1567fee11ced8ec4016769abe3c407f3155a4ed0db569dc0049beb6870b27d01",
+          "triangles": 7874,
+          "bounds": {
+            "min": [
+              -0.372983,
+              0,
+              -1.041554
+            ],
+            "max": [
+              0.372983,
+              1.604242,
+              1.647704
+            ],
+            "size": [
+              0.745965,
+              1.604242,
+              2.689258
+            ]
+          },
+          "materials": [
+            {
+              "name": "Haar.001",
+              "vertexColors": true,
+              "texture": null,
+              "normalMap": 96
+            },
+            {
+              "name": "Ogen",
+              "vertexColors": true,
+              "texture": null,
+              "normalMap": null
+            },
+            {
+              "name": "Vacht.koe-lakenvelder",
+              "vertexColors": true,
+              "texture": 512,
+              "normalMap": 96
+            },
+            {
+              "name": "Neus.koe-lakenvelder",
+              "vertexColors": true,
+              "texture": null,
+              "normalMap": 96
+            }
+          ]
+        }
+      },
+      "startPhase": 0.39,
+      "path": "web/koe-lakenvelder.glb",
+      "bytes": 1539940,
+      "sha256": "f3812e3376676f61f924d285194a7eb2e26a7a6f9cec8fa91cabf68f0fd055e7",
+      "triangles": 31640,
+      "bounds": {
+        "min": [
+          -0.374545,
+          0,
+          -1.041393
+        ],
+        "max": [
+          0.374545,
+          1.604306,
+          1.648274
+        ],
+        "size": [
+          0.749089,
+          1.604306,
+          2.689668
+        ]
+      },
+      "materials": [
+        {
+          "name": "Haar.001",
+          "vertexColors": true,
+          "texture": null,
+          "normalMap": 256
+        },
+        {
+          "name": "Ogen",
+          "vertexColors": true,
+          "texture": null,
+          "normalMap": null
+        },
+        {
+          "name": "Vacht.koe-lakenvelder",
+          "vertexColors": true,
+          "texture": 1024,
+          "normalMap": 256
+        },
+        {
+          "name": "Neus.koe-lakenvelder",
+          "vertexColors": true,
+          "texture": null,
+          "normalMap": 256
+        }
+      ],
+      "rig": [
+        "Root",
+        "Body",
+        "Neck",
+        "Head",
+        "Tail",
+        "Switch",
+        "Eye-1",
+        "Ear-1",
+        "Eye1",
+        "Ear1",
+        "KneeFR",
+        "FootFR",
+        "KneeRR",
+        "FootRR",
+        "KneeFL",
+        "FootFL",
+        "KneeRL",
+        "FootRL"
+      ],
+      "clips": [
+        {
+          "name": "Idle",
+          "duration": 4,
+          "loop": true
+        },
+        {
+          "name": "Walk",
+          "duration": 1.5,
+          "loop": true,
+          "inPlace": true,
+          "stride": 1.07,
+          "metresPerSecond": 0.7133333333333334
+        },
+        {
+          "name": "Graze",
+          "duration": 4,
+          "loop": true
+        }
+      ],
+      "collision": {
+        "type": "box",
+        "center": [
+          0,
+          0.802153,
+          0.3034405
+        ],
+        "size": [
+          0.749089,
+          1.604306,
+          2.689668
+        ],
+        "proposed": true,
+        "pose": "Idle"
+      },
+      "qa": "Three.js r180 GLTFLoader + AnimationMixer, 24 Hz, voeten en lus gecontroleerd. Geen speltest.",
+      "previewVersion": "1.0.0"
+    },
+    "koe-jersey": {
+      "id": "erf.koe-jersey",
+      "name": "Jersey",
+      "details": "Smallere romp, fijnere pijpen, reebruin, lichte snuitring en donkere neus",
+      "category": "Kinderboerderij",
+      "family": "kinderboerderij",
+      "version": "1.1.0",
+      "source": "Weide.blend",
+      "bundle": "Sleutelstad-Weidedieren.zip",
+      "origin": "Sleutelstad, eigen geometrie en procedurele kleurdata",
+      "preview": "koe-jersey.jpg",
+      "units": "m",
+      "up": "+Y",
+      "front": "+Z",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "sockets": [],
+      "character": null,
+      "minimumEnclosure": null,
+      "minimumEnclosureStatus": "onbevestigd",
+      "characterStatus": "nog niet gekozen",
+      "variants": {
+        "full": {
+          "path": "web/koe-jersey.glb",
+          "bytes": 1531360,
+          "sha256": "7f563b95fa0ae7589a59934c5c1ea11ed51c55d5164fa10fe9d09cd531550983",
+          "triangles": 30700,
+          "bounds": {
+            "min": [
+              -0.286773,
+              0,
+              -0.976988
+            ],
+            "max": [
+              0.286773,
+              1.388786,
+              1.546337
+            ],
+            "size": [
+              0.573545,
+              1.388786,
+              2.523325
+            ]
+          },
+          "materials": [
+            {
+              "name": "Haar.002",
+              "vertexColors": true,
+              "texture": null,
+              "normalMap": 256
+            },
+            {
+              "name": "Ogen",
+              "vertexColors": true,
+              "texture": null,
+              "normalMap": null
+            },
+            {
+              "name": "Vacht.koe-jersey",
+              "vertexColors": true,
+              "texture": 1024,
+              "normalMap": 256
+            },
+            {
+              "name": "Neus.koe-jersey",
+              "vertexColors": true,
+              "texture": null,
+              "normalMap": 256
+            }
+          ]
+        },
+        "lite": {
+          "path": "web/koe-jersey-Lite.glb",
+          "bytes": 481584,
+          "sha256": "483f00434a2473532a9d593042b059738034e4e50a59707bac5d6fa5f26b808a",
+          "triangles": 7622,
+          "bounds": {
+            "min": [
+              -0.285576,
+              0,
+              -0.977139
+            ],
+            "max": [
+              0.285576,
+              1.388786,
+              1.545802
+            ],
+            "size": [
+              0.571153,
+              1.388786,
+              2.522942
+            ]
+          },
+          "materials": [
+            {
+              "name": "Haar.002",
+              "vertexColors": true,
+              "texture": null,
+              "normalMap": 96
+            },
+            {
+              "name": "Ogen",
+              "vertexColors": true,
+              "texture": null,
+              "normalMap": null
+            },
+            {
+              "name": "Vacht.koe-jersey",
+              "vertexColors": true,
+              "texture": 512,
+              "normalMap": 96
+            },
+            {
+              "name": "Neus.koe-jersey",
+              "vertexColors": true,
+              "texture": null,
+              "normalMap": 96
+            }
+          ]
+        }
+      },
+      "startPhase": 0.63,
+      "path": "web/koe-jersey.glb",
+      "bytes": 1531360,
+      "sha256": "7f563b95fa0ae7589a59934c5c1ea11ed51c55d5164fa10fe9d09cd531550983",
+      "triangles": 30700,
+      "bounds": {
+        "min": [
+          -0.286773,
+          0,
+          -0.976988
+        ],
+        "max": [
+          0.286773,
+          1.388786,
+          1.546337
+        ],
+        "size": [
+          0.573545,
+          1.388786,
+          2.523325
+        ]
+      },
+      "materials": [
+        {
+          "name": "Haar.002",
+          "vertexColors": true,
+          "texture": null,
+          "normalMap": 256
+        },
+        {
+          "name": "Ogen",
+          "vertexColors": true,
+          "texture": null,
+          "normalMap": null
+        },
+        {
+          "name": "Vacht.koe-jersey",
+          "vertexColors": true,
+          "texture": 1024,
+          "normalMap": 256
+        },
+        {
+          "name": "Neus.koe-jersey",
+          "vertexColors": true,
+          "texture": null,
+          "normalMap": 256
+        }
+      ],
+      "rig": [
+        "Root",
+        "Body",
+        "Neck",
+        "Head",
+        "Tail",
+        "Switch",
+        "Eye-1",
+        "Ear-1",
+        "Eye1",
+        "Ear1",
+        "KneeFR",
+        "FootFR",
+        "KneeRR",
+        "FootRR",
+        "KneeFL",
+        "FootFL",
+        "KneeRL",
+        "FootRL"
+      ],
+      "clips": [
+        {
+          "name": "Idle",
+          "duration": 4,
+          "loop": true
+        },
+        {
+          "name": "Walk",
+          "duration": 1.3333333730697632,
+          "loop": true,
+          "inPlace": true,
+          "stride": 0.98,
+          "metresPerSecond": 0.7349999780952937
+        },
+        {
+          "name": "Graze",
+          "duration": 4,
+          "loop": true
+        }
+      ],
+      "collision": {
+        "type": "box",
+        "center": [
+          0,
+          0.694393,
+          0.28467450000000005
+        ],
+        "size": [
+          0.573545,
+          1.388786,
+          2.523325
+        ],
+        "proposed": true,
+        "pose": "Idle"
+      },
+      "qa": "Three.js r180 GLTFLoader + AnimationMixer, 24 Hz, voeten en lus gecontroleerd. Geen speltest.",
+      "previewVersion": "1.0.0"
+    },
+    "varken-roze": {
+      "id": "erf.varken-roze",
+      "name": "Roze varken",
+      "details": "Roze huid, brede wroetschijf, krulstaart en gespleten hoeven",
+      "category": "Kinderboerderij",
+      "family": "kinderboerderij",
+      "version": "1.1.0",
+      "source": "Weide.blend",
+      "bundle": "Sleutelstad-Weidedieren.zip",
+      "origin": "Sleutelstad, eigen geometrie en procedurele kleurdata",
+      "preview": "varken-roze.jpg",
+      "units": "m",
+      "up": "+Y",
+      "front": "+Z",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "sockets": [],
+      "character": null,
+      "minimumEnclosure": null,
+      "minimumEnclosureStatus": "onbevestigd",
+      "characterStatus": "nog niet gekozen",
+      "variants": {
+        "full": {
+          "path": "web/varken-roze.glb",
+          "bytes": 1830100,
+          "sha256": "a38c061691ebf985c3c9bfff2938b562651732c06001abde8c69593be6539c02",
+          "triangles": 41664,
+          "bounds": {
+            "min": [
+              -0.248026,
+              0,
+              -0.77717
+            ],
+            "max": [
+              0.248026,
+              0.722958,
+              0.946729
+            ],
+            "size": [
+              0.496052,
+              0.722958,
+              1.723899
+            ]
+          },
+          "materials": [
+            {
+              "name": "Huid",
+              "vertexColors": true,
+              "texture": null,
+              "normalMap": 256
+            },
+            {
+              "name": "Ogen",
+              "vertexColors": true,
+              "texture": null,
+              "normalMap": null
+            },
+            {
+              "name": "Neus.varken-roze",
+              "vertexColors": true,
+              "texture": null,
+              "normalMap": 256
+            }
+          ]
+        },
+        "lite": {
+          "path": "web/varken-roze-Lite.glb",
+          "bytes": 429596,
+          "sha256": "60bee52833d63e2a693c8644ccefde1420d2aea1bcdad3b352fa7e95bbeab207",
+          "triangles": 7714,
+          "bounds": {
+            "min": [
+              -0.248,
+              0,
+              -0.776913
+            ],
+            "max": [
+              0.248,
+              0.722958,
+              0.946566
+            ],
+            "size": [
+              0.496,
+              0.722958,
+              1.723479
+            ]
+          },
+          "materials": [
+            {
+              "name": "Huid",
+              "vertexColors": true,
+              "texture": null,
+              "normalMap": 96
+            },
+            {
+              "name": "Ogen",
+              "vertexColors": true,
+              "texture": null,
+              "normalMap": null
+            },
+            {
+              "name": "Neus.varken-roze",
+              "vertexColors": true,
+              "texture": null,
+              "normalMap": 96
+            }
+          ]
+        }
+      },
+      "startPhase": 0.24,
+      "path": "web/varken-roze.glb",
+      "bytes": 1830100,
+      "sha256": "a38c061691ebf985c3c9bfff2938b562651732c06001abde8c69593be6539c02",
+      "triangles": 41664,
+      "bounds": {
+        "min": [
+          -0.248026,
+          0,
+          -0.77717
+        ],
+        "max": [
+          0.248026,
+          0.722958,
+          0.946729
+        ],
+        "size": [
+          0.496052,
+          0.722958,
+          1.723899
+        ]
+      },
+      "materials": [
+        {
+          "name": "Huid",
+          "vertexColors": true,
+          "texture": null,
+          "normalMap": 256
+        },
+        {
+          "name": "Ogen",
+          "vertexColors": true,
+          "texture": null,
+          "normalMap": null
+        },
+        {
+          "name": "Neus.varken-roze",
+          "vertexColors": true,
+          "texture": null,
+          "normalMap": 256
+        }
+      ],
+      "rig": [
+        "Root",
+        "Body",
+        "Neck",
+        "Head",
+        "Tail",
+        "Switch",
+        "Eye-1",
+        "Ear-1",
+        "Eye1",
+        "Ear1",
+        "KneeFR",
+        "FootFR",
+        "KneeRR",
+        "FootRR",
+        "KneeFL",
+        "FootFL",
+        "KneeRL",
+        "FootRL"
+      ],
+      "clips": [
+        {
+          "name": "Idle",
+          "duration": 4,
+          "loop": true
+        },
+        {
+          "name": "Walk",
+          "duration": 1.1666666269302368,
+          "loop": true,
+          "inPlace": true,
+          "stride": 0.65,
+          "metresPerSecond": 0.5571428761190305
+        },
+        {
+          "name": "Root",
+          "duration": 4,
+          "loop": true
+        }
+      ],
+      "collision": {
+        "type": "box",
+        "center": [
+          0,
+          0.361479,
+          0.08477950000000001
+        ],
+        "size": [
+          0.496052,
+          0.722958,
+          1.723899
+        ],
+        "proposed": true,
+        "pose": "Idle"
+      },
+      "qa": "Three.js r180 GLTFLoader + AnimationMixer, 24 Hz, voeten en lus gecontroleerd. Geen speltest.",
+      "previewVersion": "1.1.0"
+    },
+    "hen-bruin": {
+      "id": "erf.hen-bruin",
+      "name": "Bruine leghen",
+      "details": "Warme dekveren, donkere staart, kam, lellen en gele tenen",
+      "category": "Kinderboerderij",
+      "family": "kinderboerderij",
+      "version": "1.1.0",
+      "source": "Weide.blend",
+      "bundle": "Sleutelstad-Weidedieren.zip",
+      "origin": "Sleutelstad, eigen geometrie en procedurele kleurdata",
+      "preview": "hen-bruin.jpg",
+      "units": "m",
+      "up": "+Y",
+      "front": "+Z",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "sockets": [],
+      "character": null,
+      "minimumEnclosure": null,
+      "minimumEnclosureStatus": "onbevestigd",
+      "characterStatus": "nog niet gekozen",
+      "variants": {
+        "full": {
+          "path": "web/hen-bruin.glb",
+          "bytes": 872876,
+          "sha256": "233f9ab642674b01587a440fb386043e7e19f81b04466aa1e9841b8fff21e2d8",
+          "triangles": 19788,
+          "bounds": {
+            "min": [
+              -0.166752,
+              1.9e-05,
+              -0.317307
+            ],
+            "max": [
+              0.166631,
+              0.577995,
+              0.273
+            ],
+            "size": [
+              0.333383,
+              0.577976,
+              0.590307
+            ]
+          },
+          "materials": [
+            {
+              "name": "Dekveren",
+              "vertexColors": true,
+              "texture": null,
+              "normalMap": 256
+            },
+            {
+              "name": "Ogen",
+              "vertexColors": true,
+              "texture": null,
+              "normalMap": null
+            }
+          ]
+        },
+        "lite": {
+          "path": "web/hen-bruin-Lite.glb",
+          "bytes": 295424,
+          "sha256": "09494c21cd37a47748952f4dbfdd631b8bcc8cf01d6a9c6c1f3288552274898d",
+          "triangles": 4968,
+          "bounds": {
+            "min": [
+              -0.16415,
+              1.9e-05,
+              -0.317265
+            ],
+            "max": [
+              0.164854,
+              0.577995,
+              0.273
+            ],
+            "size": [
+              0.329004,
+              0.577976,
+              0.590265
+            ]
+          },
+          "materials": [
+            {
+              "name": "Dekveren",
+              "vertexColors": true,
+              "texture": null,
+              "normalMap": 96
+            },
+            {
+              "name": "Ogen",
+              "vertexColors": true,
+              "texture": null,
+              "normalMap": null
+            }
+          ]
+        }
+      },
+      "startPhase": 0.83,
+      "path": "web/hen-bruin.glb",
+      "bytes": 872876,
+      "sha256": "233f9ab642674b01587a440fb386043e7e19f81b04466aa1e9841b8fff21e2d8",
+      "triangles": 19788,
+      "bounds": {
+        "min": [
+          -0.166752,
+          1.9e-05,
+          -0.317307
+        ],
+        "max": [
+          0.166631,
+          0.577995,
+          0.273
+        ],
+        "size": [
+          0.333383,
+          0.577976,
+          0.590307
+        ]
+      },
+      "materials": [
+        {
+          "name": "Dekveren",
+          "vertexColors": true,
+          "texture": null,
+          "normalMap": 256
+        },
+        {
+          "name": "Ogen",
+          "vertexColors": true,
+          "texture": null,
+          "normalMap": null
+        }
+      ],
+      "rig": [
+        "Root",
+        "Body",
+        "Neck",
+        "Head",
+        "Tail",
+        "Switch",
+        "Eye-1",
+        "Eye1",
+        "KneeFR",
+        "FootFR",
+        "KneeFL",
+        "FootFL"
+      ],
+      "clips": [
+        {
+          "name": "Idle",
+          "duration": 4,
+          "loop": true
+        },
+        {
+          "name": "Walk",
+          "duration": 0.8333333134651184,
+          "loop": true,
+          "inPlace": true,
+          "stride": 0.25,
+          "metresPerSecond": 0.30000000715255754
+        },
+        {
+          "name": "Peck",
+          "duration": 4,
+          "loop": true
+        }
+      ],
+      "collision": {
+        "type": "box",
+        "center": [
+          -6.0500000000004994e-05,
+          0.289007,
+          -0.022153499999999993
+        ],
+        "size": [
+          0.333383,
+          0.577976,
+          0.590307
+        ],
+        "proposed": true,
+        "pose": "Idle"
+      },
+      "qa": "Three.js r180 GLTFLoader + AnimationMixer, 24 Hz, voeten en lus gecontroleerd. Geen speltest.",
+      "previewVersion": "1.1.0"
+    }
+  }
+}

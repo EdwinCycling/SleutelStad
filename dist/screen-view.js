@@ -1,4 +1,6 @@
+import {CITY_ADDRESSES} from './city-addresses.js';
 export const screens={
+ ...Object.fromEntries(CITY_ADDRESSES.map(address=>[address.id,address.display])),
  pc:{x:-8.1,y:1.26,z:-6.522,w:.86,h:.46},
  wall:{x:-9.7,y:1.55,z:-7.708,w:1.28,h:.75},
  bus:{x:3.43,y:1.66,z:-6.46,w:.60,h:.58}

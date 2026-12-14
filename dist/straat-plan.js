@@ -39,7 +39,8 @@ export function layout(market){
  const x=center(market,end);
  front(x,21.6,0,market?['pui','pui','deur','raam','pui']:['raam','deur','raam','deur'],'dakpannen');
  put('bank',x+2.7,20.45);put('plantenbak',x-2.7,20.45);put('lantaarn',x+1.45,20.5);
- put('lantaarn',market?-1.65:-2.05,3.85);
+ // Keep the market entry and its steps clear; the next shopfront is ornamental.
+ put('lantaarn',market?-1.65:-2.05,market?5.75:3.85);
  if(market)put('fontein',-2.35,17.9);
  else put('fietsenrek',x-2.62,17,Math.PI/2);
  return list;

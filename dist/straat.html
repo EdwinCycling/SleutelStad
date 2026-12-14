@@ -2,7 +2,13 @@
 <title>Straatproef · Sleutelstad</title><link rel="stylesheet" href="straat.css">
 <body><main id="view" aria-label="Straatproef"></main>
 <header><a href="catalogus.html">← Catalogus</a><a id="other"></a></header>
+<aside id="comparison" aria-label="Lokale renderervergelijking" hidden>
+ <strong>Beeldvergelijking · alleen lokaal</strong>
+ <div><button type="button" data-renderer="canvas" aria-pressed="true">Canvas</button><button type="button" data-renderer="webgl2" aria-pressed="false">WebGL2 + dieptetest</button><button type="button" id="fixed-view">Vaste kijkhoek</button></div>
+ <output id="renderer-status" aria-live="polite">Canvas · polygonen gesorteerd</output>
+ <small>Zelfde 3D-gevels en kijkhoek. Canvas-specifieke bestrating en planten zijn niet zichtbaar in WebGL2.</small>
+</aside>
 <footer><strong id="name"></strong><output id="distance">Laden…</output>
-<section><button data-key="ArrowLeft" aria-label="Kijk links">↶</button><button data-key="s" aria-label="Terug">▼</button><button data-key="w" aria-label="Vooruit">▲</button><button data-key="ArrowRight" aria-label="Kijk rechts">↷</button><button id="go">Wandel</button></section>
-<small>W/S loopt over het pad · sleep om te kijken</small></footer>
+<section id="move-controls"><button data-key="ArrowLeft" aria-label="Kijk links">↶</button><button data-key="s" aria-label="Terug">▼</button><button data-key="w" aria-label="Vooruit">▲</button><button data-key="ArrowRight" aria-label="Kijk rechts">↷</button><button id="go">Wandel</button></section>
+<small id="help">W/S loopt over het pad · sleep om te kijken</small></footer>
 <script type="module" src="straat.js"></script></body></html>
