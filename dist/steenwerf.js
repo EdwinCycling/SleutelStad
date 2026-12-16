@@ -7,7 +7,8 @@ import {mountFarmLandscape,makeYardFountain,makeFarmFlag} from './steenwerf-erfl
 import {yardDoorInReach,yardMotionAllowed,yardSeatPose} from './steenwerf-interactie.js';
 import {plant,animate as animateGarden,prune} from './stadsnatuur.js';
 import {isFarmProfile,FARM_START} from './steenwerf-boerderij.js';
-import {makeYardAnimal,animateYardAnimal,animateSmallKit} from './steenwerf-erfdieren.js';
+import {makeYardAnimal,animateYardAnimal,animateSmallKit,animateYardHorse} from './steenwerf-erfdieren.js';
+import {advanceHorseRide,horseRideEligibility,ridingBoundary,RIDE_RULES,safeDismountPoint,horseGearAt} from './steenwerf-rijden.js';
 import * as T from './vendor/three.module.min.js';
 import { nativePiece } from './props.js';
 import { canvasRenderer } from './fallback.js';
@@ -17,6 +18,7 @@ import { WALL_FINISHES, canFinishWall, savedWallFinish } from './steenwerf-finis
 import { decorateInteriorWall } from './steenwerf-wall-visual.js';
 import { canOpenDevPrototypes } from './route-guidance.js';
 import {makeSmallFarmShowcase} from './steenwerf-kleine-proef.js';
+import {makeHorseTrial} from './steenwerf-paarden-proef.js';
 import { catalog } from './catalogus-data.js';
 import {
   PARTS, CELL, GRID_LIMIT, BUILD_ZONE_HALF, placementLimit, schoolPlacementLimit, PARCEL, KORENBLOEM_ASSETS, STORAGE_KEY, STARTER_STOCK, HOME_LAYOUT, ROOM_ROOF, hasRoomRoofSupports,
@@ -34,8 +36,9 @@ const demoStudentId=['noor','sam','yara'].includes(query.get('student'))?query.g
 const schoolYard=query.get('school')==='1'||onlineDemo;
 const visitId=onlineDemo?query.get('visit'):(schoolYard?query.get('bezoek'):null);
 const showcase=!schoolYard&&query.get('dieren')==='1';
-const fromCity=query.get('from')==='city'||schoolYard;
-const firstPlay=!schoolYard&&!showcase&&query.get('eerste')==='1';
+const horseTrial=!schoolYard&&!showcase&&query.get('paarden')==='1';
+const fromCity=!horseTrial&&(query.get('from')==='city'||schoolYard);
+const firstPlay=!schoolYard&&!showcase&&!horseTrial&&query.get('eerste')==='1';
 const hasPortal=fromCity&&!schoolYard;
 let arriving=hasPortal&&location.hash==='#erfpoort';
 const testBudget=(state,host)=>!firstPlay&&canOpenDevPrototypes(location)&&grantLocalTestDukaten(state,host);
@@ -68,14 +71,14 @@ if(schoolYard){
 }
 
 const visiting=showcase||cloudYard?.visitor===true,pilot=cloudYard?.pilot===true;
-const profiles=createLocalTestProfiles(), storage=schoolYard||showcase?volatileStorage:profiles.storage, tabStorage=schoolYard||showcase?volatileStorage:profiles.sessionStorage;
-const farmProfile=!schoolYard&&isFarmProfile(profiles), localLarge=onlineDemo||(!schoolYard&&canOpenDevPrototypes(location)), largeView=localLarge||pilot, reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const profiles=createLocalTestProfiles(), storage=schoolYard||showcase||horseTrial?volatileStorage:profiles.storage, tabStorage=schoolYard||showcase||horseTrial?volatileStorage:profiles.sessionStorage;
+const farmProfile=!schoolYard&&!horseTrial&&isFarmProfile(profiles), localLarge=onlineDemo||(!schoolYard&&canOpenDevPrototypes(location)), largeView=localLarge||pilot, reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const motionKey='sleutelstad:kavel-dierenbeweging:v1',weatherKey='sleutelstad:kavel-wind-water:v1';
 let motionSetting=null,weatherSetting=null;
 try{motionSetting=farmProfile?storage.getItem(motionKey):null;weatherSetting=farmProfile?storage.getItem(weatherKey):null;}catch{}
 const weatherAllowed=()=>yardMotionAllowed(weatherSetting,reducedMotion.matches);
 const motionAllowed=()=>yardMotionAllowed(motionSetting,reducedMotion.matches);
-if(!schoolYard&&!showcase&&profiles.enabled&&!profiles.current)location.replace('./index.html#spelers');
+if(!schoolYard&&!showcase&&!horseTrial&&profiles.enabled&&!profiles.current)location.replace('./index.html#spelers');
 if (fromCity) {
   $('#back-link').href = './index.html?return=werf';
   $('#back-link').textContent = '← Terug naar de stad via de Erfpoort';
@@ -151,12 +154,12 @@ for (const [x1,z1,x2,z2] of [
 ]) grid.userData.groundFaces.push(quad(x1,z1,x2,z2,.025));
 scene.add(grid);
 
-let state=showcase?makeSmallFarmShowcase():schoolYard?restoreState(cloudYard.state):restoreProfileWallet(profiles,{key:STORAGE_KEY,restore:restoreState,grant:testBudget,hostname:location.hostname});
-if(!schoolYard&&!showcase&&!profiles.enabled){const before=JSON.stringify(state);if(testBudget(state,location.hostname)){try{storage.setItem(STORAGE_KEY,JSON.stringify(state));}catch{state=restoreState(JSON.parse(before));}}}
+let state=horseTrial?makeHorseTrial():showcase?makeSmallFarmShowcase():schoolYard?restoreState(cloudYard.state):restoreProfileWallet(profiles,{key:STORAGE_KEY,restore:restoreState,grant:testBudget,hostname:location.hostname});
+if(!schoolYard&&!showcase&&!horseTrial&&!profiles.enabled){const before=JSON.stringify(state);if(testBudget(state,location.hostname)){try{storage.setItem(STORAGE_KEY,JSON.stringify(state));}catch{state=restoreState(JSON.parse(before));}}}
 let savedRaw = null;
 try {
   savedRaw = storage.getItem(STORAGE_KEY);
-  if(!schoolYard&&!showcase)state = restoreState(JSON.parse(savedRaw || 'null'));
+  if(!schoolYard&&!showcase&&!horseTrial)state = restoreState(JSON.parse(savedRaw || 'null'));
 } catch {}
 const STALE_KAVEL = 'Deze kavel is gewijzigd in een ander tabblad. Je wijziging is niet bewaard. Vernieuw dit tabblad om verder te gaan.';
 function ensureCurrentSave() {
@@ -215,7 +218,8 @@ let lastPointer = null;
 let moveKey = null;
 let retainedPieces = [];
 const undoStack = [];
-let walking = false, sitting=null;
+let walking = false, sitting=null, ride=null, horseNotice=null, horseCheckCache=null;
+const partSpec=new Map(PARTS.map(part=>[part.id,part]));
 let walkPlayer = { x: 0, z: 0, yaw: 0, pitch: 0 };
 let walkKeys = new Set();
 const yardPad=connectGamepad(mode=>{if(mode==='gamepad'){walkKeys.clear();drag=null;hoverPointer=null;}});
@@ -387,7 +391,7 @@ async function save(operation) {
     }
     savedRaw = next;
     state.pieces = pieces;
-    setStatus('Opgeslagen op dit apparaat. De rest van Sleutelstad is niet aangepast.');
+    setStatus(horseTrial?'Bewaard binnen dit oefenerf.':'Opgeslagen op dit apparaat. De rest van Sleutelstad is niet aangepast.');
     return true;
   } catch {
     setStatus('Opslaan lukte niet; controleer de browseropslag op dit apparaat.');
@@ -428,7 +432,7 @@ let optionsSignature='';
 let visiblePieces=[];
 const limitNow=()=>schoolYard&&!pilot?schoolPlacementLimit(state.parcel):placementLimit(state.parcel);
 function partCategory(part){
- return part.category||(part.layer==='animal'?'Dieren':['wall','roof'].includes(part.layer)||part.id==='parket'||part.id.includes('vloer')?'Huizen':'Erf en inrichting');
+ return part.horseGear?'Erf en inrichting':part.category||(part.layer==='animal'?'Dieren':['wall','roof'].includes(part.layer)||part.id==='parket'||part.id.includes('vloer')?'Huizen':'Erf en inrichting');
 }
 function filterStore(){
  const text=$('#store-search').value.trim().toLowerCase(),category=$('#store-category').value;
@@ -450,11 +454,12 @@ function cullYard(){
  const pivot=walking?walkPlayer:currentZone(),radius=walking?42:26;
  visiblePieces=[];
  for(const a of placed){
-  const show=Math.abs(a.ix*CELL-pivot.x)<radius&&Math.abs(a.iz*CELL-pivot.z)<radius;
+  const show=Math.abs(a.object.position.x-pivot.x)<radius&&Math.abs(a.object.position.z-pivot.z)<radius;
   a.object.visible=show;if(show)visiblePieces.push(a);
  }
 }
 function renderUI() {
+  syncHorseGear();
   cityEntry.textContent = `${state.balance} dukaten · Mijn stad`;
   $('#balance').textContent = `${state.balance} dukaten`;
   if(stressBudget)stressBudget.disabled=state.stressBudgetGranted===true;
@@ -662,6 +667,103 @@ function doorPivots(object) {
   return value;
 }
 
+function yardHorseFit(horse){
+  return horseGearAt(horse,placed,partSpec);
+}
+function gearPose(object,horse){
+  const bone=partSpec.get(horse.partId).horseRide;
+  const {x,y,z}=horse.object.position,angle=horse.object.rotation.y;
+  const [ax,ay,az]=bone.anchor;
+  const c=Math.cos(angle),s=Math.sin(angle);
+  object.position.set(x+ax*c+az*s,y+ay,z-ax*s+az*c);
+  object.rotation.set(0,angle,0);
+  object.scale.set(...bone.gearScale);
+}
+function syncHorseGear(){
+  const worn=new Map();
+  for(const horse of placed)if(partSpec.get(horse.partId)?.horseRide){
+    const gear=yardHorseFit(horse);
+    if(gear)worn.set(gear.key,horse);
+  }
+  for(const gear of placed)if(partSpec.get(gear.partId)?.horseGear){
+    const horse=worn.get(gear.key);
+    if(horse)gearPose(gear.object,horse);
+    else {gear.object.scale.setScalar(1);setPieceTransform(gear.object,gear);}
+  }
+}
+function nearbyHorse(){
+  if(!walkPlayer||visiting||sitting)return null;
+  let match=null,best=2.15;
+  for(const piece of visiblePieces){
+    if(!partSpec.get(piece.partId)?.horseRide)continue;
+    const d=Math.hypot(walkPlayer.x-piece.object.position.x,walkPlayer.z-piece.object.position.z);
+    if(d<best){match=piece;best=d;}
+  }
+  return match;
+}
+const HORSE_HINT={
+  'saddle-required':'Plaats in Bouwen een passend zadel precies op het vak van het dier.',
+  'too-small':'Maak de gesloten rijweide minstens 100 m² groot.',
+  'too-close-to-fence':'Zet het dier iets verder van de omheining.',
+  'obstructed':'Er staat iets in de weg. Maak ruimte rond het dier.',
+  'not-enclosed':'Sluit de weidepoort en maak de omheining helemaal dicht.'
+};
+function checkHorse(horse){
+  const gear=yardHorseFit(horse),position=horse.object.position;
+  const unlatched=new Set(openDoorKeys);
+  for(const [key,swing] of doorSwings)if(swing.target||swing.angle>.001)unlatched.add(key);
+  const stamp=JSON.stringify([horse.key,gear?.key,position.x,position.z,[...unlatched]]);
+  if(horseCheckCache?.stamp===stamp&&horseCheckCache.records===walkRecords)return horseCheckCache.result;
+  const result=horseRideEligibility({
+    horse,horsePart:partSpec.get(horse.partId),gear:gear?{...gear,horseKey:horse.key}:null,
+    gearPart:partSpec.get(gear?.partId),pieces:walkRecords||currentPieceRecords(),
+    openGateKeys:unlatched,visitor:visiting
+  });
+  const radius=partSpec.get(horse.partId).bounds.size[2]/2+.06,shapes=walkingCollision();
+  const outcome=result.allowed&&isWalkBlocked(position.x,position.z,radius,shapes)?{allowed:false,reason:'obstructed'}:result;
+  horseCheckCache={stamp,records:walkRecords,result:outcome};
+  return outcome;
+}
+function switchHorse(horse=nearbyHorse()){
+  if(ride){
+    const shapes=walkingCollision();
+    const spot=safeDismountPoint(ride,(x,z)=>canWalkTo(x,z,shapes)&&ridingBoundary({x,z},ride.polygon).inside);
+    if(!spot){horseNotice='Hier kun je niet afstappen. Rijd een stukje naar een open plek.';updateWalkPrompt();return;}
+    Object.assign(walkPlayer,spot,{yaw:ride.yaw+Math.PI,pitch:0});
+    ride=null;horseNotice=null;
+  }else if(horse&&!busy&&!visiting){
+    const result=checkHorse(horse);
+    if(!result.allowed){updateWalkPrompt();return;}
+    const {x,z}=horse.object.position,yaw=horse.object.rotation.y,gear=yardHorseFit(horse);
+    const radius=partSpec.get(horse.partId).bounds.size[2]/2+.06;
+    ride={horse,gear,x,z,yaw,polygon:result.polygon,radius,distance:0};
+    Object.assign(walkPlayer,{x,z,yaw:yaw+Math.PI,pitch:0});horseNotice=null;
+  }else return;
+  walkKeys.clear();updateCamera();updateWalkPrompt();dirty=true;
+}
+function updateRide(dt,pad){
+  const down=(...keys)=>keys.some(key=>walkKeys.has(key));
+  const forward=pad?-pad.moveY:Number(down('w','arrowup'))-Number(down('s','arrowdown'));
+  const turn=pad?-pad.moveX:Number(down('a','arrowleft'))-Number(down('d','arrowright'));
+  const shapes=walkingCollision(),oldX=ride.x,oldZ=ride.z,oldYaw=ride.yaw,wasMoving=ride.moving;
+  const move=advanceHorseRide(ride,{forward,turn},dt,{canMove:(x,z)=>{
+    const pos=ridingBoundary({x,z},ride.polygon),r=ride.radius;
+    return pos.inside&&pos.clearanceM>=Math.max(r,RIDE_RULES.minEdgeClearanceM)&&
+      yardContains(state.parcel,x,z,r)&&!isWalkBlocked(x,z,r,shapes)&&
+      !visiblePieces.some(p=>p!==ride.horse&&partSpec.get(p.partId)?.horseRide&&Math.hypot(x-p.object.position.x,z-p.object.position.z)<r+.65);
+  }});
+  Object.assign(ride,move);
+  ride.distance+=Math.hypot(ride.x-oldX,ride.z-oldZ);
+  ride.horse.object.position.set(ride.x,ride.horse.object.position.y,ride.z);
+  ride.horse.object.rotation.y=ride.yaw;
+  Object.assign(walkPlayer,{x:ride.x,z:ride.z,yaw:ride.yaw+Math.PI});
+  animateYardHorse(ride.horse,ride.moving,ride.distance,partSpec.get(ride.horse.partId).horseRide.stride);
+  gearPose(ride.gear.object,ride.horse);
+  if(forward||turn)horseNotice=null;
+  updateCamera();updateWalkPrompt();
+  if(ride.x!==oldX||ride.z!==oldZ||ride.yaw!==oldYaw||ride.moving!==wasMoving)dirty=true;
+}
+
 function walkingDoors() {
   return placed.filter(piece => piece.partId === 'kb-deur' && doorPivots(piece.object) || piece.object.userData.smallGate);
 }
@@ -688,7 +790,7 @@ function enterWalkMode(inZone=false,fromPortal=false) {
   resetDoorSwings();
   scene.updateMatrixWorld(true);
   const shapes = walkCollisionShapes(currentPieceRecords(), catalogById).concat(activeGateShapes());
-  let spawn = fromPortal&&gateObject&&!isWalkBlocked(YARD_PORTAL.x,YARD_PORTAL.z+1.6,WALK_RADIUS,shapes)?{x:YARD_PORTAL.x,z:YARD_PORTAL.z+1.6,yaw:0}:!inZone&&farmProfile&&!isWalkBlocked(FARM_START.x,FARM_START.z,WALK_RADIUS,shapes)?FARM_START:null;
+  let spawn = horseTrial?{x:.60,z:6.25,yaw:0}:fromPortal&&gateObject&&!isWalkBlocked(YARD_PORTAL.x,YARD_PORTAL.z+1.6,WALK_RADIUS,shapes)?{x:YARD_PORTAL.x,z:YARD_PORTAL.z+1.6,yaw:0}:!inZone&&farmProfile&&!isWalkBlocked(FARM_START.x,FARM_START.z,WALK_RADIUS,shapes)?FARM_START:null;
   if(inZone){
    const z=currentZone();
    for(const [dx,dz] of [[0,9.20],[0,-9.20],[9.2,0],[-9.2,0],[0,0],[3.6,3.6],[-3.6,3.6],[-6,6],[6,6]]){
@@ -724,8 +826,8 @@ function enterWalkMode(inZone=false,fromPortal=false) {
 
   walkPlayer = { ...spawn, pitch: 0 };
   drag = null;
-  walking = true;sitting=null;walkRecords=currentPieceRecords();walkShapeKey=null;
-  if(farmProfile||largeView){updateZoneGrid();if(farmMarker)farmMarker.visible=false;}
+  walking = true;sitting=null;ride=null;horseNotice=null;walkRecords=currentPieceRecords();walkShapeKey=null;
+  updateZoneGrid();if(farmMarker)farmMarker.visible=false;
   walkKeys.clear();
   builderPanel.hidden = true;
   $('.topbar').hidden = true;
@@ -741,9 +843,11 @@ function enterWalkMode(inZone=false,fromPortal=false) {
 
 function exitWalkMode() {
   if (!walking) return;
+  if(ride){switchHorse();return;}
   walking = false;sitting=null;walkRecords=null;walkShapeKey=null;walkShapes=[];
   for(const piece of placed)if(piece.object.userData.erfdier)setPieceTransform(piece.object,piece);
-  if(farmProfile||largeView){updateZoneGrid();if(farmMarker)farmMarker.visible=true;}
+  syncHorseGear();
+  updateZoneGrid();if(farmMarker)farmMarker.visible=true;
   drag = null;
   walkKeys.clear();
   resetDoorSwings();
@@ -792,31 +896,42 @@ function toggleSeat(target=nearbySeat()){
   walkKeys.clear();updateCamera();updateWalkPrompt();dirty=true;
 }
 function useWalkTarget(){
+  if(ride){switchHorse();return;}
   if(nearYardPortal()){$('#walk-erfpoort').click();return;}
   if(sitting)toggleSeat();
   else if(closestWalkDoor())toggleWalkDoor();
+  else if(nearbyHorse())switchHorse();
   else if(nearbySeat())toggleSeat();
   else toggleWalkDoor();
 }
-function nearYardPortal(){return hasPortal&&!sitting&&Math.hypot(walkPlayer.x-YARD_PORTAL.x,walkPlayer.z-YARD_PORTAL.z)<1.02;}
+function nearYardPortal(){return hasPortal&&!sitting&&!ride&&Math.hypot(walkPlayer.x-YARD_PORTAL.x,walkPlayer.z-YARD_PORTAL.z)<1.02;}
 function updateWalkPrompt() {
   const portal=nearYardPortal();
   $('#walk-erfpoort').hidden=!portal;
-  const nearby = sitting||portal?null:closestWalkDoor();
+  const nearby = sitting||portal||ride?null:closestWalkDoor();
+  const horse=nearby||portal||ride?null:nearbyHorse();
+  const horseCheck=horse&&checkHorse(horse);
   const swing = nearby && doorSwings.get(nearby.key);
   const useKey=yardKey('E','A'),look=yardKey('links slepen of ←/→ kijken','rechter stick: kijken');
+  const gateWord=nearby?.partId==='erf-draaipoort'?'Weidepoort':'Deur';
   const hint = portal?'Erfpoort · '+useKey+' om terug te reizen':!nearby ? yardKey('WASD lopen','linker stick: lopen')+' · '+look+' · '+useKey+' bij de deur'
     : swing?.target
-      ? (openDoorKeys.has(nearby.key) ? 'Deur open · '+useKey+' om te sluiten' : 'Deur opent…')
-      : 'Deur dicht · '+useKey+' om te openen';
+      ? (openDoorKeys.has(nearby.key) ? gateWord+' open · '+useKey+' om te sluiten' : gateWord+' opent…')
+      : gateWord+' dicht · '+useKey+' om te openen';
   const doorButton=$('#walk-door');
   doorButton.hidden=!nearby;
   if(nearby){
-    const what=farmProfile?(nearby.x>0?'schuurdeur':'voordeur'):'deur';
+    const what=nearby.partId==='erf-draaipoort'?'weidepoort':farmProfile?(nearby.x>0?'schuurdeur':'voordeur'):'deur';
     const label=(swing?.target?'Sluit ':'Open ')+what+' · '+useKey;
     if(doorButton.textContent!==label)doorButton.textContent=label;
   }
-  const seatButton=$('#walk-seat'),seat=nearbySeat();
+  const horseButton=$('#walk-horse');
+  horseButton.hidden=!ride&&!horseCheck?.allowed;
+  if(ride||horseCheck?.allowed){
+    const label=(ride?'Stap af':'Stap op')+' · '+useKey;
+    if(horseButton.textContent!==label)horseButton.textContent=label;
+  }
+  const seatButton=$('#walk-seat'),seat=ride||horse?null:nearbySeat();
   seatButton.hidden=!seat||!!nearby;
   const seatLabel=(sitting?'Sta op · ':'Ga zitten · ')+useKey;
   if(seatButton.textContent!==seatLabel)seatButton.textContent=seatLabel;
@@ -835,14 +950,25 @@ function updateWalkPrompt() {
     if(motionButton.getAttribute('aria-pressed')!==String(enabled))motionButton.setAttribute('aria-pressed',String(enabled));
   }
   const {x,z}=walkPlayer;
-  if(farmProfile||gateObject){canvas.dataset.walkX=x.toFixed(3);canvas.dataset.walkZ=z.toFixed(3);}
+  if(farmProfile||gateObject||horseTrial){canvas.dataset.walkX=x.toFixed(3);canvas.dataset.walkZ=z.toFixed(3);}
   const sector=zoneAt(state.parcel,x,z);
   if(farmProfile||largeView)canvas.dataset.walkZone=sector?.id??'';
   const place=farmProfile?(sector&&sector.id!=='poortvak'?sector.label:z>3.1?'Weides':z<-3.94&&x<-3.65?'Woonhuis':z<-3.94&&x>3.65?'Schuur':'Binnenplaats'):'';
-  const display = sitting?'Je zit · '+look+' · '+useKey+' om op te staan':(place?place+' · ':'')+(nearby ? hint + ' · '+look : hint);
+  if(horseNotice&&!horse&&!ride)horseNotice=null;
+  const walkTitle=$('#walk-hud strong .ss-icon-label'),title=ride?'Paardrijden':'Rondlopen';
+  if(walkTitle.textContent!==title){walkTitle.textContent=title;$('#walk-hud').setAttribute('aria-label',title);}
+  if(canvas.dataset.riding!==(ride?.horse.partId??''))canvas.dataset.riding=ride?.horse.partId??'';
+  const walkingHint=(place?place+' · ':'')+hint+(nearby?' · '+look:'');
+  let display=walkingHint;
+  if(sitting)display='Je zit · '+look+' · '+useKey+' om op te staan';
+  if(horse)display=partSpec.get(horse.partId).label+' · '+(horseCheck.allowed
+    ?useKey+' om op te stappen':HORSE_HINT[horseCheck.reason]??'Hier kun je nog niet opstappen.');
+  if(ride)display=yardKey('WASD of pijltjes: stapvoets rijden','Linker stick: stapvoets rijden')
+    +' · Laat los om stil te staan · '+useKey+': afstappen';
+  if(horseNotice)display=horseNotice;
   const status = $('#walk-status');
   if (status.textContent !== display) status.textContent = display;
-  const exit=$('#walk-exit'),exitText='Terug naar bouwen · '+yardKey('Esc','B');
+  const exit=$('#walk-exit'),exitText=(ride?'Afstappen · ':'Terug naar bouwen · ')+yardKey('Esc','B');
   if(exit.textContent!==exitText)exit.textContent=exitText;
 }
 
@@ -885,6 +1011,7 @@ function canWalkTo(x, z, shapes) {
 }
 
 function updateWalkMode(dt,pad=null) {
+  if(ride){updateRide(dt,pad);return;}
   const left = walkKeys.has('arrowleft'), right = walkKeys.has('arrowright');
   walkPlayer.yaw += ((left ? 1 : 0) - (right ? 1 : 0) - (pad?.lookX??0)) * WALK_TURN_SPEED * dt;
   walkPlayer.pitch=Math.max(-.65,Math.min(.65,walkPlayer.pitch-(pad?.lookY??0)*1.58*dt));
@@ -1120,6 +1247,10 @@ async function modelFor(id) {
     try{const model=await makeYardAnimal(part,high);if(part.meshScaleX)model.scale.x=part.meshScaleX;return model;}
     catch(e){if(!high)throw e;return makeYardAnimal(part);}
   }
+  if(part?.id==='erf-draaipoort'){
+    const leaf=await nativePiece(part.modelPath),pivot=new T.Group();
+    pivot.add(leaf);pivot.userData.smallGate=fraction=>leaf.rotation.y=fraction*Math.PI*.5;return pivot;
+  }
   if(part?.modelPath){const model=await nativePiece(rendererMode==='webgl2'&&part.fullPath&&part.id.startsWith('fabriek.')?part.fullPath:part.modelPath);if(part.meshScaleX)model.scale.x=part.meshScaleX;return model;}
 
   const meta = catalogById.get(id);
@@ -1187,6 +1318,7 @@ function tintPreview(valid) {
   dirty = true;
 }
 
+function horseInputFits(spec,horse){return horse&&partSpec.get(horse.partId)?.horseRide.size===spec.horseGear?.size;}
 function placePreviewAt(ix, iz) {
   if (!previewObject || !activeId) return;
   previewSpot = { ix, iz };
@@ -1195,11 +1327,16 @@ function placePreviewAt(ix, iz) {
     key: moveKey || 'preview',
     partId: activeId, version: spec.version, ix, iz, turn: activeTurn
   };
+  if(spec.horseGear)previewObject.scale.setScalar(1);
   setPieceTransform(previewObject, candidate);
   previewObject.visible = true;
   const issue=buildIssue(candidate,moveKey)||
     (!moveKey && placed.length+retainedPieces.length >=limitNow()?'Je bouwplaats is vol.':null);
   tintPreview(!issue);
+  const horse=spec.horseGear&&placed.find(p=>p.ix===ix&&p.iz===iz&&partSpec.get(p.partId)?.horseRide);
+  if(!issue&&horseInputFits(spec,horse)){
+    gearPose(previewObject,horse);showBuildFeedback('Past op de rug. Klik om vast te maken.','yes');return;
+  }
   showBuildFeedback(issue?`Past niet. ${issue}`:yardKey('Past hier. Klik om neer te zetten.','Past hier. Druk op A om neer te zetten.'),issue?'no':'yes');
 }
 
@@ -1214,8 +1351,7 @@ function updatePreviewFromEvent(event) {
   camera.updateMatrixWorld(true);
   scene.updateMatrixWorld(true);
   raycaster.setFromCamera(pointer, camera);
-  const ground=raycaster.ray.intersectPlane(groundPlane,groundPoint);
-  const spot=ground&&zoneSnap(state.parcel,ground.x,ground.z);
+  const spot=previewGroundOrHorse();
   if(!spot){previewObject.visible=false;previewSpot=null;dirty=true;showBuildFeedback('Past niet. Kies een plek binnen een open bouwvak.','no');return;}
   placePreviewAt(spot.ix,spot.iz);
 }
@@ -1448,6 +1584,15 @@ function aimAtPointer(event) {
   raycaster.setFromCamera(pointer, camera);
 
 }
+function previewGroundOrHorse(){
+  if(partSpec.get(activeId)?.horseGear){
+    const first=pickPiece(),horse=visiblePieces.find(p=>p.key===first&&p.object.visible&&
+      (partSpec.get(p.partId)?.horseRide||partSpec.get(p.partId)?.horseGear));
+    if(horse)return {ix:horse.ix,iz:horse.iz};
+  }
+  const ground=raycaster.ray.intersectPlane(groundPlane,groundPoint);
+  return ground&&zoneSnap(state.parcel,ground.x,ground.z);
+}
 function pickPiece() {
   return socketKeyFromHit(raycaster.intersectObjects(visiblePieces.map(p => p.object),true)[0]);
 }
@@ -1489,15 +1634,19 @@ async function pickOrPlace(event) {
     }
   }
 
-  const ground=raycaster.ray.intersectPlane(groundPlane,groundPoint);
-  if(!ground||!activeId){selectedKey=null;hoverKey=null;renderUI();return;}
-  const spot=zoneSnap(state.parcel,ground.x,ground.z);
+  const spot=previewGroundOrHorse();
   if(!spot){showBuildFeedback('Past niet. Kies een plek binnen een open bouwvak.','no');return;}
   await placeAt(spot.ix,spot.iz);
 }
 
 function updateCamera() {
   if (walking) {
+    if(ride){
+      const dx=Math.sin(ride.yaw),dz=Math.cos(ride.yaw),height=partSpec.get(ride.horse.partId).horseRide.anchor[1];
+      camera.position.set(ride.x-dx*3.1-dz*.43,height+1.05,ride.z-dz*3.1+dx*.43);
+      camera.lookAt(ride.x+dx*1.3,height-.24,ride.z+dz*1.3);
+      return;
+    }
     camera.position.set(walkPlayer.x, sitting?sitting.target.pose.eye:1.62, walkPlayer.z);
     camera.rotation.order = 'YXZ';
     camera.rotation.set(walkPlayer.pitch, walkPlayer.yaw, 0);
@@ -1557,7 +1706,7 @@ function wireRendererComparison(preferred) {
   sun.position.set(-11, 20, 7);
   scene.add(sky, sun);
   const realGrid = new T.Group();
-  if(farmProfile)farmGrid=realGrid;
+  farmGrid=realGrid;
   const geometry = new T.PlaneGeometry(1, 1);
   const material = new T.MeshBasicMaterial({color: 0xb6a98d, side: T.DoubleSide});
   for (const [a, , c] of grid.userData.groundFaces) {
@@ -1749,7 +1898,9 @@ function drawLoop() {
       dierTime=now/1000;
       if(!piece.object.userData.erfdier)continue;
       if(walking&&Math.hypot(walkPlayer.x-piece.x,walkPlayer.z-piece.z)>22)continue;
-      active=animateYardAnimal(piece,dierTime)||active;
+      if(partSpec.get(piece.partId)?.horseRide){
+        if(!ride||ride.horse!==piece)active=animateYardHorse(piece,false,0,1,dierTime)||active;
+      }else active=animateYardAnimal(piece,dierTime)||active;
     }
     if(motionAllowed())active=animateSmallKit(visiblePieces.filter(p=>Math.hypot(walkPlayer.x-p.x,walkPlayer.z-p.z)<15),now/1000,(x,z)=>isWalkBlocked(x,z,.035,walkingCollision()))||active;
     dirty=dirty||active;
@@ -1776,6 +1927,7 @@ for (const answer of document.querySelectorAll('[data-answer]')) {
   });
 }
 
+$('#walk-horse').addEventListener('click',()=>{if(walking){switchHorse();canvas.focus({preventScroll:true});}});
 $('#walk-seat').addEventListener('click',()=>{if(walking){toggleSeat();canvas.focus({preventScroll:true});}});
 $('#walk-weather').addEventListener('click',()=>{
   if(!farmProfile)return;
@@ -1866,7 +2018,7 @@ function bindCanvasInput() {
   });
   canvas.addEventListener('pointermove', event => {
     if (walking) {
-      if (!drag || drag.pointerId !== event.pointerId) return;
+      if (ride||!drag || drag.pointerId !== event.pointerId) return;
       walkPlayer.yaw -= (event.clientX - drag.lastX) * 0.006;
       walkPlayer.pitch = Math.max(-0.65, Math.min(0.65, walkPlayer.pitch - (event.clientY - drag.lastY) * 0.004));
       drag.lastX = event.clientX;
@@ -1895,7 +2047,7 @@ function bindCanvasInput() {
     if (!drag || drag.pointerId !== event.pointerId) return;
     const moved = drag.moved;
     drag = null;
-    if(walking&&!sitting&&!moved){
+    if(walking&&!sitting&&!ride&&!moved){
       const eligible=closestWalkDoor();
       if(eligible){
         const rect=canvas.getBoundingClientRect();
@@ -1971,8 +2123,8 @@ function showEntryGate(obj){
   gateObject=obj;scene.add(obj);walkShapeKey=null;dirty=true;
 }
 async function initializeGatePicker(){
-  if(schoolYard&&!onlineDemo||showcase){
-   if((pilot||showcase)&&state.parcel.entryGateId)try{showEntryGate(await loadEntryGate(state.parcel.entryGateId));renderUI();}catch{}
+  if(schoolYard&&!onlineDemo||showcase||horseTrial){
+   if((pilot||showcase||horseTrial)&&state.parcel.entryGateId)try{showEntryGate(await loadEntryGate(state.parcel.entryGateId));renderUI();}catch{}
    return;
   }
   const read=()=>({id:state.parcel.entryGateId,balance:state.balance});
@@ -2002,7 +2154,7 @@ async function boot() {
       catalogById.set(part.id, {
         id: part.id, name: part.label, version: part.version,
         bounds: part.bounds, sockets: part.sockets || {},
-        preview: catalogById.get(part.id)?.preview,
+        preview: part.thumbnail??catalogById.get(part.id)?.preview,
         variants: { lite: { path: part.modelPath } }
       });
       continue;
@@ -2019,14 +2171,14 @@ async function boot() {
     }
   }
   if(farmProfile){farmSkies=mountFarmLandscape(T,scene);wireRendererComparison('webgl2');}
-  else if(hasPortal){mountFarmLandscape(T,scene);}
+  else if(hasPortal||horseTrial){mountFarmLandscape(T,scene);}
   await restorePlaced();
   if(farmProfile||largeView){mountExtension();}
   if(farmProfile)canvas.dataset.animalDetail=placed.filter(p=>p.object.userData.erfdier?.detail==='full').length;
   renderUI();
   setStatus(schoolYard?'Je eigen schoolkavel is geladen.':retainedPieces.length ? 'Kavel geladen. Sommige bewaarde delen zijn niet zichtbaar maar blijven bewaard.' : 'Kavel geladen. Je tegoed, voorraad en huis worden alleen lokaal bewaard.');
   resize();
-  if (!farmProfile) { if (schoolYard||localLarge||firstPlay||hasPortal) wireRendererComparison('webgl2'); else if (localComparisonEnabled(location)) wireRendererComparison(); }
+  if (!farmProfile) { if (schoolYard||localLarge||firstPlay||hasPortal||horseTrial) wireRendererComparison('webgl2'); else if (localComparisonEnabled(location)) wireRendererComparison(); }
   await initializeGatePicker();
   if(pilot){
    $('#class-yard-tools').hidden=false;
@@ -2044,6 +2196,13 @@ async function boot() {
    $('#back-link').href=showcase?'/':onlineDemo?'/demo/':'/school/klaswijk.html';$('#back-link').textContent=onlineDemo?'← Terug naar testplein':'← Terug naar de Klaswijk';
   }
 
+  if(horseTrial){
+   $('#back-link').href='/';$('#back-link').textContent='← Terug naar start';
+   $('#class-yard-tools').hidden=false;$('#class-yard-tools > a').hidden=true;$('#class-yard-share').hidden=true;
+   $('#reset').hidden=true;
+   $('#class-yard-feedback').textContent='Paardenweide · Open de weidepoort, loop naar binnen en sluit de poort. Met een passend zadel kun je opstappen.';
+   setStatus('Dit is een oefenerf. Wijzigingen blijven alleen in dit tabblad.');
+  }
   if(showcase){
    $('#back-link').href='/';$('#back-link').textContent='← Terug naar start';
    $('#class-yard-tools').hidden=false;$('#class-yard-tools > a').hidden=true;$('#class-yard-share').hidden=true;

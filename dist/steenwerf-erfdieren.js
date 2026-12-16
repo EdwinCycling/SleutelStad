@@ -104,3 +104,15 @@ export function animateSmallKit(pieces,t,blocked=()=>false){
  }
  return changed;
 }
+
+
+// The horse's transform belongs to its yard cell or to the rider. Only its
+// skeleton moves here, so idle and grazing can't lead it through a fence.
+export function animateYardHorse(piece,moving,distance,stride,ambientTime=null){
+ const a=piece.object.userData.erfdier;
+ if(!a)return false;
+ const clip=moving&&a.walk?a.walk:(ambientTime!==null&&(ambientTime+piece.ix*.79)%14>8?a.feed:a.idle??a.feed);
+ const time=moving&&a.walk?distance/Math.max(.15,stride)*clip.getClip().duration:ambientTime??0;
+ sample(a,clip,time);
+ return true;
+}

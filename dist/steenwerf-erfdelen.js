@@ -1,4 +1,5 @@
 import {SMALL_FARM_PARTS} from './steenwerf-kleine-dieren.js';
+import {HORSE_PARTS} from './steenwerf-paarden-data.js';
 // Pinned assets from the existing animal-yard and weidedieren source manifests.
 export const FARM_PARTS = [
  {
@@ -465,5 +466,5 @@ export const FARM_PARTS = [
    ]
   }
  },
- ...SMALL_FARM_PARTS
+ ...SMALL_FARM_PARTS, ...HORSE_PARTS
 ];

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { access, readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import {
-  PARTS, HOME_LAYOUT, SHED_LAYOUT, ROOM_ROOF, hasRoomRoofSupports, STARTER_STOCK, STARTING_BALANCE, QUEST_REWARD,
+  PARTS, HOME_LAYOUT, SHED_LAYOUT, ROOM_ROOF, hasRoomRoofSupports, STARTER_STOCK, STARTING_BALANCE, QUEST_REWARD, LOCAL_TEST_DUKATEN,
   PARCEL, KORENBLOEM_ASSETS, BUILD_ZONE_HALF,
   captureBuildSnapshot, restoreBuildSnapshot,
   initialState, restoreState, grantLocalTestDukaten, awardQuest, awardCityQuest, buyPart, canPlace, STORAGE_KEY,
@@ -270,7 +270,7 @@ test('een kamer sluit rondom en is met gekochte onderdelen te bouwen', () => {
   }
 
   assert.equal(placed.length, 12);
-  assert.equal(state.balance, 462);
+  assert.equal(state.balance, STARTING_BALANCE + LOCAL_TEST_DUKATEN - 46);
   const restored = restoreState(JSON.parse(JSON.stringify(state)));
   assert.deepEqual(restored.pieces.map(({key, partId, version, ix, iz, turn}) => ({key, partId, version, ix, iz, turn})), placed);
   assert.deepEqual(restored.stock, state.stock);

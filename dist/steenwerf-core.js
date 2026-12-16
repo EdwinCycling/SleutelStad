@@ -30,7 +30,7 @@ export const STARTING_BALANCE = 8;
 export const QUEST_REWARD = 36;
 export const QUEST_ANSWER = 36;
 export const CITY_QUEST_REWARD = 12;
-export const LOCAL_TEST_DUKATEN = 500;
+export const LOCAL_TEST_DUKATEN = 650;
 const isLocalTest = host => ['localhost', '127.0.0.1', '::1', '[::1]'].includes(host);
 export function grantLocalTestDukaten(state, host) {
   if (!isLocalTest(host) || state.testDukatenGranted) return false;
@@ -379,8 +379,9 @@ export function walkCollisionShapes(placed, catalogById, openDoors = new Set()) 
       }
       continue;
     }
-    if(spec.smallGate && openDoors?.has(piece.key)){
-      for(const mid of [-.57,.57]){
+    if((spec.smallGate||spec.id==='erf-draaipoort') && openDoors?.has(piece.key)){
+      const offsets=spec.smallGate?[-.57,.57]:[0,1.14];
+      for(const mid of offsets){
         const bounds=worldBox(piece,{...item,bounds:{min:[mid-.035,0,-.045],max:[mid+.035,.56,.045]}});
         shapes.push({key:piece.key,partId:piece.partId,kind:'door-frame',minX:bounds.minX,maxX:bounds.maxX,minZ:bounds.minZ,maxZ:bounds.maxZ});
       }
@@ -530,6 +531,12 @@ export function placementIssue(candidate, placed, catalogById,parcel=PARCEL) {
     }
     if (spec.layer === otherSpec.layer && !['roof','fence'].includes(spec.layer) &&
         candidate.ix === other.ix && candidate.iz === other.iz) return `Hier staat al: ${otherSpec.label}.`;
+
+    const gear=spec.horseGear??otherSpec.horseGear,horse=spec.horseRide??otherSpec.horseRide;
+    if(gear&&horse&&candidate.ix===other.ix&&candidate.iz===other.iz){
+      if(gear.size!==horse.size)return 'Kies voor dit dier een zadel of dekje in de juiste maat.';
+      continue; // Fitting is a saved grid relationship, not a second stored object position.
+    }
 
     // Vloeren mogen onder muren, deuren en ramen liggen.
     if ((spec.layer === 'floor') !== (otherSpec.layer === 'floor')) continue;

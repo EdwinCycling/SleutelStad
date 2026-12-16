@@ -150,10 +150,11 @@ export function partCard(part, {
   article.className = 'ss-part-card';
   const preview = document.createElement('div');
   preview.className = 'ss-part-preview';
-  if (meta?.preview) {
+  const previewAsset=meta?.preview??part.thumbnail;
+  if (previewAsset) {
     const image = document.createElement('img');
-    image.src = new URL(`../${meta.preview}`, import.meta.url).href;
-    image.alt = `Miniatuur van ${meta.name || part.label}`;
+    image.src = new URL(`../${previewAsset}`, import.meta.url).href;
+    image.alt = `Miniatuur van ${meta?.name || part.label}`;
     image.loading = 'lazy';
     preview.append(image);
   } else {

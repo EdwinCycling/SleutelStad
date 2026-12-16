@@ -1,0 +1,258 @@
+[
+  {
+    "id": "paard-fries",
+    "label": "Fries paard • zwart",
+    "version": "1.0.0",
+    "category": "Kinderboerderij/Dieren",
+    "file": "paard-fries.glb",
+    "units": "m",
+    "origin": "ground centre; front +Z, up +Y",
+    "sizeXYZ": [
+      0.7081,
+      2.266,
+      2.6265
+    ],
+    "triangles": 75772,
+    "sha256": "95740741547e05f340a33540418e9a701e09f76e1a991ee9b403907055d34783",
+    "bytes": 3574408,
+    "animations": [
+      "Idle",
+      "Walk",
+      "Graze"
+    ],
+    "connectors": [
+      {
+        "kind": "rug-paard",
+        "position": [
+          0,
+          1.5,
+          0
+        ]
+      }
+    ],
+    "strideMeters": 0.99,
+    "thumbnail": "paard-fries.webp"
+  },
+  {
+    "id": "paard-haflinger",
+    "label": "Haflinger • vos met bles",
+    "version": "1.0.0",
+    "category": "Kinderboerderij/Dieren",
+    "file": "paard-haflinger.glb",
+    "units": "m",
+    "origin": "ground centre; front +Z, up +Y",
+    "sizeXYZ": [
+      0.6808,
+      2.0019,
+      2.4212
+    ],
+    "triangles": 72828,
+    "sha256": "5eab93b8f72e4ab6a472a633edf5fbe58dd10641b69ae6d990cb25a6bd93f0a5",
+    "bytes": 3441540,
+    "animations": [
+      "Idle",
+      "Walk",
+      "Graze"
+    ],
+    "connectors": [
+      {
+        "kind": "rug-paard",
+        "position": [
+          0,
+          1.38,
+          0
+        ]
+      }
+    ],
+    "strideMeters": 0.9108,
+    "thumbnail": "paard-haflinger.webp"
+  },
+  {
+    "id": "pony-shetland",
+    "label": "Shetlander • vos",
+    "version": "1.0.0",
+    "category": "Kinderboerderij/Dieren",
+    "file": "pony-shetland.glb",
+    "units": "m",
+    "origin": "ground centre; front +Z, up +Y",
+    "sizeXYZ": [
+      0.5266,
+      1.2989,
+      1.6723
+    ],
+    "triangles": 72828,
+    "sha256": "ab531b2da2f33c600cabd89acc347b4be00b3e4c4bf3e0fe1a94e1358c859b2d",
+    "bytes": 3441540,
+    "animations": [
+      "Idle",
+      "Walk",
+      "Graze"
+    ],
+    "connectors": [
+      {
+        "kind": "rug-pony",
+        "position": [
+          0,
+          0.8788,
+          0
+        ]
+      }
+    ],
+    "strideMeters": 0.6692,
+    "thumbnail": "pony-shetland.webp"
+  },
+  {
+    "id": "pony-bont",
+    "label": "Shetlander • zwartbont",
+    "version": "1.0.0",
+    "category": "Kinderboerderij/Dieren",
+    "file": "pony-bont.glb",
+    "units": "m",
+    "origin": "ground centre; front +Z, up +Y",
+    "sizeXYZ": [
+      0.5266,
+      1.2989,
+      1.6723
+    ],
+    "triangles": 72828,
+    "sha256": "45b07126b7502e1a2923b6fe71f003b98668fb705b83d534fab5249efaf82092",
+    "bytes": 3441580,
+    "animations": [
+      "Idle",
+      "Walk",
+      "Graze"
+    ],
+    "connectors": [
+      {
+        "kind": "rug-pony",
+        "position": [
+          0,
+          0.8788,
+          0
+        ]
+      }
+    ],
+    "strideMeters": 0.6692,
+    "thumbnail": "pony-bont.webp"
+  },
+  {
+    "id": "zadel-paard",
+    "label": "Paardenzadel",
+    "version": "1.0.0",
+    "category": "Kinderboerderij/Ruitersport",
+    "file": "zadel-paard.glb",
+    "units": "m",
+    "origin": "back anchor; front +Z, up +Y",
+    "sizeXYZ": [
+      0.823,
+      0.7123,
+      0.5449
+    ],
+    "triangles": 3124,
+    "sha256": "f20de1e61c3caa4c675ba8c1d5d5997a615d89c45f96953e07f5189acd8517b1",
+    "bytes": 74956,
+    "animations": [],
+    "connectors": [
+      {
+        "kind": "rug-paard",
+        "position": [
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "strideMeters": 0,
+    "thumbnail": "zadel-paard.webp"
+  },
+  {
+    "id": "zadel-pony",
+    "label": "Ponyzadel",
+    "version": "1.0.0",
+    "category": "Kinderboerderij/Ruitersport",
+    "file": "zadel-pony.glb",
+    "units": "m",
+    "origin": "back anchor; front +Z, up +Y",
+    "sizeXYZ": [
+      0.614,
+      0.4701,
+      0.346
+    ],
+    "triangles": 3124,
+    "sha256": "c42c17f7866728f0c6a47d5df1cd757cd02ea22a140a09c186b7d940043a5354",
+    "bytes": 74960,
+    "animations": [],
+    "connectors": [
+      {
+        "kind": "rug-pony",
+        "position": [
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "strideMeters": 0,
+    "thumbnail": "zadel-pony.webp"
+  },
+  {
+    "id": "dekje-paard",
+    "label": "Paardendekje",
+    "version": "1.0.0",
+    "category": "Kinderboerderij/Ruitersport",
+    "file": "dekje-paard.glb",
+    "units": "m",
+    "origin": "back anchor; front +Z, up +Y",
+    "sizeXYZ": [
+      0.74,
+      0.336,
+      0.68
+    ],
+    "triangles": 2400,
+    "sha256": "bff1359ab67375c59b405c0f3aca10d8b7a7c0468ea9ab9a9e6f646f7a48edda",
+    "bytes": 45376,
+    "animations": [],
+    "connectors": [
+      {
+        "kind": "rug-paard",
+        "position": [
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "strideMeters": 0,
+    "thumbnail": "dekje-paard.webp"
+  },
+  {
+    "id": "dekje-pony",
+    "label": "Ponydekje",
+    "version": "1.0.0",
+    "category": "Kinderboerderij/Ruitersport",
+    "file": "dekje-pony.glb",
+    "units": "m",
+    "origin": "back anchor; front +Z, up +Y",
+    "sizeXYZ": [
+      0.552,
+      0.2218,
+      0.4318
+    ],
+    "triangles": 2400,
+    "sha256": "e92fb0e820e010ffcfc7306fbadce8ce983a60b14d60000d400eaf2550502cf3",
+    "bytes": 45380,
+    "animations": [],
+    "connectors": [
+      {
+        "kind": "rug-pony",
+        "position": [
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "strideMeters": 0,
+    "thumbnail": "dekje-pony.webp"
+  }
+]
