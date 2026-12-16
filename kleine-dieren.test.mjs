@@ -42,3 +42,11 @@ test('De Kleine Weide gebruikt alle 13 bouwstenen als echte plaatsingen',async()
  assert(PARTS.filter(p=>p.id.startsWith('klein.')).every(p=>used.has(p.id)));
  assert(state.parcel.entryGateId);
 });
+
+test('De Kleine Weide is vanaf de startpagina bereikbaar en de 3D-bouwpagina importeert haar recept',async()=>{
+ const landing=await readFile(new URL('index.html',root),'utf8');
+ const scene=await readFile(new URL('steenwerf.js',root),'utf8');
+ assert.match(landing,/href="\.\/steenwerf\.html\?dieren=1"/);
+ assert.match(scene,/import \{makeSmallFarmShowcase\} from '\.\/steenwerf-kleine-proef\.js'/);
+ assert.match(scene,/showcase\?makeSmallFarmShowcase\(\)/);
+});

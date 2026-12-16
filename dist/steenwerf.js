@@ -16,6 +16,7 @@ import { summarizeFrameTimes } from './steenwerf-frame-times.js';
 import { WALL_FINISHES, canFinishWall, savedWallFinish } from './steenwerf-finish.js';
 import { decorateInteriorWall } from './steenwerf-wall-visual.js';
 import { canOpenDevPrototypes } from './route-guidance.js';
+import {makeSmallFarmShowcase} from './steenwerf-kleine-proef.js';
 import { catalog } from './catalogus-data.js';
 import {
   PARTS, CELL, GRID_LIMIT, BUILD_ZONE_HALF, placementLimit, schoolPlacementLimit, PARCEL, KORENBLOEM_ASSETS, STORAGE_KEY, STARTER_STOCK, HOME_LAYOUT, ROOM_ROOF, hasRoomRoofSupports,
