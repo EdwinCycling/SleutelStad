@@ -379,6 +379,13 @@ export function walkCollisionShapes(placed, catalogById, openDoors = new Set()) 
       }
       continue;
     }
+    if(spec.smallGate && openDoors?.has(piece.key)){
+      for(const mid of [-.57,.57]){
+        const bounds=worldBox(piece,{...item,bounds:{min:[mid-.035,0,-.045],max:[mid+.035,.56,.045]}});
+        shapes.push({key:piece.key,partId:piece.partId,kind:'door-frame',minX:bounds.minX,maxX:bounds.maxX,minZ:bounds.minZ,maxZ:bounds.maxZ});
+      }
+      continue;
+    }
     // Other door records have no verified swing pivots; keep their full bounds solid.
     const bounds = worldBox(piece, spec.walkBounds?{...item,bounds:spec.walkBounds}:item);
     if (!bounds) continue;

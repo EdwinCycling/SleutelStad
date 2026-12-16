@@ -20,17 +20,23 @@ export async function makeYardAnimal(part, high=false){
   if(travel)for(let i=2;i<travel.values.length;i+=3)travel.values[i]=0;
  }
  const mixer=new AnimationMixer(scene);
- const walk=animations.find(a=>a.name==='Walk')??(part.activity==='Stap'?clip:null);
+ if(part.smallGate){
+  const action=mixer.clipAction(clip).play();
+  scene.userData.smallGate=fraction=>{action.time=Math.max(0,Math.min(.99999,fraction))*clip.duration;mixer.update(0);};
+  scene.userData.smallGate(0);
+  return scene;
+ }
+ const walk=animations.find(a=>a.name==='Walk'||a.name==='Hop')??(part.activity==='Stap'?clip:null);
  if(walk)mixer.clipAction(walk).setEffectiveWeight(walk===clip?1:0).play();
  mixer.clipAction(clip).play();
  const idle=animations.find(a=>a.name==='Idle');
  if(idle)mixer.clipAction(idle).setEffectiveWeight(0).play();
- scene.userData.erfdier={detail:high&&part.fullPath?'full':'lite',mixer,duration:clip.duration,feed:mixer.clipAction(clip),idle:idle?mixer.clipAction(idle):null,walk:walk?mixer.clipAction(walk):null};
+ scene.userData.erfdier={small:part.smallAnimal===true,wheel:part.smallWheel===true,stride:part.smallStride,speed:part.smallSpeed,detail:high&&part.fullPath?'full':'lite',mixer,duration:clip.duration,feed:mixer.clipAction(clip),idle:idle?mixer.clipAction(idle):null,walk:walk?mixer.clipAction(walk):null};
  return scene;
 }
 export function animateYardAnimal(piece,t){
  const a=piece.object.userData.erfdier;
- if(!a)return false;
+ if(!a||a.small||a.wheel)return false;
  const route=a.walk?farmAnimalRoute(piece):null;
  if(route){
   const pose=farmAnimalPose(route,t);
@@ -51,4 +57,50 @@ export function animateYardAnimal(piece,t){
  a.idle?.setEffectiveWeight(1-weight);
  a.mixer.setTime((t+phase*a.duration)*(1+phase*.10));
  return true;
+}
+
+
+const smallKey=piece=>piece.ix+':'+piece.iz;
+const actions=a=>new Set([a.feed,a.idle,a.walk]);
+function sample(a,selected,time){
+ for(const action of actions(a))if(action)action.setEffectiveWeight(action===selected?1:0);
+ selected.time=time%selected.getClip().duration;
+ a.mixer.update(0);
+}
+
+// Calm, short movements are anchored to the placed cell. Full walks around
+// paddocks remain authored paths; these animals never seek across the plot.
+export function animateSmallKit(pieces,t,blocked=()=>false){
+ const wheels=new Map(),mice=new Map();
+ for(const p of pieces){
+  if(p.partId==='klein.loopwiel')wheels.set(smallKey(p),p);
+  if(p.partId==='klein.muis')mice.set(smallKey(p),p);
+ }
+ let changed=false;
+ for(const p of pieces){
+  const a=p.object.userData.erfdier;if(!a?.small&&!a?.wheel)continue;
+  const k=smallKey(p),phase=((p.ix*17+p.iz*11)%16+16)%16,run=(t+phase)%9<4.2;
+  if(a.wheel){
+   sample(a,a.feed,mice.has(k)&&run?(t+phase)*.30:0);changed=true;continue;
+  }
+  const w=p.partId==='klein.muis'?wheels.get(k):null;
+  if(w&&run&&a.walk){
+   p.object.position.set(w.x,.04,w.z);
+   p.object.rotation.y=(w.turn-1)*Math.PI/2;
+   sample(a,a.walk,(t+phase)*3);changed=true;continue;
+  }
+  const cycle=(t+phase)%9,r=.16,angle=(p.turn??0)*Math.PI/2;
+  const motion=cycle>=1&&cycle<7&&a.walk?Math.min(r,(cycle-1)*a.speed):0;
+  let x=p.x+Math.sin(angle)*motion,z=p.z+Math.cos(angle)*motion;
+  if(w){x=p.x+.22*Math.cos(angle);z=p.z-.22*Math.sin(angle);}
+  if(blocked(x,z,p)){x=p.x;z=p.z;}
+  const dx=x-p.object.position.x,dz=z-p.object.position.z,step=Math.hypot(dx,dz);
+  // Stay at the current tested pose if there is an obstruction; do not jump across it.
+  if(!w&&step>.045){p.object.rotation.y=Math.atan2(dx,dz);const speed=a.speed/18;if(!blocked(p.object.position.x+dx/step*speed,p.object.position.z+dz/step*speed,p)){
+   p.object.position.x+=dx/step*speed;p.object.position.z+=dz/step*speed;sample(a,a.walk,t);changed=true;continue;
+  }}
+  p.object.position.set(x,0,z);p.object.rotation.y=angle;
+  sample(a,(!w&&step>.001&&a.walk)?a.walk:a.idle??a.feed,t);changed=true;
+ }
+ return changed;
 }

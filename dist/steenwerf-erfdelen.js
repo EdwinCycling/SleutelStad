@@ -1,3 +1,4 @@
+import {SMALL_FARM_PARTS} from './steenwerf-kleine-dieren.js';
 // Pinned assets from the existing animal-yard and weidedieren source manifests.
 export const FARM_PARTS = [
  {
@@ -463,5 +464,6 @@ export const FARM_PARTS = [
     2.4
    ]
   }
- }
+ },
+ ...SMALL_FARM_PARTS
 ];

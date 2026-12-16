@@ -1,0 +1,1173 @@
+{
+  "items": [
+    {
+      "id": "klein.cavia",
+      "name": "Driekleurcavia",
+      "category": "Kinderboerderij",
+      "family": "dieren",
+      "version": "1.0.0",
+      "source": "Kinderboerderij.blend",
+      "script": "tooling/knaagdieren/index.py",
+      "origin": "ground centre; front +Z, up +Y",
+      "preview": "catalogus/knaagdieren/cavia.webp",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "units": "m",
+      "up": "+Y",
+      "front": "+Z",
+      "sockets": {},
+      "bounds": {
+        "size": [
+          0.1127,
+          0.1092,
+          0.2581
+        ],
+        "min": [
+          -0.05635,
+          0,
+          -0.12905
+        ],
+        "max": [
+          0.05635,
+          0.1092,
+          0.12905
+        ]
+      },
+      "collision": {
+        "type": "geen spelersbotsing"
+      },
+      "variants": {
+        "full": {
+          "path": "models/knaagdieren/cavia.glb",
+          "bytes": 1285484,
+          "triangles": 19792,
+          "sha256": "b0ee7067ee3356b801ce83848808f86d7607faf2105fec7328c828555e9dcba1",
+          "bounds": {
+            "size": [
+              0.1127,
+              0.1092,
+              0.2581
+            ],
+            "min": [
+              -0.05635,
+              0,
+              -0.12905
+            ],
+            "max": [
+              0.05635,
+              0.1092,
+              0.12905
+            ]
+          }
+        }
+      },
+      "materials": [
+        "Roze neus",
+        "Snuitlijntje",
+        "Fluweel • vacht",
+        "Glanzende iris",
+        "Donkere pupil",
+        "Ooglicht",
+        "Oorschelp",
+        "Snorharen",
+        "Voetjes",
+        "Oorrand"
+      ],
+      "modelVariants": [
+        "cavia",
+        "cavia-rozet"
+      ],
+      "clips": [
+        "Idle",
+        "Walk"
+      ],
+      "license": "Original project asset for Sleutelstad; no external assets",
+      "bundle": "Sleutelstad-Kleine-dieren.zip",
+      "qa": "Blender herimport en hash gecontroleerd · maten voor het spel, geen huisvestingsadvies."
+    },
+    {
+      "id": "klein.cavia-rozet",
+      "name": "Rozetcavia",
+      "category": "Kinderboerderij",
+      "family": "dieren",
+      "version": "1.0.0",
+      "source": "Kinderboerderij.blend",
+      "script": "tooling/knaagdieren/index.py",
+      "origin": "ground centre; front +Z, up +Y",
+      "preview": "catalogus/knaagdieren/cavia-rozet.webp",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "units": "m",
+      "up": "+Y",
+      "front": "+Z",
+      "sockets": {},
+      "bounds": {
+        "size": [
+          0.1183,
+          0.1201,
+          0.26
+        ],
+        "min": [
+          -0.05915,
+          0,
+          -0.13
+        ],
+        "max": [
+          0.05915,
+          0.1201,
+          0.13
+        ]
+      },
+      "collision": {
+        "type": "geen spelersbotsing"
+      },
+      "variants": {
+        "full": {
+          "path": "models/knaagdieren/cavia-rozet.glb",
+          "bytes": 1570520,
+          "triangles": 22292,
+          "sha256": "e50e00db80b286c8bff967c77da6c151142c42bdb086ab5fa007d307f601d63e",
+          "bounds": {
+            "size": [
+              0.1183,
+              0.1201,
+              0.26
+            ],
+            "min": [
+              -0.05915,
+              0,
+              -0.13
+            ],
+            "max": [
+              0.05915,
+              0.1201,
+              0.13
+            ]
+          }
+        }
+      },
+      "materials": [
+        "Roze neus",
+        "Snuitlijntje",
+        "Fluweel • vacht",
+        "Glanzende iris",
+        "Donkere pupil",
+        "Ooglicht",
+        "Oorschelp",
+        "Snorharen",
+        "Voetjes",
+        "Oorrand"
+      ],
+      "modelVariants": [
+        "cavia",
+        "cavia-rozet"
+      ],
+      "clips": [
+        "Idle",
+        "Walk"
+      ],
+      "license": "Original project asset for Sleutelstad; no external assets",
+      "bundle": "Sleutelstad-Kleine-dieren.zip",
+      "qa": "Blender herimport en hash gecontroleerd · maten voor het spel, geen huisvestingsadvies."
+    },
+    {
+      "id": "klein.muis",
+      "name": "Kleurmuis",
+      "category": "Kinderboerderij",
+      "family": "dieren",
+      "version": "1.0.0",
+      "source": "Kinderboerderij.blend",
+      "script": "tooling/knaagdieren/index.py",
+      "origin": "ground centre; front +Z, up +Y",
+      "preview": "catalogus/knaagdieren/muis.webp",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "units": "m",
+      "up": "+Y",
+      "front": "+Z",
+      "sockets": {},
+      "bounds": {
+        "size": [
+          0.0687,
+          0.0466,
+          0.1728
+        ],
+        "min": [
+          -0.03435,
+          0,
+          -0.0864
+        ],
+        "max": [
+          0.03435,
+          0.0466,
+          0.0864
+        ]
+      },
+      "collision": {
+        "type": "geen spelersbotsing"
+      },
+      "variants": {
+        "full": {
+          "path": "models/knaagdieren/muis.glb",
+          "bytes": 1291632,
+          "triangles": 19708,
+          "sha256": "4b4edca352760cf6914879c9d2ea1279e2430bd0edf329d98cec30b87a32548e",
+          "bounds": {
+            "size": [
+              0.0687,
+              0.0466,
+              0.1728
+            ],
+            "min": [
+              -0.03435,
+              0,
+              -0.0864
+            ],
+            "max": [
+              0.03435,
+              0.0466,
+              0.0864
+            ]
+          }
+        }
+      },
+      "materials": [
+        "Roze neus",
+        "Snuitlijntje",
+        "Voetjes",
+        "Fluweel • vacht",
+        "Glanzende iris",
+        "Donkere pupil",
+        "Ooglicht",
+        "Oorschelp",
+        "Oorrand",
+        "Snorharen"
+      ],
+      "modelVariants": [
+        "muis"
+      ],
+      "clips": [
+        "Idle",
+        "Walk"
+      ],
+      "license": "Original project asset for Sleutelstad; no external assets",
+      "bundle": "Sleutelstad-Kleine-dieren.zip",
+      "qa": "Blender herimport en hash gecontroleerd · maten voor het spel, geen huisvestingsadvies."
+    },
+    {
+      "id": "klein.dwergkonijn",
+      "name": "Dwergkonijn",
+      "category": "Kinderboerderij",
+      "family": "dieren",
+      "version": "1.0.0",
+      "source": "Kinderboerderij.blend",
+      "script": "tooling/knaagdieren/index.py",
+      "origin": "ground centre; front +Z, up +Y",
+      "preview": "catalogus/knaagdieren/dwergkonijn.webp",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "units": "m",
+      "up": "+Y",
+      "front": "+Z",
+      "sockets": {},
+      "bounds": {
+        "size": [
+          0.1475,
+          0.2008,
+          0.3154
+        ],
+        "min": [
+          -0.07375,
+          0,
+          -0.1577
+        ],
+        "max": [
+          0.07375,
+          0.2008,
+          0.1577
+        ]
+      },
+      "collision": {
+        "type": "geen spelersbotsing"
+      },
+      "variants": {
+        "full": {
+          "path": "models/knaagdieren/dwergkonijn.glb",
+          "bytes": 1765860,
+          "triangles": 29742,
+          "sha256": "64cce67d6c5eb569c993f87972ed9eef2b4b94e83e522971914fa82daeb9295e",
+          "bounds": {
+            "size": [
+              0.1475,
+              0.2008,
+              0.3154
+            ],
+            "min": [
+              -0.07375,
+              0,
+              -0.1577
+            ],
+            "max": [
+              0.07375,
+              0.2008,
+              0.1577
+            ]
+          }
+        }
+      },
+      "materials": [
+        "Roze neus",
+        "Fluweel • vacht",
+        "Glanzende iris",
+        "Donkere pupil",
+        "Ooglicht",
+        "Oorschelp",
+        "Snorharen",
+        "Snuitlijntje"
+      ],
+      "modelVariants": [
+        "dwergkonijn"
+      ],
+      "clips": [
+        "Idle",
+        "Hop"
+      ],
+      "license": "Original project asset for Sleutelstad; no external assets",
+      "bundle": "Sleutelstad-Kleine-dieren.zip",
+      "qa": "Blender herimport en hash gecontroleerd · maten voor het spel, geen huisvestingsadvies."
+    },
+    {
+      "id": "klein.hangoor",
+      "name": "Hangoor",
+      "category": "Kinderboerderij",
+      "family": "dieren",
+      "version": "1.0.0",
+      "source": "Kinderboerderij.blend",
+      "script": "tooling/knaagdieren/index.py",
+      "origin": "ground centre; front +Z, up +Y",
+      "preview": "catalogus/knaagdieren/hangoor.webp",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "units": "m",
+      "up": "+Y",
+      "front": "+Z",
+      "sockets": {},
+      "bounds": {
+        "size": [
+          0.1802,
+          0.2112,
+          0.3992
+        ],
+        "min": [
+          -0.0901,
+          0,
+          -0.1996
+        ],
+        "max": [
+          0.0901,
+          0.2112,
+          0.1996
+        ]
+      },
+      "collision": {
+        "type": "geen spelersbotsing"
+      },
+      "variants": {
+        "full": {
+          "path": "models/knaagdieren/hangoor.glb",
+          "bytes": 1765872,
+          "triangles": 29742,
+          "sha256": "be115295e35eed7331ed7c2d7b3c7e55db734d482b59116452bc965a58e0b0c4",
+          "bounds": {
+            "size": [
+              0.1802,
+              0.2112,
+              0.3992
+            ],
+            "min": [
+              -0.0901,
+              0,
+              -0.1996
+            ],
+            "max": [
+              0.0901,
+              0.2112,
+              0.1996
+            ]
+          }
+        }
+      },
+      "materials": [
+        "Roze neus",
+        "Fluweel • vacht",
+        "Glanzende iris",
+        "Donkere pupil",
+        "Ooglicht",
+        "Oorschelp",
+        "Snorharen",
+        "Snuitlijntje"
+      ],
+      "modelVariants": [
+        "hangoor"
+      ],
+      "clips": [
+        "Idle",
+        "Hop"
+      ],
+      "license": "Original project asset for Sleutelstad; no external assets",
+      "bundle": "Sleutelstad-Kleine-dieren.zip",
+      "qa": "Blender herimport en hash gecontroleerd · maten voor het spel, geen huisvestingsadvies."
+    },
+    {
+      "id": "klein.vlaamse-reus",
+      "name": "Vlaamse reus",
+      "category": "Kinderboerderij",
+      "family": "dieren",
+      "version": "1.0.0",
+      "source": "Kinderboerderij.blend",
+      "script": "tooling/knaagdieren/index.py",
+      "origin": "ground centre; front +Z, up +Y",
+      "preview": "catalogus/knaagdieren/vlaamse-reus.webp",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "units": "m",
+      "up": "+Y",
+      "front": "+Z",
+      "sockets": {},
+      "bounds": {
+        "size": [
+          0.3069,
+          0.4468,
+          0.5975
+        ],
+        "min": [
+          -0.15345,
+          0,
+          -0.29875
+        ],
+        "max": [
+          0.15345,
+          0.4468,
+          0.29875
+        ]
+      },
+      "collision": {
+        "type": "geen spelersbotsing"
+      },
+      "variants": {
+        "full": {
+          "path": "models/knaagdieren/vlaamse-reus.glb",
+          "bytes": 1765876,
+          "triangles": 29742,
+          "sha256": "ce7f9d2924ebad787c955ff934b03ccb3f0bdff6f1d60c9661dbb496840d45ac",
+          "bounds": {
+            "size": [
+              0.3069,
+              0.4468,
+              0.5975
+            ],
+            "min": [
+              -0.15345,
+              0,
+              -0.29875
+            ],
+            "max": [
+              0.15345,
+              0.4468,
+              0.29875
+            ]
+          }
+        }
+      },
+      "materials": [
+        "Roze neus",
+        "Fluweel • vacht",
+        "Glanzende iris",
+        "Donkere pupil",
+        "Ooglicht",
+        "Oorschelp",
+        "Snorharen",
+        "Snuitlijntje"
+      ],
+      "modelVariants": [
+        "vlaamse-reus"
+      ],
+      "clips": [
+        "Idle",
+        "Hop"
+      ],
+      "license": "Original project asset for Sleutelstad; no external assets",
+      "bundle": "Sleutelstad-Kleine-dieren.zip",
+      "qa": "Blender herimport en hash gecontroleerd · maten voor het spel, geen huisvestingsadvies."
+    },
+    {
+      "id": "klein.cavia-huis",
+      "name": "Caviahuis met twee uitgangen",
+      "category": "Kinderboerderij",
+      "family": "dieren",
+      "version": "1.0.0",
+      "source": "Kinderboerderij.blend",
+      "script": "tooling/knaagdieren/index.py",
+      "origin": "ground centre; front +Z, up +Y",
+      "preview": "catalogus/knaagdieren/cavia-huis.webp",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "units": "m",
+      "up": "+Y",
+      "front": "+Z",
+      "sockets": {
+        "punt1": {
+          "position": [
+            0,
+            0,
+            0.22
+          ]
+        },
+        "punt2": {
+          "position": [
+            0,
+            0,
+            -0.22
+          ]
+        }
+      },
+      "bounds": {
+        "size": [
+          0.5737,
+          0.389,
+          0.511
+        ],
+        "min": [
+          -0.28685,
+          0,
+          -0.2555
+        ],
+        "max": [
+          0.28685,
+          0.389,
+          0.2555
+        ]
+      },
+      "collision": {
+        "type": "voetafdruk"
+      },
+      "variants": {
+        "full": {
+          "path": "models/knaagdieren/cavia-huis.glb",
+          "bytes": 195212,
+          "triangles": 7180,
+          "sha256": "a398c840fe05a957ef90ee9104246ca9f6349e6720c412b69b1fd4250dc11f53",
+          "bounds": {
+            "size": [
+              0.5737,
+              0.389,
+              0.511
+            ],
+            "min": [
+              -0.28685,
+              0,
+              -0.2555
+            ],
+            "max": [
+              0.28685,
+              0.389,
+              0.2555
+            ]
+          }
+        }
+      },
+      "materials": [
+        "Gegalvaniseerd staal",
+        "Donker hout",
+        "Messing",
+        "Lariks",
+        "Honinghout",
+        "Grenen",
+        "Patina",
+        "Saliegroen"
+      ],
+      "modelVariants": [],
+      "clips": [],
+      "license": "Original project asset for Sleutelstad; no external assets",
+      "bundle": "Sleutelstad-Kleine-dieren.zip",
+      "qa": "Blender herimport en hash gecontroleerd · maten voor het spel, geen huisvestingsadvies."
+    },
+    {
+      "id": "klein.muis-huis",
+      "name": "Muizenhuisje",
+      "category": "Kinderboerderij",
+      "family": "dieren",
+      "version": "1.0.0",
+      "source": "Kinderboerderij.blend",
+      "script": "tooling/knaagdieren/index.py",
+      "origin": "ground centre; front +Z, up +Y",
+      "preview": "catalogus/knaagdieren/muis-huis.webp",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "units": "m",
+      "up": "+Y",
+      "front": "+Z",
+      "sockets": {
+        "punt1": {
+          "position": [
+            0,
+            0,
+            0.1188
+          ]
+        },
+        "punt2": {
+          "position": [
+            0,
+            0,
+            -0.1188
+          ]
+        }
+      },
+      "bounds": {
+        "size": [
+          0.3098,
+          0.2101,
+          0.2759
+        ],
+        "min": [
+          -0.1549,
+          0,
+          -0.13795
+        ],
+        "max": [
+          0.1549,
+          0.2101,
+          0.13795
+        ]
+      },
+      "collision": {
+        "type": "voetafdruk"
+      },
+      "variants": {
+        "full": {
+          "path": "models/knaagdieren/muis-huis.glb",
+          "bytes": 196100,
+          "triangles": 7180,
+          "sha256": "10d259337a081c5106f8fcb4d13d76db9977f1b0e821cb6a561052c03032868e",
+          "bounds": {
+            "size": [
+              0.3098,
+              0.2101,
+              0.2759
+            ],
+            "min": [
+              -0.1549,
+              0,
+              -0.13795
+            ],
+            "max": [
+              0.1549,
+              0.2101,
+              0.13795
+            ]
+          }
+        }
+      },
+      "materials": [
+        "Gegalvaniseerd staal",
+        "Donker hout",
+        "Messing",
+        "Lariks",
+        "Honinghout",
+        "Grenen",
+        "Patina",
+        "Bordeaux",
+        "Saliegroen"
+      ],
+      "modelVariants": [],
+      "clips": [],
+      "license": "Original project asset for Sleutelstad; no external assets",
+      "bundle": "Sleutelstad-Kleine-dieren.zip",
+      "qa": "Blender herimport en hash gecontroleerd · maten voor het spel, geen huisvestingsadvies."
+    },
+    {
+      "id": "klein.konijnen-huis",
+      "name": "Konijnenhuis met twee openingen",
+      "category": "Kinderboerderij",
+      "family": "dieren",
+      "version": "1.0.0",
+      "source": "Kinderboerderij.blend",
+      "script": "tooling/knaagdieren/index.py",
+      "origin": "ground centre; front +Z, up +Y",
+      "preview": "catalogus/knaagdieren/konijnen-huis.webp",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "units": "m",
+      "up": "+Y",
+      "front": "+Z",
+      "sockets": {
+        "punt1": {
+          "position": [
+            0,
+            0,
+            0.42019999999999996
+          ]
+        },
+        "punt2": {
+          "position": [
+            0,
+            0,
+            -0.42019999999999996
+          ]
+        }
+      },
+      "bounds": {
+        "size": [
+          1.0957,
+          1.1293,
+          0.976
+        ],
+        "min": [
+          -0.54785,
+          0,
+          -0.488
+        ],
+        "max": [
+          0.54785,
+          1.1293,
+          0.488
+        ]
+      },
+      "collision": {
+        "type": "voetafdruk"
+      },
+      "variants": {
+        "full": {
+          "path": "models/knaagdieren/konijnen-huis.glb",
+          "bytes": 195300,
+          "triangles": 7180,
+          "sha256": "9da7dc18ae9533d9b45b4de24701873f8072f4a9362e20dca815e07dcd62cbbf",
+          "bounds": {
+            "size": [
+              1.0957,
+              1.1293,
+              0.976
+            ],
+            "min": [
+              -0.54785,
+              0,
+              -0.488
+            ],
+            "max": [
+              0.54785,
+              1.1293,
+              0.488
+            ]
+          }
+        }
+      },
+      "materials": [
+        "Gegalvaniseerd staal",
+        "Donker hout",
+        "Messing",
+        "Lariks",
+        "Honinghout",
+        "Grenen",
+        "Patina",
+        "Saliegroen"
+      ],
+      "modelVariants": [],
+      "clips": [],
+      "license": "Original project asset for Sleutelstad; no external assets",
+      "bundle": "Sleutelstad-Kleine-dieren.zip",
+      "qa": "Blender herimport en hash gecontroleerd · maten voor het spel, geen huisvestingsadvies."
+    },
+    {
+      "id": "klein.ren",
+      "name": "Gaaswand",
+      "category": "Kinderboerderij",
+      "family": "dieren",
+      "version": "1.0.0",
+      "source": "Kinderboerderij.blend",
+      "script": "tooling/knaagdieren/index.py",
+      "origin": "ground centre; front +Z, up +Y",
+      "preview": "catalogus/knaagdieren/ren.webp",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "units": "m",
+      "up": "+Y",
+      "front": "+Z",
+      "sockets": {
+        "left": {
+          "position": [
+            -0.6,
+            0,
+            0
+          ]
+        },
+        "right": {
+          "position": [
+            0.6,
+            0,
+            0
+          ]
+        }
+      },
+      "bounds": {
+        "size": [
+          1.2,
+          0.559,
+          0.071
+        ],
+        "min": [
+          -0.6,
+          0,
+          -0.0355
+        ],
+        "max": [
+          0.6,
+          0.559,
+          0.0355
+        ]
+      },
+      "collision": {
+        "type": "voetafdruk"
+      },
+      "variants": {
+        "full": {
+          "path": "models/knaagdieren/ren.glb",
+          "bytes": 65216,
+          "triangles": 1920,
+          "sha256": "6f1d7f99e31d9a846e16b4dd2a11c5377ea675175d87e16fd7a66fc8d48e18a7",
+          "bounds": {
+            "size": [
+              1.2,
+              0.559,
+              0.071
+            ],
+            "min": [
+              -0.6,
+              0,
+              -0.0355
+            ],
+            "max": [
+              0.6,
+              0.559,
+              0.0355
+            ]
+          }
+        }
+      },
+      "materials": [
+        "Messing",
+        "Gegalvaniseerd staal",
+        "Honinghout",
+        "Saliegroen"
+      ],
+      "modelVariants": [],
+      "clips": [],
+      "license": "Original project asset for Sleutelstad; no external assets",
+      "bundle": "Sleutelstad-Kleine-dieren.zip",
+      "qa": "Blender herimport en hash gecontroleerd · maten voor het spel, geen huisvestingsadvies."
+    },
+    {
+      "id": "klein.poort",
+      "name": "Renpoort",
+      "category": "Kinderboerderij",
+      "family": "dieren",
+      "version": "1.0.0",
+      "source": "Kinderboerderij.blend",
+      "script": "tooling/knaagdieren/index.py",
+      "origin": "ground centre; front +Z, up +Y",
+      "preview": "catalogus/knaagdieren/poort.webp",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "units": "m",
+      "up": "+Y",
+      "front": "+Z",
+      "sockets": {
+        "left": {
+          "position": [
+            -0.6,
+            0,
+            0
+          ]
+        },
+        "right": {
+          "position": [
+            0.6,
+            0,
+            0
+          ]
+        }
+      },
+      "bounds": {
+        "size": [
+          1.2,
+          0.559,
+          0.0855
+        ],
+        "min": [
+          -0.6,
+          0,
+          -0.04275
+        ],
+        "max": [
+          0.6,
+          0.559,
+          0.04275
+        ]
+      },
+      "collision": {
+        "type": "voetafdruk"
+      },
+      "variants": {
+        "full": {
+          "path": "models/knaagdieren/poort.glb",
+          "bytes": 80840,
+          "triangles": 2408,
+          "sha256": "4997629fc83bb947e46340d12375209c15477572160264e42469b88d80200187",
+          "bounds": {
+            "size": [
+              1.2,
+              0.559,
+              0.0855
+            ],
+            "min": [
+              -0.6,
+              0,
+              -0.04275
+            ],
+            "max": [
+              0.6,
+              0.559,
+              0.04275
+            ]
+          }
+        }
+      },
+      "materials": [
+        "Messing",
+        "Gegalvaniseerd staal",
+        "Saliegroen",
+        "Patina",
+        "Honinghout"
+      ],
+      "modelVariants": [],
+      "clips": [
+        "Open"
+      ],
+      "license": "Original project asset for Sleutelstad; no external assets",
+      "bundle": "Sleutelstad-Kleine-dieren.zip",
+      "qa": "Blender herimport en hash gecontroleerd · maten voor het spel, geen huisvestingsadvies."
+    },
+    {
+      "id": "klein.tunnel",
+      "name": "Wilgentunnel",
+      "category": "Kinderboerderij",
+      "family": "dieren",
+      "version": "1.0.0",
+      "source": "Kinderboerderij.blend",
+      "script": "tooling/knaagdieren/index.py",
+      "origin": "ground centre; front +Z, up +Y",
+      "preview": "catalogus/knaagdieren/tunnel.webp",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "units": "m",
+      "up": "+Y",
+      "front": "+Z",
+      "sockets": {
+        "punt1": {
+          "position": [
+            0,
+            0,
+            0.195
+          ]
+        },
+        "punt2": {
+          "position": [
+            0,
+            0,
+            -0.195
+          ]
+        }
+      },
+      "bounds": {
+        "size": [
+          0.2519,
+          0.1631,
+          0.39
+        ],
+        "min": [
+          -0.12595,
+          0,
+          -0.195
+        ],
+        "max": [
+          0.12595,
+          0.1631,
+          0.195
+        ]
+      },
+      "collision": {
+        "type": "voetafdruk"
+      },
+      "variants": {
+        "full": {
+          "path": "models/knaagdieren/tunnel.glb",
+          "bytes": 70648,
+          "triangles": 2484,
+          "sha256": "5532d2794ec3f8d07e6a0c56a4a9c3cf3e8262b9d735cd3f5f15d8a2d6d2ff2b",
+          "bounds": {
+            "size": [
+              0.2519,
+              0.1631,
+              0.39
+            ],
+            "min": [
+              -0.12595,
+              0,
+              -0.195
+            ],
+            "max": [
+              0.12595,
+              0.1631,
+              0.195
+            ]
+          }
+        }
+      },
+      "materials": [
+        "Lariks",
+        "Honinghout",
+        "Grenen",
+        "Saliegroen"
+      ],
+      "modelVariants": [],
+      "clips": [],
+      "license": "Original project asset for Sleutelstad; no external assets",
+      "bundle": "Sleutelstad-Kleine-dieren.zip",
+      "qa": "Blender herimport en hash gecontroleerd · maten voor het spel, geen huisvestingsadvies."
+    },
+    {
+      "id": "klein.loopwiel",
+      "name": "Muizenloopwiel",
+      "category": "Kinderboerderij",
+      "family": "dieren",
+      "version": "1.0.0",
+      "source": "Kinderboerderij.blend",
+      "script": "tooling/knaagdieren/index.py",
+      "origin": "ground centre; front +Z, up +Y",
+      "preview": "catalogus/knaagdieren/loopwiel.webp",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "units": "m",
+      "up": "+Y",
+      "front": "+Z",
+      "sockets": {
+        "punt1": {
+          "position": [
+            0,
+            0.04,
+            0
+          ]
+        }
+      },
+      "bounds": {
+        "size": [
+          0.32,
+          0.31,
+          0.16
+        ],
+        "min": [
+          -0.16,
+          0,
+          -0.08
+        ],
+        "max": [
+          0.16,
+          0.31,
+          0.08
+        ]
+      },
+      "collision": {
+        "type": "voetafdruk"
+      },
+      "variants": {
+        "full": {
+          "path": "models/knaagdieren/loopwiel.glb",
+          "bytes": 98976,
+          "triangles": 3544,
+          "sha256": "bf212375b922e9e244ce6820a71784e387c93782f2197b7d49fea8c40baebc95",
+          "bounds": {
+            "size": [
+              0.32,
+              0.31,
+              0.16
+            ],
+            "min": [
+              -0.16,
+              0,
+              -0.08
+            ],
+            "max": [
+              0.16,
+              0.31,
+              0.08
+            ]
+          }
+        }
+      },
+      "materials": [
+        "Gegalvaniseerd staal",
+        "Honinghout",
+        "Patina",
+        "Saliegroen",
+        "Lariks",
+        "Messing",
+        "Grenen"
+      ],
+      "modelVariants": [],
+      "clips": [
+        "Spin"
+      ],
+      "license": "Original project asset for Sleutelstad; no external assets",
+      "bundle": "Sleutelstad-Kleine-dieren.zip",
+      "qa": "Blender herimport en hash gecontroleerd · maten voor het spel, geen huisvestingsadvies."
+    }
+  ]
+}

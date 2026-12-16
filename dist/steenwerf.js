@@ -7,7 +7,7 @@ import {mountFarmLandscape,makeYardFountain,makeFarmFlag} from './steenwerf-erfl
 import {yardDoorInReach,yardMotionAllowed,yardSeatPose} from './steenwerf-interactie.js';
 import {plant,animate as animateGarden,prune} from './stadsnatuur.js';
 import {isFarmProfile,FARM_START} from './steenwerf-boerderij.js';
-import {makeYardAnimal,animateYardAnimal} from './steenwerf-erfdieren.js';
+import {makeYardAnimal,animateYardAnimal,animateSmallKit} from './steenwerf-erfdieren.js';
 import * as T from './vendor/three.module.min.js';
 import { nativePiece } from './props.js';
 import { canvasRenderer } from './fallback.js';
@@ -28,10 +28,13 @@ import {connectGamepad,controllerFocus,driveGamepadMenu,menuControls,menuStep} f
 
 const $ = selector => document.querySelector(selector);
 const query=new URLSearchParams(location.search);
-const schoolYard=query.get('school')==='1';
-const visitId=schoolYard?query.get('bezoek'):null;
+const onlineDemo=query.get('demo')==='1';
+const demoStudentId=['noor','sam','yara'].includes(query.get('student'))?query.get('student'):'noor';
+const schoolYard=query.get('school')==='1'||onlineDemo;
+const visitId=onlineDemo?query.get('visit'):(schoolYard?query.get('bezoek'):null);
+const showcase=!schoolYard&&query.get('dieren')==='1';
 const fromCity=query.get('from')==='city'||schoolYard;
-const firstPlay=!schoolYard&&query.get('eerste')==='1';
+const firstPlay=!schoolYard&&!showcase&&query.get('eerste')==='1';
 const hasPortal=fromCity&&!schoolYard;
 let arriving=hasPortal&&location.hash==='#erfpoort';
 const testBudget=(state,host)=>!firstPlay&&canOpenDevPrototypes(location)&&grantLocalTestDukaten(state,host);
@@ -39,30 +42,39 @@ let cloudYard=null,cloudBusy=false,cloudFailed=false;
 const memory=new Map();
 const volatileStorage={getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,String(v)),removeItem:k=>memory.delete(k)};
 async function yardRequest(operation){
+ if(onlineDemo){
+  const {demoRequest}=await import('./demo/firebase.mjs');
+  return demoRequest({student:demoStudentId,visit:visitId,...(operation?{operation,rev:cloudYard?.rev??0,state:stateForCloud()}: {})});
+ }
  const r=await fetch(operation?'/school/api/yard-write':visitId?'/school/api/yard-visit?id='+encodeURIComponent(visitId):'/school/api/yard',{
   cache:'no-store',...(operation?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({rev:cloudYard.rev,operation})}:{})
  });
  const result=await r.json();if(!r.ok)throw Error(result.error||'De bouwplaats is niet beschikbaar.');
  return result;
 }
+function stateForCloud(){
+ return {schema:2,parcel:state.parcel,playerName:state.playerName,firstIntroDone:state.firstIntroDone,balance:state.balance,
+  jobDone:state.jobDone,cityRewardDone:state.cityRewardDone,...(state.como?{como:state.como}:{}),testDukatenGranted:state.testDukatenGranted,
+  ...(state.stressBudgetGranted?{stressBudgetGranted:true}:{}),...(state.largeBudgetGranted?{largeBudgetGranted:true}:{}),starterKitGranted:true,stock:state.stock,pieces:currentPieceRecords()};
+}
 if(schoolYard){
  try{cloudYard=await yardRequest();}
  catch(e){
   document.querySelector('#status').textContent=e.message;
-  location.replace('/school/mijn-school.html');
+  location.replace(onlineDemo?'/demo/':'/school/mijn-school.html');
   throw e;
  }
 }
 
-const visiting=cloudYard?.visitor===true,pilot=cloudYard?.pilot===true;
-const profiles=createLocalTestProfiles(), storage=schoolYard?volatileStorage:profiles.storage, tabStorage=schoolYard?volatileStorage:profiles.sessionStorage;
-const farmProfile=!schoolYard&&isFarmProfile(profiles), localLarge=!schoolYard&&canOpenDevPrototypes(location), largeView=localLarge||pilot, reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const visiting=showcase||cloudYard?.visitor===true,pilot=cloudYard?.pilot===true;
+const profiles=createLocalTestProfiles(), storage=schoolYard||showcase?volatileStorage:profiles.storage, tabStorage=schoolYard||showcase?volatileStorage:profiles.sessionStorage;
+const farmProfile=!schoolYard&&isFarmProfile(profiles), localLarge=onlineDemo||(!schoolYard&&canOpenDevPrototypes(location)), largeView=localLarge||pilot, reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const motionKey='sleutelstad:kavel-dierenbeweging:v1',weatherKey='sleutelstad:kavel-wind-water:v1';
 let motionSetting=null,weatherSetting=null;
 try{motionSetting=farmProfile?storage.getItem(motionKey):null;weatherSetting=farmProfile?storage.getItem(weatherKey):null;}catch{}
 const weatherAllowed=()=>yardMotionAllowed(weatherSetting,reducedMotion.matches);
 const motionAllowed=()=>yardMotionAllowed(motionSetting,reducedMotion.matches);
-if(!schoolYard&&profiles.enabled&&!profiles.current)location.replace('./index.html#spelers');
+if(!schoolYard&&!showcase&&profiles.enabled&&!profiles.current)location.replace('./index.html#spelers');
 if (fromCity) {
   $('#back-link').href = './index.html?return=werf';
   $('#back-link').textContent = '← Terug naar de stad via de Erfpoort';
@@ -75,6 +87,7 @@ if (fromCity) {
   if(schoolYard){
    $('#back-link').href='/school/mijn-school.html';
    $('#back-link').textContent='← Terug naar mijn les';
+   if(onlineDemo){$('#back-link').href='/demo/';$('#back-link').textContent='← Terug naar testplein';}
    $('.balance > span').textContent='Dukaten';
    $('.balance > small').textContent='Je saldo en bouwwerk worden bij je schoolprofiel bewaard.';
    $('#builder-panel .job').hidden=true;
@@ -137,15 +150,16 @@ for (const [x1,z1,x2,z2] of [
 ]) grid.userData.groundFaces.push(quad(x1,z1,x2,z2,.025));
 scene.add(grid);
 
-let state=schoolYard?restoreState(cloudYard.state):restoreProfileWallet(profiles,{key:STORAGE_KEY,restore:restoreState,grant:testBudget,hostname:location.hostname});
-if(!schoolYard&&!profiles.enabled){const before=JSON.stringify(state);if(testBudget(state,location.hostname)){try{storage.setItem(STORAGE_KEY,JSON.stringify(state));}catch{state=restoreState(JSON.parse(before));}}}
+let state=showcase?makeSmallFarmShowcase():schoolYard?restoreState(cloudYard.state):restoreProfileWallet(profiles,{key:STORAGE_KEY,restore:restoreState,grant:testBudget,hostname:location.hostname});
+if(!schoolYard&&!showcase&&!profiles.enabled){const before=JSON.stringify(state);if(testBudget(state,location.hostname)){try{storage.setItem(STORAGE_KEY,JSON.stringify(state));}catch{state=restoreState(JSON.parse(before));}}}
 let savedRaw = null;
 try {
   savedRaw = storage.getItem(STORAGE_KEY);
-  if(!schoolYard)state = restoreState(JSON.parse(savedRaw || 'null'));
+  if(!schoolYard&&!showcase)state = restoreState(JSON.parse(savedRaw || 'null'));
 } catch {}
 const STALE_KAVEL = 'Deze kavel is gewijzigd in een ander tabblad. Je wijziging is niet bewaard. Vernieuw dit tabblad om verder te gaan.';
 function ensureCurrentSave() {
+  if(showcase)return false;
   if(schoolYard)return !visiting&&!cloudBusy&&!cloudFailed;
   try {
     if (storage.getItem(STORAGE_KEY) === savedRaw) return true;
@@ -221,7 +235,7 @@ function routeAssignments(){
     return questions.map(q=>({id:q.id,title:q.title,subject:q.subject,level:q.level,station:q.station,done:done.has(q.id),available:q.id===next?.id,next:next?.station,hintEnabled:Boolean(saved?.lesson?.hints&&q.hint),reward:q.level*10}));
   }catch{return [];}
 }
-const cityPanel=mountMyCity({clock:activeClock,profileEnabled:!schoolYard&&profiles.enabled,profileName:()=>schoolYard?'Schoolprofiel':profiles.current?.name||'',onSwitchProfile:()=>location.href='./index.html#spelers',getSnapshot:()=>({wallet:state,placed:currentPieceRecords(),assignments:routeAssignments(),time:activeClock.read()}),onChoosePart:id=>choosePart(id)});
+const cityPanel=mountMyCity({clock:activeClock,profileEnabled:!schoolYard&&profiles.enabled,profileName:()=>onlineDemo?({noor:'Noor · testleerling',sam:'Sam · testleerling',yara:'Yara · testleerling'}[demoStudentId]):schoolYard?'Schoolprofiel':profiles.current?.name||'',onSwitchProfile:()=>location.href=onlineDemo?'/demo/':'./index.html#spelers',getSnapshot:()=>({wallet:state,placed:currentPieceRecords(),assignments:routeAssignments(),time:activeClock.read()}),onChoosePart:id=>choosePart(id)});
 const cityEntry=document.createElement('button');cityEntry.type='button';cityEntry.className='ss-button ss-button-primary ss-city-entry';cityEntry.textContent='Mijn stad';cityEntry.addEventListener('click',()=>cityPanel.open());$('.topbar').append(cityEntry);
 window.addEventListener('pointerdown',()=>activeClock.activity(),{passive:true});
 for(const control of document.querySelectorAll('.panel button,#back-link'))control.classList.add('ss-button');
@@ -333,10 +347,10 @@ function currentPieceRecords() {
 
 async function save(operation) {
   if(schoolYard){
-    if(visiting||!operation||cloudBusy||cloudFailed)return false;
+    if(visiting||(!onlineDemo&&!operation)||cloudBusy||cloudFailed)return false;
     cloudBusy=true;
     try{
-      cloudYard=await yardRequest(operation);
+      cloudYard=await yardRequest(onlineDemo?(operation||{type:'save'}):operation);
       state=restoreState(cloudYard.state);
       setStatus('Bewaard bij je schoolprofiel.');
       return true;
@@ -495,7 +509,7 @@ function renderUI() {
   $('#wall-finish').disabled = busy || !finishVisible;
   $('#wall-finish').value = selected?.finish || 'hout';
   $('#move').disabled = busy || !selected || !!activeId;
-  $('#undo').disabled = busy || (schoolYard?!cloudYard.canUndo:undoStack.length===0);
+  $('#undo').disabled = busy || (schoolYard&&!onlineDemo?!cloudYard.canUndo:undoStack.length===0);
   $('#rotate-left').disabled = $('#rotate').disabled = busy || (!activeId && !selected);
   $('#remove').disabled = busy || !selected || !!activeId;
   const list=$('#placed-parts'),z=currentZone();
@@ -648,11 +662,12 @@ function doorPivots(object) {
 }
 
 function walkingDoors() {
-  return placed.filter(piece => piece.partId === 'kb-deur' && doorPivots(piece.object));
+  return placed.filter(piece => piece.partId === 'kb-deur' && doorPivots(piece.object) || piece.object.userData.smallGate);
 }
 
 function resetDoorSwings() {
   for (const piece of walkingDoors()) {
+    if(piece.object.userData.smallGate){piece.object.userData.smallGate(0);continue;}
     const pivots = doorPivots(piece.object);
     pivots.left.rotation.y = 0;
     pivots.right.rotation.y = 0;
@@ -838,8 +853,9 @@ function toggleWalkDoor(piece = closestWalkDoor()) {
   let swing = doorSwings.get(piece.key);
   if (!swing) {
     const pivots = doorPivots(piece.object);
-    if (!pivots) return;
-    swing = { pivots, angle: 0, target: 0 };
+    const sample=piece.object.userData.smallGate;
+    if (!pivots&&!sample) return;
+    swing = { pivots, sample, angle: 0, target: 0 };
     doorSwings.set(piece.key, swing);
   }
   const opening = swing.target < 0.5;
@@ -888,12 +904,14 @@ function updateWalkMode(dt,pad=null) {
   for (const piece of walkingDoors()) {
     const swing = doorSwings.get(piece.key);
     if (!swing) continue;
-    const step = Math.PI * 2.4 * dt;
+    const step = (swing.sample?1:Math.PI*2.4) * dt;
     const previousAngle = swing.angle;
     if (swing.angle < swing.target) swing.angle = Math.min(swing.target, swing.angle + step);
     else if (swing.angle > swing.target) swing.angle = Math.max(swing.target, swing.angle - step);
-    swing.pivots.left.rotation.y = swing.angle * (Math.PI / 2);
-    swing.pivots.right.rotation.y = -swing.angle * (Math.PI / 2);
+    if(swing.sample)swing.sample(swing.angle);else{
+     swing.pivots.left.rotation.y=swing.angle*Math.PI/2;
+     swing.pivots.right.rotation.y=-swing.angle*Math.PI/2;
+    }
     if (swing.angle >= 0.92) openDoorKeys.add(piece.key);
     else openDoorKeys.delete(piece.key);
     if (swing.angle !== previousAngle) swingChanged = true;
@@ -1098,10 +1116,10 @@ async function modelFor(id) {
   }
   if(part?.activity){
     const high=Boolean(farmProfile&&rendererMode==='webgl2'&&part.fullPath);
-    try{return await makeYardAnimal(part,high);}
+    try{const model=await makeYardAnimal(part,high);if(part.meshScaleX)model.scale.x=part.meshScaleX;return model;}
     catch(e){if(!high)throw e;return makeYardAnimal(part);}
   }
-  if(part?.modelPath)return nativePiece(rendererMode==='webgl2'&&part.fullPath&&part.id.startsWith('fabriek.')?part.fullPath:part.modelPath);
+  if(part?.modelPath){const model=await nativePiece(rendererMode==='webgl2'&&part.fullPath&&part.id.startsWith('fabriek.')?part.fullPath:part.modelPath);if(part.meshScaleX)model.scale.x=part.meshScaleX;return model;}
 
   const meta = catalogById.get(id);
   const variant = meta?.variants?.lite || meta?.variants?.full;
@@ -1242,7 +1260,7 @@ function rememberBuild(stockDelta = {}) {
 }
 
 async function undoLastBuild() {
-  if(schoolYard){
+  if(schoolYard&&!onlineDemo){
     if(busy||!cloudYard.canUndo||!ensureCurrentSave())return;
     if(await save({type:'undo'}))location.reload();
     return;
@@ -1732,6 +1750,7 @@ function drawLoop() {
       if(walking&&Math.hypot(walkPlayer.x-piece.x,walkPlayer.z-piece.z)>22)continue;
       active=animateYardAnimal(piece,dierTime)||active;
     }
+    if(motionAllowed())active=animateSmallKit(visiblePieces.filter(p=>Math.hypot(walkPlayer.x-p.x,walkPlayer.z-p.z)<15),now/1000,(x,z)=>isWalkBlocked(x,z,.035,walkingCollision()))||active;
     dirty=dirty||active;
   }
   if (dirty) {
@@ -1951,8 +1970,8 @@ function showEntryGate(obj){
   gateObject=obj;scene.add(obj);walkShapeKey=null;dirty=true;
 }
 async function initializeGatePicker(){
-  if(schoolYard){
-   if(pilot&&state.parcel.entryGateId)try{showEntryGate(await loadEntryGate(state.parcel.entryGateId));renderUI();}catch{}
+  if(schoolYard&&!onlineDemo||showcase){
+   if((pilot||showcase)&&state.parcel.entryGateId)try{showEntryGate(await loadEntryGate(state.parcel.entryGateId));renderUI();}catch{}
    return;
   }
   const read=()=>({id:state.parcel.entryGateId,balance:state.balance});
@@ -1982,6 +2001,7 @@ async function boot() {
       catalogById.set(part.id, {
         id: part.id, name: part.label, version: part.version,
         bounds: part.bounds, sockets: part.sockets || {},
+        preview: catalogById.get(part.id)?.preview,
         variants: { lite: { path: part.modelPath } }
       });
       continue;
@@ -2009,6 +2029,7 @@ async function boot() {
   await initializeGatePicker();
   if(pilot){
    $('#class-yard-tools').hidden=false;
+   if(onlineDemo)$('#class-yard-tools > a').href='/demo/';
    $('#class-yard-share').hidden=visiting;
    $('#class-yard-feedback').textContent=visiting?'Op bezoek: je kunt rondlopen, niet bouwen.':cloudYard.published?'Gedeeld met je klas.':'Alleen jij kunt je erf zien.';
    $('#class-yard-share').textContent=cloudYard.published?'Delen stoppen':'Toon aan mijn klas';
@@ -2019,9 +2040,14 @@ async function boot() {
   }
   if(visiting){
    document.body.classList.add('class-yard-visitor');
-   $('#back-link').href='/school/klaswijk.html';$('#back-link').textContent='← Terug naar de Klaswijk';
+   $('#back-link').href=showcase?'/':onlineDemo?'/demo/':'/school/klaswijk.html';$('#back-link').textContent=onlineDemo?'← Terug naar testplein':'← Terug naar de Klaswijk';
   }
 
+  if(showcase){
+   $('#back-link').href='/';$('#back-link').textContent='← Terug naar start';
+   $('#class-yard-tools').hidden=false;$('#class-yard-tools > a').hidden=true;$('#class-yard-share').hidden=true;
+   $('#class-yard-feedback').textContent='De Kleine Weide · loop langs de konijnen, cavia’s en muizen. Druk op E bij een gaaspoort.';
+  }
   function arriveAtErf(){
    if(!arriving||!gateObject)return;
    arriving=false;history.replaceState(null,'',location.pathname+location.search);

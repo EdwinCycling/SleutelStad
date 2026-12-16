@@ -76,3 +76,6 @@ bestaande looproutes rekening; dezelfde buurtcode levert dezelfde tuintjes op.
 
 ### Parijs
 De zeven oorspronkelijke Blender-onderdelen staan afzonderlijk in `dist/models/paris/manifest.json`, met maten, aansluitingen en bronbestand. Zes hebben een spelbestand; het losse trapdeel is nog alleen een ontwerp. Op afstand gebruikt de stad lichte gebouwvolumes in plaats van de gedetailleerde gevelpanelen. De Library-export neemt alle zeven records op bij Gebouwen en interieur.
+
+### Kleine dieren en verblijven
+Draai `python tooling/knaagdieren/index.py ../knaagdieren` om de 13 losse Blender-exporten en hun winkelminiaturen te registreren. Bron: **Sleutelstad-Kleine-dieren.zip**, met onder meer het Blender-bestand, afmetingen, materialen en clips. De gaaswand en poort sluiten in het spel aan op het 1,2 m raster; de Blender-bron is 1 m breed. Gebruik de gegeven maten alleen in het spel, niet als dierenverzorgingsadvies. Bestaande object-ID's blijven behouden.

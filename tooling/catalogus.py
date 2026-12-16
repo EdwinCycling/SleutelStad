@@ -136,6 +136,9 @@ for family,ids in families.items():
   items.append(o)
 from personages.index import append_people
 append_people(items)
+small_kit=P('docs/assets/Kleine-dieren.json')
+if small_kit.is_file():
+ items.extend(json.loads(small_kit.read_text())['items'])
 index=dict(schema=1,release='1.0.0',units='m',up='+Y',front='+Z',bundle=bundle,items=items,
  sources={k:digest(f) for k,f in files.items()},surface='runtime/straatprofiel.js')
 (out/'index.json').write_text(json.dumps(index,ensure_ascii=False,indent=1)+'\n')

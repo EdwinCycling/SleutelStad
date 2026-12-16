@@ -1,0 +1,560 @@
+[
+  {
+    "id": "cavia",
+    "label": "Driekleurcavia",
+    "version": "1.0.0",
+    "category": "Kinderboerderij/Dieren",
+    "file": "cavia.glb",
+    "scale": 1,
+    "units": "m",
+    "origin": "ground centre; front +Z, up +Y",
+    "sizeXYZ": [
+      0.1127,
+      0.1092,
+      0.2581
+    ],
+    "connectors": [],
+    "meshCount": 6,
+    "triangles": 19792,
+    "materials": [
+      "Roze neus",
+      "Snuitlijntje",
+      "Fluweel • vacht",
+      "Glanzende iris",
+      "Donkere pupil",
+      "Ooglicht",
+      "Oorschelp",
+      "Snorharen",
+      "Voetjes",
+      "Oorrand"
+    ],
+    "animations": [
+      "Idle",
+      "Walk"
+    ],
+    "license": "Original project asset for Sleutelstad; no external assets",
+    "sha256": "b0ee7067ee3356b801ce83848808f86d7607faf2105fec7328c828555e9dcba1",
+    "strideMeters": 0.062,
+    "walkMps": 0.093,
+    "variants": [
+      "cavia",
+      "cavia-rozet"
+    ]
+  },
+  {
+    "id": "cavia-rozet",
+    "label": "Rozetcavia",
+    "version": "1.0.0",
+    "category": "Kinderboerderij/Dieren",
+    "file": "cavia-rozet.glb",
+    "scale": 1,
+    "units": "m",
+    "origin": "ground centre; front +Z, up +Y",
+    "sizeXYZ": [
+      0.1183,
+      0.1201,
+      0.26
+    ],
+    "connectors": [],
+    "meshCount": 6,
+    "triangles": 22292,
+    "materials": [
+      "Roze neus",
+      "Snuitlijntje",
+      "Fluweel • vacht",
+      "Glanzende iris",
+      "Donkere pupil",
+      "Ooglicht",
+      "Oorschelp",
+      "Snorharen",
+      "Voetjes",
+      "Oorrand"
+    ],
+    "animations": [
+      "Idle",
+      "Walk"
+    ],
+    "license": "Original project asset for Sleutelstad; no external assets",
+    "sha256": "e50e00db80b286c8bff967c77da6c151142c42bdb086ab5fa007d307f601d63e",
+    "strideMeters": 0.062,
+    "walkMps": 0.093,
+    "variants": [
+      "cavia",
+      "cavia-rozet"
+    ]
+  },
+  {
+    "id": "muis",
+    "label": "Kleurmuis",
+    "version": "1.0.0",
+    "category": "Kinderboerderij/Dieren",
+    "file": "muis.glb",
+    "scale": 1,
+    "units": "m",
+    "origin": "ground centre; front +Z, up +Y",
+    "sizeXYZ": [
+      0.0687,
+      0.0466,
+      0.1728
+    ],
+    "connectors": [],
+    "meshCount": 7,
+    "triangles": 19708,
+    "materials": [
+      "Roze neus",
+      "Snuitlijntje",
+      "Voetjes",
+      "Fluweel • vacht",
+      "Glanzende iris",
+      "Donkere pupil",
+      "Ooglicht",
+      "Oorschelp",
+      "Oorrand",
+      "Snorharen"
+    ],
+    "animations": [
+      "Idle",
+      "Walk"
+    ],
+    "license": "Original project asset for Sleutelstad; no external assets",
+    "sha256": "4b4edca352760cf6914879c9d2ea1279e2430bd0edf329d98cec30b87a32548e",
+    "strideMeters": 0.02728,
+    "walkMps": 0.04092,
+    "variants": [
+      "muis"
+    ]
+  },
+  {
+    "id": "dwergkonijn",
+    "label": "Dwergkonijn",
+    "version": "1.0.0",
+    "category": "Kinderboerderij/Haasachtigen",
+    "file": "dwergkonijn.glb",
+    "scale": 1,
+    "units": "m",
+    "origin": "ground centre; front +Z, up +Y",
+    "sizeXYZ": [
+      0.1475,
+      0.2008,
+      0.3154
+    ],
+    "connectors": [],
+    "meshCount": 6,
+    "triangles": 29742,
+    "materials": [
+      "Roze neus",
+      "Fluweel • vacht",
+      "Glanzende iris",
+      "Donkere pupil",
+      "Ooglicht",
+      "Oorschelp",
+      "Snorharen",
+      "Snuitlijntje"
+    ],
+    "animations": [
+      "Idle",
+      "Hop"
+    ],
+    "license": "Original project asset for Sleutelstad; no external assets",
+    "sha256": "64cce67d6c5eb569c993f87972ed9eef2b4b94e83e522971914fa82daeb9295e",
+    "strideMeters": 0.11088,
+    "walkMps": 0.14784,
+    "variants": [
+      "dwergkonijn"
+    ]
+  },
+  {
+    "id": "hangoor",
+    "label": "Hangoor",
+    "version": "1.0.0",
+    "category": "Kinderboerderij/Haasachtigen",
+    "file": "hangoor.glb",
+    "scale": 1,
+    "units": "m",
+    "origin": "ground centre; front +Z, up +Y",
+    "sizeXYZ": [
+      0.1802,
+      0.2112,
+      0.3992
+    ],
+    "connectors": [],
+    "meshCount": 6,
+    "triangles": 29742,
+    "materials": [
+      "Roze neus",
+      "Fluweel • vacht",
+      "Glanzende iris",
+      "Donkere pupil",
+      "Ooglicht",
+      "Oorschelp",
+      "Snorharen",
+      "Snuitlijntje"
+    ],
+    "animations": [
+      "Idle",
+      "Hop"
+    ],
+    "license": "Original project asset for Sleutelstad; no external assets",
+    "sha256": "be115295e35eed7331ed7c2d7b3c7e55db734d482b59116452bc965a58e0b0c4",
+    "strideMeters": 0.13992000000000002,
+    "walkMps": 0.18656,
+    "variants": [
+      "hangoor"
+    ]
+  },
+  {
+    "id": "vlaamse-reus",
+    "label": "Vlaamse reus",
+    "version": "1.0.0",
+    "category": "Kinderboerderij/Haasachtigen",
+    "file": "vlaamse-reus.glb",
+    "scale": 1,
+    "units": "m",
+    "origin": "ground centre; front +Z, up +Y",
+    "sizeXYZ": [
+      0.3069,
+      0.4468,
+      0.5975
+    ],
+    "connectors": [],
+    "meshCount": 6,
+    "triangles": 29742,
+    "materials": [
+      "Roze neus",
+      "Fluweel • vacht",
+      "Glanzende iris",
+      "Donkere pupil",
+      "Ooglicht",
+      "Oorschelp",
+      "Snorharen",
+      "Snuitlijntje"
+    ],
+    "animations": [
+      "Idle",
+      "Hop"
+    ],
+    "license": "Original project asset for Sleutelstad; no external assets",
+    "sha256": "ce7f9d2924ebad787c955ff934b03ccb3f0bdff6f1d60c9661dbb496840d45ac",
+    "strideMeters": 0.20988,
+    "walkMps": 0.27984,
+    "variants": [
+      "vlaamse-reus"
+    ]
+  },
+  {
+    "id": "cavia-huis",
+    "label": "Caviahuis met twee uitgangen",
+    "version": "1.0.0",
+    "category": "Kinderboerderij/Hokken",
+    "file": "cavia-huis.glb",
+    "scale": 1,
+    "units": "m",
+    "origin": "ground centre; front +Z, up +Y",
+    "sizeXYZ": [
+      0.5737,
+      0.389,
+      0.511
+    ],
+    "connectors": [
+      [
+        0,
+        0,
+        0.22
+      ],
+      [
+        0,
+        0,
+        -0.22
+      ]
+    ],
+    "meshCount": 2,
+    "triangles": 7180,
+    "materials": [
+      "Gegalvaniseerd staal",
+      "Donker hout",
+      "Messing",
+      "Lariks",
+      "Honinghout",
+      "Grenen",
+      "Patina",
+      "Saliegroen"
+    ],
+    "animations": [],
+    "license": "Original project asset for Sleutelstad; no external assets",
+    "sha256": "a398c840fe05a957ef90ee9104246ca9f6349e6720c412b69b1fd4250dc11f53",
+    "suitableFor": [
+      "cavia",
+      "cavia-rozet"
+    ]
+  },
+  {
+    "id": "muis-huis",
+    "label": "Muizenhuisje",
+    "version": "1.0.0",
+    "category": "Kinderboerderij/Hokken",
+    "file": "muis-huis.glb",
+    "scale": 1,
+    "units": "m",
+    "origin": "ground centre; front +Z, up +Y",
+    "sizeXYZ": [
+      0.3098,
+      0.2101,
+      0.2759
+    ],
+    "connectors": [
+      [
+        0,
+        0,
+        0.1188
+      ],
+      [
+        0,
+        0,
+        -0.1188
+      ]
+    ],
+    "meshCount": 2,
+    "triangles": 7180,
+    "materials": [
+      "Gegalvaniseerd staal",
+      "Donker hout",
+      "Messing",
+      "Lariks",
+      "Honinghout",
+      "Grenen",
+      "Patina",
+      "Bordeaux",
+      "Saliegroen"
+    ],
+    "animations": [],
+    "license": "Original project asset for Sleutelstad; no external assets",
+    "sha256": "10d259337a081c5106f8fcb4d13d76db9977f1b0e821cb6a561052c03032868e",
+    "suitableFor": [
+      "muis"
+    ]
+  },
+  {
+    "id": "konijnen-huis",
+    "label": "Konijnenhuis met twee openingen",
+    "version": "1.0.0",
+    "category": "Kinderboerderij/Hokken",
+    "file": "konijnen-huis.glb",
+    "scale": 1,
+    "units": "m",
+    "origin": "ground centre; front +Z, up +Y",
+    "sizeXYZ": [
+      1.0957,
+      1.1293,
+      0.976
+    ],
+    "connectors": [
+      [
+        0,
+        0,
+        0.42019999999999996
+      ],
+      [
+        0,
+        0,
+        -0.42019999999999996
+      ]
+    ],
+    "meshCount": 2,
+    "triangles": 7180,
+    "materials": [
+      "Gegalvaniseerd staal",
+      "Donker hout",
+      "Messing",
+      "Lariks",
+      "Honinghout",
+      "Grenen",
+      "Patina",
+      "Saliegroen"
+    ],
+    "animations": [],
+    "license": "Original project asset for Sleutelstad; no external assets",
+    "sha256": "9da7dc18ae9533d9b45b4de24701873f8072f4a9362e20dca815e07dcd62cbbf",
+    "suitableFor": [
+      "hangoor",
+      "dwergkonijn",
+      "vlaamse-reus"
+    ]
+  },
+  {
+    "id": "ren",
+    "label": "Gaaswand",
+    "version": "1.0.0",
+    "category": "Kinderboerderij/Afscheidingen",
+    "file": "ren.glb",
+    "scale": 1,
+    "units": "m",
+    "origin": "ground centre; front +Z, up +Y",
+    "sizeXYZ": [
+      1.0,
+      0.559,
+      0.071
+    ],
+    "connectors": [
+      [
+        -0.5,
+        0,
+        0
+      ],
+      [
+        0.5,
+        0,
+        0
+      ]
+    ],
+    "meshCount": 4,
+    "triangles": 1920,
+    "materials": [
+      "Messing",
+      "Gegalvaniseerd staal",
+      "Honinghout",
+      "Saliegroen"
+    ],
+    "animations": [],
+    "license": "Original project asset for Sleutelstad; no external assets",
+    "sha256": "6f1d7f99e31d9a846e16b4dd2a11c5377ea675175d87e16fd7a66fc8d48e18a7"
+  },
+  {
+    "id": "poort",
+    "label": "Renpoort",
+    "version": "1.0.0",
+    "category": "Kinderboerderij/Afscheidingen",
+    "file": "poort.glb",
+    "scale": 1,
+    "units": "m",
+    "origin": "ground centre; front +Z, up +Y",
+    "sizeXYZ": [
+      1.0,
+      0.559,
+      0.0855
+    ],
+    "connectors": [
+      [
+        -0.5,
+        0,
+        0
+      ],
+      [
+        0.5,
+        0,
+        0
+      ]
+    ],
+    "meshCount": 4,
+    "triangles": 2408,
+    "materials": [
+      "Messing",
+      "Gegalvaniseerd staal",
+      "Saliegroen",
+      "Patina",
+      "Honinghout"
+    ],
+    "animations": [
+      "Open"
+    ],
+    "license": "Original project asset for Sleutelstad; no external assets",
+    "sha256": "4997629fc83bb947e46340d12375209c15477572160264e42469b88d80200187"
+  },
+  {
+    "id": "tunnel",
+    "label": "Wilgentunnel",
+    "version": "1.0.0",
+    "category": "Kinderboerderij/Verrijking",
+    "file": "tunnel.glb",
+    "scale": 1,
+    "units": "m",
+    "origin": "ground centre; front +Z, up +Y",
+    "sizeXYZ": [
+      0.2519,
+      0.1631,
+      0.39
+    ],
+    "connectors": [
+      [
+        0,
+        0,
+        0.195
+      ],
+      [
+        0,
+        0,
+        -0.195
+      ]
+    ],
+    "meshCount": 1,
+    "triangles": 2484,
+    "materials": [
+      "Lariks",
+      "Honinghout",
+      "Grenen",
+      "Saliegroen"
+    ],
+    "animations": [],
+    "license": "Original project asset for Sleutelstad; no external assets",
+    "sha256": "5532d2794ec3f8d07e6a0c56a4a9c3cf3e8262b9d735cd3f5f15d8a2d6d2ff2b",
+    "suitableFor": [
+      "cavia",
+      "cavia-rozet",
+      "muis"
+    ]
+  },
+  {
+    "id": "loopwiel",
+    "label": "Muizenloopwiel",
+    "version": "1.0.0",
+    "category": "Kinderboerderij/Verrijking",
+    "file": "loopwiel.glb",
+    "scale": 1,
+    "units": "m",
+    "origin": "ground centre; front +Z, up +Y",
+    "sizeXYZ": [
+      0.32,
+      0.31,
+      0.16
+    ],
+    "connectors": [
+      [
+        0,
+        0.04,
+        0
+      ]
+    ],
+    "meshCount": 3,
+    "triangles": 3544,
+    "materials": [
+      "Gegalvaniseerd staal",
+      "Honinghout",
+      "Patina",
+      "Saliegroen",
+      "Lariks",
+      "Messing",
+      "Grenen"
+    ],
+    "animations": [
+      "Spin"
+    ],
+    "license": "Original project asset for Sleutelstad; no external assets",
+    "sha256": "bf212375b922e9e244ce6820a71784e387c93782f2197b7d49fea8c40baebc95",
+    "suitableFor": [
+      "muis"
+    ],
+    "axis": "+Z",
+    "rotor": "Rotor",
+    "center": [
+      0,
+      0.17,
+      0
+    ],
+    "foot": [
+      0,
+      0.04,
+      0
+    ],
+    "heading": "-X",
+    "innerRadius": 0.13
+  }
+]
