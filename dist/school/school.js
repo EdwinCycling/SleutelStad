@@ -454,7 +454,8 @@ function pupilLayout(){
    <p class="eyebrow question-title">${esc(embedded?schoolPlaceLabel(station):places[q.station])} · ${esc(q.subject)} · Niveau ${q.level}${depths[q.depth]?' · '+depths[q.depth]:''}</p><h2>${esc(q.title)}</h2>${visuals(q.visual)}
    <form data-form="answer" class="question-form"><input type="hidden" name="id" value="${esc(q.id)}">${answerControls(q)}<div class="row"><button class="primary">Controleer antwoord</button>${q.canHint?`<button type="button" data-action="hint" data-id="${esc(q.id)}">Geef een hint</button>`:''}</div></form><p id="answer-feedback" class="answer-note" role="status"></p>`;
  }
- if(!embedded&&['playing','complete'].includes(play.status))section+='<p class="actions"><a class="button" href="/steenwerf.html?school=1">Naar mijn bouwplaats</a></p>';
+ if(!embedded&&data.yardPilot)section='<p class="actions"><a class="button primary" href="/steenwerf.html?school=1">Mijn erf</a> <a class="button" href="/school/klaswijk.html">Bekijk erven van je klas</a></p>'+section;
+ else if(!embedded&&['playing','complete'].includes(play.status))section+='<p class="actions"><a class="button" href="/steenwerf.html?school=1">Naar mijn bouwplaats</a></p>';
  if(embedded)section='<div class="row"><button data-action="back-city">Verder in de stad</button></div>'+section;
  else if(play.status==='playing')section='<div class="row"><a class="button primary" href="/index.html?school=1">Loop naar je opdracht in de stad →</a></div>'+section;
  app.innerHTML=`<div class="play-wrap"><section class="dash-head"><div><p class="eyebrow">${esc(schoolName())}</p><h1>Hoi, ${esc(data.person.name)}!</h1></div><span class="school-pill">Mijn les</span></section><section class="panel">${section}</section></div>`;

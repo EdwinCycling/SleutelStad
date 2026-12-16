@@ -74,7 +74,7 @@ function overview(s,u,clock,{short=false}={}){
    state:r.finishedAt||r.questions?.length&&r.done?.length>=r.questions.length?'complete':r.startedAt?(s.lessons.find(l=>l.id===r.lessonId)?.pausedAt?'paused':r.endsAt>clock?'playing':'ended'):(s.lessons.find(l=>l.id===r.lessonId)?.pausedAt?'paused':r.approvalUntil>clock?'approved':'waiting'),done:r.done?.length||0,points:r.points||0
   }))};
 }
-export function schoolServer({db: demoDb=schoolStore(),clock=nowFloor,firebase=null}={}){
+export function schoolServer({db: demoDb=schoolStore(),clock=nowFloor,firebase=null,yardPilot=null}={}){
  const sessions=new Map(),loginAttempts=new Map();
  return createServer(async(req,res)=>{
   res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');
@@ -103,7 +103,7 @@ export function schoolServer({db: demoDb=schoolStore(),clock=nowFloor,firebase=n
     for await(const chunk of req){size+=chunk.length;assert(size<32768,'Invoer is te groot.',413);chunks.push(chunk);}
     try{body=JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{assert(false,'Ongeldige invoer.');}
     assert(body&&typeof body==='object'&&!Array.isArray(body),'Ongeldige invoer.');
-   }else assert(req.method==='GET'&&['view','config','yard','progress-options','progress','progress.csv','progress.pdf','lesson-live','lesson-report','lesson-report.xlsx','lesson-report.csv','lesson-report.pdf'].includes(action),'Niet toegestaan.',405);
+   }else assert(req.method==='GET'&&['view','config','yard','yard-gallery','yard-visit','progress-options','progress','progress.csv','progress.pdf','lesson-live','lesson-report','lesson-report.xlsx','lesson-report.csv','lesson-report.pdf'].includes(action),'Niet toegestaan.',405);
    if(action==='config')return json(200,firebase?.clientInfo??{mode:'demo'});
    const flags='HttpOnly; SameSite=Strict; Path=/school'+(firebase&&!firebase.config.emulated?'; Secure':'');
    const setCookie=(id,value,ttl)=>`${id}=${value}; ${flags}; Max-Age=${ttl}`;
@@ -127,7 +127,7 @@ export function schoolServer({db: demoDb=schoolStore(),clock=nowFloor,firebase=n
     if(cookie)sessions.delete(cookie);
     const id=token();sessions.set(id,{uid:u.id,expires:time+4*3600*1000});
     res.setHeader('Set-Cookie',`ss_school=${id}; HttpOnly; SameSite=Strict; Path=/school; Max-Age=14400`);
-    return json(200,overview(isStaff(u)?await db.read():data,u,time));
+    return json(200,{...overview(isStaff(u)?await db.read():data,u,time),yardPilot:!!yardPilot});
    }
    if(action==='sign-out'){
     sessions.delete(cookie);
@@ -173,7 +173,7 @@ export function schoolServer({db: demoDb=schoolStore(),clock=nowFloor,firebase=n
     const short=full.searchParams.get('kort')==='1',core=await db.read({bank:false});
     const data=!short&&isStaff(who(core))?await db.read():core;
     const result=overview(data,who(data),time,{short});
-    return json(200,{...result,identityMode:firebase?'firebase':'demo'});
+    return json(200,{...result,identityMode:firebase?'firebase':'demo',yardPilot:!!yardPilot&&!firebase});
    }
    if(action==='lesson-live'){
     assert(req.method==='GET','Ongeldige actie.',405);
@@ -230,6 +230,12 @@ export function schoolServer({db: demoDb=schoolStore(),clock=nowFloor,firebase=n
     }catch(error){await firebase.deleteUser(issued.uid).catch(()=>{});throw error;}
     if(pupil.authUid)await firebase.disableUser(pupil.authUid).catch(()=>{});
     return json(200,{alias:issued.alias,access:issued.access});
+   }
+   if(yardPilot&&!firebase&&['yard','yard-write','yard-gallery','yard-visit'].includes(action)){
+    const write=action==='yard-write';
+    assert(req.method===(write?'POST':'GET'),'Ongeldige actie.',405);
+    const run=s=>yardPilot.route(action,s,who(s),{...body,target:full.searchParams.get('id')});
+    return json(200,write?await db.update(run,{bank:false}):run(await db.read({bank:false})));
    }
    if(action==='yard'||action==='yard-write'){
     const write=action==='yard-write';

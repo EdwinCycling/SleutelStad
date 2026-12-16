@@ -4,6 +4,9 @@ import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const here=fileURLToPath(new URL('.',import.meta.url)), project='demo-sleutelstad';
 const java=process.env.SLEUTELSTAD_JAVA||'java';
+const pilotPath=process.env.SLEUTELSTAD_BOUWSTAD_FIXTURE;
+const firestorePort=pilotPath?8185:8184,schoolPort=pilotPath?18773:18770;
+if(pilotPath&&!process.env.SLEUTELSTAD_BACKUP_DIR)throw Error('Kies een aparte herstelmap voor de Bouwstad-proef.');
 const jar=process.env.FIRESTORE_EMULATOR_JAR||resolve(here,'cloud-firestore-emulator-v1.22.0.jar');
 const backup=process.env.SLEUTELSTAD_BACKUP_DIR?resolve(process.env.SLEUTELSTAD_BACKUP_DIR):resolve(here,'backups');await mkdir(backup,{recursive:true});
 const marker=resolve(backup,'latest.txt');
@@ -13,7 +16,7 @@ if(path&&/^snap-\d+$/.test(path)){
  const metadata=resolve(backup,path,'firestore','firestore.overall_export_metadata');
  await access(metadata);pathArgs=['--import-data',metadata];
 }
-const em=spawn(java,['-jar',jar,'--host','127.0.0.1','--port','8184','--project_id',project,'--rules',resolve(here,'firestore.rules'),...pathArgs],{windowsHide:true,stdio:['ignore','pipe','pipe']});
+const em=spawn(java,['-jar',jar,'--host','127.0.0.1','--port',String(firestorePort),'--project_id',project,'--rules',resolve(here,'firestore.rules'),...pathArgs],{windowsHide:true,stdio:['ignore','pipe','pipe']});
 try {
  await new Promise((ok,fail)=>{
   let recent='';const timer=setTimeout(()=>fail(Error('Firestore startte niet op tijd.')),30000);
@@ -24,12 +27,12 @@ try {
  });
  const {schoolServer}=await import('./server.mjs');
  const {schoolStore}=await import('./firestore.mjs');
- const store=schoolStore();
+ const store=schoolStore({port:firestorePort,schoolId:pilotPath?'de-vlieger-bouwstad':'de-vlieger'});
  let exportTail=Promise.resolve();
  async function persist(){
   const name='snap-'+Date.now();
   const dir=resolve(backup,name);await mkdir(dir,{recursive:true});
-  const response=await fetch(`http://127.0.0.1:8184/emulator/v1/projects/${project}:export`,{
+  const response=await fetch(`http://127.0.0.1:${firestorePort}/emulator/v1/projects/${project}:export`,{
    method:'POST',headers:{'content-type':'application/json'},signal:AbortSignal.timeout(15000),body:JSON.stringify({
     database:`projects/${project}/databases/(default)`,export_directory:dir,export_name:'firestore'
    })});
@@ -41,9 +44,15 @@ try {
  }
  const schedule=()=>{exportTail=exportTail.then(persist).catch(e=>{console.warn('Geen nieuwe herstelkopie:',e.message);});};
  const db={read:store.read,async update(fn,opts){const value=await store.update(fn,opts);schedule();return value;}};
- const server=schoolServer({db});
- await new Promise((ok,fail)=>{server.once('error',fail);server.listen(18770,'127.0.0.1',ok);});
- console.log('De Vlieger draait op http://127.0.0.1:18770/school/');
+ let yardPilot=null;
+ if(pilotPath){
+  const {makeYardPilot}=await import('./yard-pilot.mjs');
+  yardPilot=makeYardPilot(JSON.parse(await readFile(pilotPath,'utf8')));
+  await db.update(s=>yardPilot.seed(s),{bank:false});
+ }
+ const server=schoolServer({db,yardPilot});
+ await new Promise((ok,fail)=>{server.once('error',fail);server.listen(schoolPort,'127.0.0.1',ok);});
+ console.log(`De Vlieger draait op http://127.0.0.1:${schoolPort}/school/`);
  em.once('exit',()=>server.close());
  const close=()=>server.close(()=>void exportTail.finally(()=>em.kill()));
  process.once('SIGINT',close);process.once('SIGTERM',close);

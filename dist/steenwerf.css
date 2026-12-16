@@ -317,3 +317,10 @@ body:has(.panel.collapsed) #build-dock { left: 50%; max-width: calc(100vw - 190p
 #first-yard .ss-button:focus-visible,#first-yard input:focus-visible{outline:3px solid #be722e;outline-offset:2px}
 #first-yard .first-journey-controls{display:grid;gap:6px;margin:.7rem 0;padding:10px;background:#e4eedc;border-radius:10px;font-size:.85rem}
 #first-yard kbd{background:white;border:1px solid #9bb196;border-radius:4px;margin-right:2px;padding:1px 3px}
+ .class-yard-visitor #builder-panel > :not(.build-toolbar):not(#class-yard-tools):not(#status){display:none}
+.class-yard-visitor .build-toolbar > :not(.build-toolbar-actions):not(#walk-in-zone):not(#parcel-zones){display:none}
+.class-yard-visitor .build-toolbar-actions > :not(#walk-enter),
+.class-yard-visitor #parcel-expand,.class-yard-visitor #parcel-expand-large,
+.class-yard-visitor #build-dock,.class-yard-visitor .hint{display:none!important}
+#class-yard-tools{padding:.75rem 0}
+#class-yard-tools:not([hidden]) a{color:inherit;text-decoration:underline}
