@@ -1,4 +1,4 @@
-<!doctype html><html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Verken de eerste wijk van Sleutelstad."><title>Sleutelstad · De eerste wijk</title><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./ui/gamepad.css">
+<!doctype html><html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Verken Sleutelstad, los opdrachten op en bouw je eigen erf."><title>Sleutelstad · De eerste wijk</title><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./ui/gamepad.css"><link rel="stylesheet" href="./ui/start.css">
 <link rel="icon" href="./ui/sleutelstad.svg" type="image/svg+xml"><link rel="stylesheet" href="./ui/icons.css"><link rel="stylesheet" href="./ui/erfpoort.css">
 <body><main id="stage" tabindex="-1" aria-label="Sleutelstad, 3D-spel">
 <div id="world"></div><div class="vignette"></div>
@@ -11,13 +11,32 @@
 <p id="pad-guide" hidden>Xbox · Linker stick: lopen · Rechter stick: kijken</p>
 <div id="touch" hidden><button data-key="ArrowLeft" aria-label="Kijk links">↶</button><button data-key="w" aria-label="Vooruit">▲</button><button data-key="s" aria-label="Achteruit">▼</button><button data-key="ArrowRight" aria-label="Kijk rechts">↷</button></div>
 <section id="panel" class="veil" data-mode="title"><div class="sheet" id="card">
-<div class="eyebrow">SLEUTELSTAD · DE EERSTE BUURT</div><h1>Sleutel<span>stad.</span></h1>
-<p class="welcome-copy">Ontdek de Bibliotheekstraat. Vind aanwijzingen, los opdrachten op en open de wijkpoort.</p>
-<div class="mission-card"><span class="mission-label">JOUW EERSTE STAP</span><strong>Ga naar de pc in de bibliotheek</strong><small>Los daar je eerste opdracht op.</small></div>
-<button class="primary play-button" id="start"><svg class="ss-icon ss-icon-play" aria-hidden="true" focusable="false"><use href="./ui/icons.svg#play"/></svg><span class="ss-icon-label">Spelen</span></button><p class="resume-hint" id="start-context">Begin in de Bibliotheekstraat.</p>
-<details class="secondary-menu"><summary>Lesroute invoeren of maken</summary><div class="line"><button id="joinMode">Ik heb een lescode</button><button id="teacherMode">Maak een lesroute</button></div></details>
+<div class="start-home">
+<header class="start-brand"><span class="start-brand-icon"><svg class="ss-icon" aria-hidden="true"><use href="./ui/icons.svg#key"/></svg></span><strong>Sleutelstad</strong><button class="start-school-link" type="button" data-start-school>Met je klas</button></header>
+<section class="start-hero" aria-labelledby="start-title"><div>
+<p class="start-overline">Een 3D-avontuur voor 9–12 jaar</p>
+<h1 id="start-title">De stad is<br>van <em>jou.</em></h1>
+<p class="start-intro">Sla een onbekend steegje in, vind een verborgen sleutel of bouw een plek waar je zelf doorheen kunt lopen.</p>
+<p class="welcome-copy">Je begint op je eigen erf.</p>
+<div class="mission-card"><span class="mission-label">JOUW EERSTE STAP</span><strong>Kies je eigen poort</strong><small>Je eerste bouwpakket staat klaar.</small></div>
+<button class="primary play-button" id="start"><svg class="ss-icon ss-icon-play" aria-hidden="true" focusable="false"><use href="./ui/icons.svg#play"/></svg><span class="ss-icon-label">Spelen</span></button>
+<p class="hint" id="start-context">Je begint op je eigen erf.</p>
+<details class="secondary-menu"><summary>Heb je een lescode?</summary><div class="line"><button id="joinMode" type="button">Ik heb een lescode</button><button id="teacherMode" type="button">Maak een lesroute</button></div></details>
 <details id="dev-menu" class="dev-menu" hidden><summary>Lokale proefmenu</summary><p>Ontwikkelroutes voor controle van onderdelen.</p><div class="line"><a class="world-link" href="./stad.html">Stadsproef</a><a class="world-link" href="./wereld.html">Wereldproef</a><a class="world-link" href="./catalogus.html">Bouwcatalogus</a><a class="world-link" href="./steenwerf.html?proeven=1">Mijn erf</a><a class="world-link" href="./dierenwerf.html">Kinderboerderij</a><a class="world-link" href="./kromme-erf/index.html">Het Kromme Erf</a></div></details>
-<p class="hint" id="pad-welcome">WASD lopen · pijltjes of slepen om rond te kijken · E gebruiken · R radar</p></div></section>
+</div><figure class="start-hero-art"><img src="./ui/start-stad.webp" alt="Gracht met brug, gevels en een bewoner in Sleutelstad" fetchpriority="high"><figcaption><span>BEELD UIT HET SPEL</span>Lindengracht</figcaption></figure></section>
+<section class="start-route" aria-labelledby="start-route-title"><p class="start-overline">Zo speel je</p><h2 id="start-route-title">Elke vondst brengt je verder</h2><div class="start-steps">
+<article><b>1</b><h3>Verken</h3><p>Praat met bewoners. Kijk op een pc, in een boek of op een gevonden telefoon.</p></article>
+<article><b>2</b><h3>Kraak de opdracht</h3><p>Reken, lees en puzzel. Vind sleutels voor deuren en poorten die nog dicht zijn.</p></article>
+<article><b>3</b><h3>Spaar dukaten</h3><p>Met dukaten haal je bij De Bouwdoos onderdelen voor je eigen erf.</p></article>
+<article><b>4</b><h3>Bouw iets van jou</h3><p>Leg paden, zet een huis neer, maak een tuin of bouw een erf met dieren.</p></article>
+</div></section>
+<section aria-labelledby="start-places-title"><p class="start-overline">Kies je eigen route</p><h2 id="start-places-title">Van stadssteeg tot bergpad</h2>
+<div class="start-places"><article><img src="./ui/start-parijs.webp" alt="De witte kerk met brede trappen in de Parijse wijk" loading="lazy"><div><h3>Parijs</h3><p>Via steegjes en trappen naar winkels en pleinen.</p></div></article>
+<article><img src="./ui/start-como.webp" alt="Plein bij de Italiaanse kerk van Como" loading="lazy"><div><h3>Como</h3><p>Langs het meer naar een kronkelpad en een ruïne.</p></div></article>
+<article><img src="./ui/start-erf.webp" alt="Gebouwde huisjes rond een fontein op een spelererf" loading="lazy"><div><h3>Mijn erf</h3><p>Begin met een pad. Wat zou jij eromheen bouwen?</p></div></article></div></section>
+<section class="start-school"><div><h2>Op avontuur met je klas</h2><p>Je docent kiest vakken en niveau. Jij zoekt de opdrachten in de stad.</p></div><button class="start-school-link" type="button" data-start-school>Voer je lescode in</button></section>
+<p class="hint" id="pad-welcome">Speel op een laptop of pc. De uitleg krijg je in het spel.</p></div>
+</div></section>
 <dialog id="werf-dialog" aria-labelledby="werf-title">
   <div class="eyebrow">BOUWWINKEL</div>
   <h2 id="werf-title">De Bouwdoos</h2>

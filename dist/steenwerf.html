@@ -53,12 +53,23 @@
     <small id="yard-role" class="eyebrow">MIJN ERF</small>
     <h1 id="yard-title">Mijn erf</h1>
     <p id="yard-intro">Verdien dukaten, koop bouwdelen en zet zelf een huisje in elkaar.</p>
-    <section id="first-yard" class="parcel-card" aria-labelledby="first-yard-title" hidden>
-      <strong id="first-yard-title">Maak iets van je eigen erf</strong>
-      <p>Je krijgt gratis twee stukken klinkerpad en alle onderdelen voor een schuurtje. Je kiest zelf waar ze komen.</p>
-      <button id="first-path" type="button" class="ss-button ss-button-primary">Leg je eerste pad</button>
-      <button id="first-floor" type="button" class="ss-button">Kies een vloer</button>
-      <a id="first-city" href="./index.html?return=werf&amp;eerste=1">Verken de stad en verdien dukaten</a>
+    <section id="first-yard" class="parcel-card first-journey" aria-labelledby="first-yard-title" hidden>
+      <p class="first-journey-label">JOUW EERSTE AVONTUUR</p>
+      <ol class="first-journey-steps" aria-label="De stappen"><li id="first-step-name">Naam</li><li id="first-step-gate">Poort</li><li id="first-step-build">Pad</li><li id="first-step-city">Stad</li></ol>
+      <h2 id="first-yard-title">Welkom op jouw erf!</h2>
+      <p id="first-journey-copy" role="status"></p>
+      <form id="first-name-form" novalidate>
+        <label for="first-play-name">Jouw speelnaam</label>
+        <input id="first-play-name" maxlength="24" autocomplete="off" placeholder="Bijv. Vosje" aria-describedby="first-play-help first-play-error">
+        <small id="first-play-help">Een bijnaam is genoeg. Die blijft op dit apparaat.</small>
+        <small id="first-play-error" role="alert"></small>
+        <button id="first-play-save-name" type="submit" class="ss-button ss-button-primary">Verder naar je poort</button>
+      </form>
+      <button id="first-play-choose-gate" type="button" class="ss-button ss-button-primary" hidden>Kies gratis je poort</button>
+      <button id="first-path" type="button" class="ss-button ss-button-primary" hidden>Pak je eerste pad</button>
+      <div id="first-city-step" hidden><div class="first-journey-controls"><strong>Straks in de stad</strong><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> lopen</span><span>Muis bewegen om te kijken</span><span><kbd>E</kbd> gebruiken · <kbd>R</kbd> radar</span></div>
+        <a id="first-city" class="ss-button ss-button-primary" href="./index.html?return=werf&amp;eerste=1">Stap in de Erfpoort →</a>
+      </div>
     </section>
 
     <section class="build-toolbar" aria-label="Bouwbalk">
@@ -87,7 +98,7 @@
 
     <section class="parcel-card" aria-label="Kavelgegevens">
       <small class="eyebrow">KAVEL · VERSIE 1.0.0</small>
-      <label class="parcel-name-control" for="parcel-name-input">Naam van je kavel
+      <label class="parcel-name-control" for="parcel-name-input">Naam van je erf
         <input id="parcel-name-input" type="text" maxlength="80" value="Het Kromme Erf · De Steenwerf">
       </label>
       <button id="parcel-save-name" type="button">Bewaar kavelnaam</button>

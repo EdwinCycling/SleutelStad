@@ -15,7 +15,9 @@ export function canOpenDevPrototypes(location) {
 
 // Existing city saves and existing yards never get routed into onboarding.
 export function shouldStartAtYard({wallet, resume=false, skip=false}={}) {
-  return !skip && !resume && !wallet?.parcel?.entryGateId &&
+  if(skip||resume)return false;
+  if(wallet?.playerName)return wallet.firstIntroDone!==true;
+  return !wallet?.parcel?.entryGateId &&
     !wallet?.jobDone && !wallet?.cityRewardDone && !wallet?.pieces?.length;
 }
 

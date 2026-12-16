@@ -19,7 +19,7 @@ import { canOpenDevPrototypes } from './route-guidance.js';
 import { catalog } from './catalogus-data.js';
 import {
   PARTS, CELL, GRID_LIMIT, BUILD_ZONE_HALF, placementLimit, schoolPlacementLimit, PARCEL, KORENBLOEM_ASSETS, STORAGE_KEY, STARTER_STOCK, HOME_LAYOUT, ROOM_ROOF, hasRoomRoofSupports,
-  initialState, restoreState, grantLocalTestDukaten, grantYardStressBudget, grantLargeYardBudget, awardQuest, buyPart, placementIssue, fenceJoints, captureBuildSnapshot, restoreBuildSnapshot, walkCollisionShapes, isWalkBlocked
+  initialState, restoreState, normalizePlayName, grantLocalTestDukaten, grantYardStressBudget, grantLargeYardBudget, awardQuest, buyPart, placementIssue, fenceJoints, captureBuildSnapshot, restoreBuildSnapshot, walkCollisionShapes, isWalkBlocked
 } from './steenwerf-core.js';
 import {createActiveClock,mountMyCity,partCard} from './ui/mijn-stad.js';
 import {createLocalTestProfiles,restoreProfileWallet} from './ui/test-profiles.js';
@@ -66,8 +66,8 @@ if (fromCity) {
   $('#back-link').textContent = '← Terug naar de stad via de Erfpoort';
   $('#reset').hidden = true;
   if(firstPlay){
-   $('#back-link').href=$('#first-city').href;
-   $('#back-link').textContent='← Naar de stad';
+   $('#back-link').href='./index.html';
+   $('#back-link').textContent='← Terug naar start';
    $('#yard-intro').hidden=true;
   }
   if(schoolYard){
@@ -89,7 +89,13 @@ if(hasPortal){
  erfpoort=mountErfpoort(T,scene,YARD_PORTAL);
  erfpoort.userData.ready.then(ok=>{$('#yard').dataset.erfpoortReady=String(ok);dirty=true;});
  const travel=mountPortalTravel({heading:'Terug naar de stad',onStart:()=>showPortalTravel=Boolean(erfpoort?.userData.activate())});
- for(const link of [$('#back-link'),$('#first-city')])link.addEventListener('click',e=>{e.preventDefault();travel(e.currentTarget.href);});
+ if(!firstPlay)$('#back-link').addEventListener('click',e=>{e.preventDefault();travel(e.currentTarget.href);});
+ $('#first-city').addEventListener('click',async e=>{
+  e.preventDefault();if(!firstPlay||state.firstIntroDone||!state.playerName||!state.parcel.entryGateId||!currentPieceRecords().some(p=>p.partId==='erf-klinkers'))return;
+  const link=e.currentTarget;state.firstIntroDone=true;
+  if(!await save()){state.firstIntroDone=false;$('#first-journey-copy').textContent='Opslaan lukt even niet. Probeer het nog een keer.';return;}
+  travel(link.href);
+ });
  $('#walk-erfpoort').onclick=()=>travel($('#back-link').href);
 }
 let farmGarden, farmGrid, farmMarker, farmSkies;
@@ -345,6 +351,8 @@ async function save(operation) {
     const next = JSON.stringify({
       schema: 2,
       parcel: state.parcel || PARCEL,
+      playerName: state.playerName,
+      firstIntroDone: state.firstIntroDone,
       balance: state.balance,
       jobDone: state.jobDone,
       cityRewardDone: state.cityRewardDone,
@@ -469,12 +477,7 @@ function renderUI() {
   cullYard();
 
   const selected = placed.find(piece => piece.key === selectedKey);
-  if(firstPlay){
-   $('#first-yard').hidden=!state.parcel.entryGateId;
-   $('#first-path').disabled=busy||!state.stock['erf-klinkers'];
-   $('#first-floor').disabled=busy||!state.stock['vloer-vlonder'];
-   $('#first-path').textContent=totals.has('erf-klinkers')?'Kies een volgend pad':'Leg je eerste pad';
-  }
+  if(firstPlay)renderFirstJourney(totals,busy);
   const partName=PARTS.find(p=>p.id===(activeId||selected?.partId))?.label;
   $('#selection').textContent = partName || 'Kies een onderdeel uit je voorraad of klik erop in het speelveld.';
   buildDock.hidden=walking||!partName;
@@ -527,8 +530,43 @@ async function purchase(id) {
   if(yardPad.mode==='gamepad')controllerFocus($('#store [data-yard-part="'+CSS.escape(id)+'"] .ss-button-primary:not(:disabled)'));
 }
 
-$('#first-path').onclick=()=>choosePart('erf-klinkers');
-$('#first-floor').onclick=()=>choosePart('vloer-vlonder');
+function renderFirstJourney(totals,busy){
+ const show=!state.firstIntroDone&&!walking;
+ const step=!state.playerName?0:!state.parcel.entryGateId?1:!totals.has('erf-klinkers')?2:3;
+ $('#first-yard').hidden=!show;
+ $('#builder-panel').classList.toggle('first-only',show);
+ const labels=['Welkom op jouw erf!','Kies een poort','Leg je eerste pad','Op naar de stad!'];
+ const copy=[
+  'Dit stuk grond is van jou. Kies eerst een speelnaam. Die komt straks in gouden letters op je poort.',
+  'Welkom, '+state.playerName+'! Kies de ingang die bij jouw erf past. Je eerste poort is gratis.',
+  activeId==='erf-klinkers'?'Beweeg naar de grond en klik waar je het pad wilt neerleggen.':'Er liggen twee stukken klinkerpad in je voorraad. Pak er één om te beginnen.',
+  'De Erfpoort staat naast je poort. Stap in en je reist naar de stad. Vanuit De Bouwdoos reis je weer naar Mijn erf.'
+ ];
+ $('#first-yard-title').textContent=labels[step];$('#first-journey-copy').textContent=copy[step];
+ ['name','gate','build','city'].forEach((key,i)=>{
+  const el=$('#first-step-'+key);el.classList.toggle('done',i<step);
+  if(i===step)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current');
+ });
+ $('#first-name-form').hidden=step!==0;
+ $('#first-play-choose-gate').hidden=step!==1;
+ $('#first-play-choose-gate').disabled=!gatePicker||busy;
+ $('#first-path').hidden=step!==2;
+ $('#first-path').disabled=busy||!state.stock['erf-klinkers'];
+ $('#first-path').textContent=activeId==='erf-klinkers'?'Pad vast · klik op de grond':'Pak je eerste pad';
+ $('#first-city-step').hidden=step!==3;
+}
+$('#first-name-form').onsubmit=async e=>{
+ e.preventDefault();const input=$('#first-play-name'),error=$('#first-play-error');
+ const name=normalizePlayName(input.value);
+ if(!name){error.textContent='Kies een naam van 1 tot 24 tekens, met letters, cijfers, spaties of een streepje.';input.setAttribute('aria-invalid','true');input.focus();return;}
+ input.removeAttribute('aria-invalid');error.textContent='';
+ const before=state.playerName;state.playerName=name;$('#first-play-save-name').disabled=true;
+ if(!await save()){state.playerName=before;error.textContent='De naam kon niet worden bewaard. Probeer opnieuw.';}
+ $('#first-play-save-name').disabled=false;
+ renderUI();if(state.playerName)$('#first-play-choose-gate').focus();
+};
+$('#first-play-choose-gate').onclick=()=>gatePicker?.open(true);
+$('#first-path').onclick=()=>{choosePart('erf-klinkers');canvas.focus({preventScroll:true});};
 
 function choosePart(id) {
   if (state.stock[id] < 1) return;
@@ -632,7 +670,7 @@ function enterWalkMode(inZone=false,fromPortal=false) {
   resetDoorSwings();
   scene.updateMatrixWorld(true);
   const shapes = walkCollisionShapes(currentPieceRecords(), catalogById).concat(activeGateShapes());
-  let spawn = fromPortal&&gateObject?{x:YARD_PORTAL.x,z:YARD_PORTAL.z,yaw:Math.PI}:!inZone&&farmProfile&&!isWalkBlocked(FARM_START.x,FARM_START.z,WALK_RADIUS,shapes)?FARM_START:null;
+  let spawn = fromPortal&&gateObject&&!isWalkBlocked(YARD_PORTAL.x,YARD_PORTAL.z+1.6,WALK_RADIUS,shapes)?{x:YARD_PORTAL.x,z:YARD_PORTAL.z+1.6,yaw:0}:!inZone&&farmProfile&&!isWalkBlocked(FARM_START.x,FARM_START.z,WALK_RADIUS,shapes)?FARM_START:null;
   if(inZone){
    const z=currentZone();
    for(const [dx,dz] of [[0,9.20],[0,-9.20],[9.2,0],[-9.2,0],[0,0],[3.6,3.6],[-3.6,3.6],[-6,6],[6,6]]){
@@ -1898,7 +1936,7 @@ async function loadEntryGate(id){
     g.fillStyle='#322315';g.fillRect(0,0,c.width,c.height);
     g.strokeStyle='#d5a848';g.lineWidth=4;g.strokeRect(4,4,c.width-8,c.height-8);
     g.fillStyle='#f6d477';g.font='bold 59px Georgia';g.textAlign='center';g.textBaseline='middle';
-    g.fillText('Stadsbouwer',320,50,612);
+    g.fillText(state.playerName||'Mijn erf',320,50,612);
     const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;
     const sign=new T.Mesh(new T.PlaneGeometry(...board.safeSize),new T.MeshBasicMaterial({map}));
     sign.position.set(...board.text);sign.position.z+=.004;object.add(sign);
@@ -1924,7 +1962,7 @@ async function initializeGatePicker(){
     if(!await save()){state=before;throw Error('Opslaan lukte niet. Je poort en dukaten zijn niet gewijzigd.');}
     showEntryGate(obj);renderUI();
   }});
-  if(!read().id){gatePicker.open(true);return;}
+  if(!read().id){if(!firstPlay)gatePicker.open(true);else renderUI();return;}
   try{showEntryGate(await loadEntryGate(read().id));renderUI();}
   catch{setStatus('Je poort is bewaard maar kon niet worden getoond. Vernieuw om opnieuw te proberen.');}
 }

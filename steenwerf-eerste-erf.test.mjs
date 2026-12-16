@@ -26,3 +26,29 @@ test('gratis pad en compleet schuurtje in de startvoorraad zonder herhaaltoekenn
   assert.equal(awardCityQuest(state),true);
   assert.equal(state.balance,STARTING_BALANCE+CITY_QUEST_REWARD);
 });
+
+test('speelnaam blijft lokaal bewaard, zonder sleutelkeuze of erfnaam te overschrijven',async()=>{
+ const {normalizePlayName}=await import('./dist/steenwerf-core.js');
+ assert.equal(normalizePlayName('  Zoë  Vos '),'Zoë Vos');
+ for (const n of [' ','<naam>', 'a'.repeat(25),null,5,'A\tB']) assert.equal(normalizePlayName(n),null);
+ const wallet=initialState();
+ wallet.playerName='Zoë Vos'; wallet.parcel.name='Het Vossenhol';
+ wallet.parcel.entryGateId='klaswijk.poort.eiken';
+ const restored=restoreState(JSON.parse(JSON.stringify(wallet)));
+ assert.equal(restored.playerName,'Zoë Vos');
+ assert.equal(restored.parcel.name,'Het Vossenhol');
+ assert.equal(guide.shouldStartAtYard({wallet:restored}),true);
+ assert.equal(guide.shouldStartAtYard({wallet:restored,resume:true}),false);
+ restored.firstIntroDone=true;
+ assert.equal(guide.shouldStartAtYard({wallet:restoreState(restored)}),false);
+ assert.equal(guide.shouldStartAtYard({wallet:{parcel:restored.parcel}}),false);
+});
+
+test('erfcapsule naast de doorloop, bereikbaar binnen het eerste bouwvak',async()=>{
+ const {YARD_PORTAL}=await import('./dist/erfpoort.js');
+ const {yardContains}=await import('./dist/steenwerf-zones.js');
+ const p=initialState().parcel;
+ assert.ok(Math.abs(YARD_PORTAL.x-p.gate.x)>=3.4);
+ assert.ok(yardContains(p,YARD_PORTAL.x,YARD_PORTAL.z,.55));
+ assert.ok(yardContains(p,YARD_PORTAL.x,YARD_PORTAL.z+1.6,.35));
+});

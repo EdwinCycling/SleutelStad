@@ -1,0 +1,27 @@
+#panel[data-mode="title"]{display:block;overflow:auto;padding:clamp(10px,2.4vw,36px);background:#19362cec}
+#panel[data-mode="title"][hidden]{display:none}
+#panel[data-mode="title"]>#card{width:100%;max-width:1180px;box-sizing:border-box;margin:0 auto;padding:clamp(16px,3vw,40px);background:#fffaf0;color:#163932;border-radius:30px}
+.start-home{display:grid;gap:clamp(24px,4vw,52px);text-align:left;color:#163932}
+.start-home p{color:#355950;line-height:1.55}.start-home h2{color:#163932;font-size:clamp(1.7rem,3vw,2.5rem);line-height:1.05;margin:.2rem 0 1rem}
+.start-brand,.start-school{display:flex;align-items:center;gap:12px}.start-brand{font-size:1.23rem}.start-brand-icon{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:#f9cd73;color:#234438}
+.start-home .start-school-link{margin-left:auto;color:#16473c;border:1px solid #aebfb0;background:#fffdf6;text-decoration:none;min-height:44px;padding:.6rem .85rem;border-radius:12px;font-weight:750;font-size:.88rem}
+.start-hero{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:clamp(20px,4vw,54px);align-items:center}
+.start-overline{font-size:.76rem;font-weight:900;letter-spacing:.1em;text-transform:uppercase;margin:0}
+.start-home h1{color:#163932;font-size:clamp(3.25rem,8vw,7.2rem);line-height:.87;letter-spacing:-.082em;margin:.2em 0}
+.start-home h1 em{font-style:normal;color:#a3412b}
+.start-intro{font-size:clamp(1rem,1.6vw,1.22rem);max-width:36ch;margin:0 0 .8rem}.start-home .welcome-copy{font-size:.91rem;margin:.5rem 0}
+.start-home .mission-card{margin:.75rem 0;background:#e8f0db;border:1px solid #afc5a5;color:#183a30;border-radius:14px}.start-home .mission-card small,.start-home .mission-label{color:#385c43}
+.start-home #start{background:#246854;color:white;min-height:53px;border-radius:13px;width:100%;font-weight:850}.start-home #start:hover{background:#124a3a}
+.start-home #start-context,.start-home .hint{color:#385a51}
+.start-home .secondary-menu{margin-top:.7rem}.start-home .secondary-menu summary{color:#245349}.start-home .secondary-menu button{color:#fafff7;background:#285344}
+.start-hero-art{position:relative;margin:0;min-height:310px;aspect-ratio:1.27;overflow:hidden;border-radius:24px;box-shadow:0 19px 30px #213f3430;background:#b1d0c0}
+.start-hero-art img,.start-places img{display:block;width:100%;height:100%;object-fit:cover}.start-hero-art figcaption{position:absolute;inset:auto 16px 16px;color:#fff;background:#153b32ef;padding:10px 16px;border-radius:12px;font-size:1.12rem;font-weight:800}.start-hero-art figcaption span{display:block;color:#f8d47d;font-size:.63rem;letter-spacing:.1em}
+.start-steps,.start-places{display:grid;gap:12px;grid-template-columns:repeat(4,minmax(0,1fr))}.start-places{grid-template-columns:repeat(3,minmax(0,1fr))}
+.start-steps article,.start-places article{border:1px solid #ddd6bf;background:#fffdf7;border-radius:17px;overflow:hidden}.start-steps article{padding:16px}.start-steps article>b{width:32px;height:32px;border-radius:11px;display:grid;place-items:center;background:#f8d38b;color:#23483a}
+.start-steps article:nth-child(2)>b{background:#cae2ac}.start-steps article:nth-child(3)>b{background:#fac0a9}.start-steps article:nth-child(4)>b{background:#bedfda}
+.start-steps h3,.start-places h3{margin:.52rem 0 .22rem;color:#204137}.start-steps p,.start-places p{margin:0;font-size:.90rem}.start-places img{aspect-ratio:1.75;height:auto}.start-places article>div{padding:9px 15px 16px}
+.start-school{background:#deede1;border-radius:18px;padding:18px 22px;justify-content:space-between}.start-school h2{margin:0 0 .35rem;font-size:1.38rem}.start-school p{margin:0}.start-home #pad-welcome{margin:0;text-align:center}
+@media(max-width:850px){.start-hero{grid-template-columns:1fr}.start-hero-art{min-height:220px;aspect-ratio:1.8}}
+@media(max-width:570px){.start-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.start-places{grid-template-columns:1fr}.start-school{display:block}.start-school .start-school-link{display:inline-block;margin-top:.7rem}.start-brand .start-school-link{font-size:.74rem}}
+
+.start-home .start-school-link:hover{background:#e8f0db}

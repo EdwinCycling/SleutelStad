@@ -757,8 +757,12 @@ function titleScreen(){
  const startButton=$('start'),devMenu=$('dev-menu');
  if(schoolMode){
   $('card').querySelector('.secondary-menu')?.remove();
+  $('card').querySelectorAll('[data-start-school]').forEach(button=>button.remove());
   startButton.querySelector('.ss-icon-label').textContent='Loop de stad in';
   $('start-context').textContent='De schoolles gaat verder bij de opdrachtplek.';
+  const mission=$('card').querySelector('.mission-card');
+  mission.querySelector('strong').textContent='Volg je les';
+  mission.querySelector('small').textContent='Je docent bepaalt de opdrachten.';
   startButton.onclick=async()=>{if(!await checkSchool().catch(()=>{alert('De schooldatabase is niet bereikbaar.');return false;}))return;
    start();state.open=true;sync();};
   return;
@@ -782,12 +786,12 @@ function titleScreen(){
   const saved=(!profiles.enabled||profiles.current)?loadRouteSave(storage,streetLesson):null;
   const resume=hasResumableProgress(saved);
   const yardFirst=startsAtYard(resume);
-  startButton.textContent=resume?'Ga verder':'Spelen';
-  $('start-context').textContent=resume?'Je hervat je bewaarde voortgang in de stad.':yardFirst?'Je begint op je eigen erf.':'Je begint in de Bibliotheekstraat.';
+  startButton.querySelector('.ss-icon-label').textContent=resume?'Ga verder':'Spelen';
+  $('start-context').textContent=resume?'Je hervat je bewaarde voortgang in de stad.':yardFirst?(wallet.playerName?'Ga verder met je eerste avontuur.':'Je begint op je eigen erf.'):'Je begint in de Bibliotheekstraat.';
   $('card').querySelector('.welcome-copy').textContent=yardFirst
    ?'Bouw iets op je eigen plek. Daarna verken je de stad en verdien je dukaten voor jouw volgende idee.'
    :'Ontdek de Bibliotheekstraat. Vind aanwijzingen, los opdrachten op en open de wijkpoort.';
-  $('card').querySelector('.mission-card strong').textContent=yardFirst?'Kies je eigen poort':'Ga naar de pc in de bibliotheek';
+  $('card').querySelector('.mission-card strong').textContent=yardFirst?(wallet.playerName?'Verder op je erf':'Kies je speelnaam en poort'):'Ga naar de pc in de bibliotheek';
   $('card').querySelector('.mission-card small').textContent=yardFirst?'Je eerste bouwpakket staat klaar.':'Los daar je eerste opdracht op.';
   startButton.disabled=profiles.enabled&&!profiles.current;
  };
@@ -815,7 +819,8 @@ function titleScreen(){
    location.href='./steenwerf.html?from=city&eerste=1';return;
   }
   start();
- };$('teacherMode').onclick=()=>{change('teacher');showTeacher($('card'),start,titleScreen);};$('joinMode').onclick=()=>{change('join');showJoin($('card'),start,titleScreen);};
+ };$('card').querySelectorAll('[data-start-school]').forEach(button=>{button.onclick=()=>$('joinMode').click();});
+ $('teacherMode').onclick=()=>{change('teacher');showTeacher($('card'),start,titleScreen);};$('joinMode').onclick=()=>{change('join');showJoin($('card'),start,titleScreen);};
 }
 const openHash=()=>{if(location.hash==='#spelers'){titleScreen();return;}if(location.hash.startsWith('#les=')&&(!profiles.enabled||profiles.current)){change('join');showJoin($('card'),start,titleScreen);}};
 titleScreen();if(!schoolMode){openHash();addEventListener('hashchange',openHash);}else{void updateSchool();setInterval(()=>void updateSchool(),2200);setInterval(tickSchoolTime,250);}

@@ -3,7 +3,7 @@ import {GLTFLoader} from './vendor/addons/loaders/GLTFLoader.js';
 import {portalTravel} from './route-guidance.js';
 
 export const CITY_PORTAL={x:7.55,z:-14.17,yaw:-Math.PI/2};
-export const YARD_PORTAL={x:0,z:-14,yaw:0};
+export const YARD_PORTAL={x:4.15,z:-10.25,yaw:0};
 
 const sources=new Map();
 export function mountErfpoort(T,scene,{x,z,yaw,webgl=true,y=0}){

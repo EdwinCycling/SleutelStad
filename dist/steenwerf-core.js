@@ -172,10 +172,18 @@ export const SHED_LAYOUT = [
   { partId: 'dakpaneel-rechts', ix: 0, iz: 1, turn: 0 }
 ];
 
+export function normalizePlayName(value) {
+  if(typeof value!=='string')return null;
+  const name=value.normalize('NFKC').trim().replace(/ +/g,' ');
+  return name&&[...name].length<=24&&/^[\p{L}\p{M}\p{N} _-]+$/u.test(name)?name:null;
+}
+
 export function initialState() {
   return {
     schema: 2,
     parcel: { ...PARCEL, gate: { ...PARCEL.gate }, buildZone: { ...PARCEL.buildZone } },
+    playerName: null,
+    firstIntroDone: false,
     balance: STARTING_BALANCE,
     jobDone: false,
     cityRewardDone: false,
@@ -201,6 +209,8 @@ export function restoreState(raw) {
     };
   }
 
+  state.playerName=normalizePlayName(raw.playerName);
+  state.firstIntroDone=Boolean(state.playerName)&&raw.firstIntroDone===true;
   if (Number.isSafeInteger(raw.balance) && raw.balance >= 0) {
     state.balance = Math.min(raw.balance, 9999);
   }

@@ -295,3 +295,25 @@ body:has(.panel.collapsed) #build-dock { left: 50%; max-width: calc(100vw - 190p
 #first-yard:not([hidden]){display:grid;gap:.45rem}
 #first-yard p{margin:0}
 #first-city{display:block;color:inherit;text-underline-offset:.2em;margin-top:.25rem}
+
+/* Eerste bezoek: één echte actie tegelijk, met vrij zicht op het erf. */
+#builder-panel.first-only > section:not(#first-yard),#builder-panel.first-only > .panel-tools{display:none}
+#first-yard[hidden],#first-yard [hidden]{display:none!important}
+#first-yard.first-journey{background:#fff8e6;border:1px solid #e6c982;border-radius:22px;color:#213b33;padding:clamp(14px,2vw,22px);box-shadow:0 10px 24px #13291e50}
+#first-yard .first-journey-label{color:#7d4a22;font-weight:900;letter-spacing:.11em;font-size:.7rem;margin:0 0 .65rem}
+#first-yard h2{color:#183d31;font-size:clamp(1.48rem,2.4vw,2.1rem);line-height:1.04;margin:.8rem 0 .6rem}
+#first-yard p{color:#37584b;line-height:1.46}
+#first-yard .first-journey-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:0;list-style:none;margin:0}
+#first-yard .first-journey-steps li{background:#e8e2ce;color:#45574f;text-align:center;padding:5px 1px;border-radius:9px;font-size:.7rem;font-weight:750}
+#first-yard .first-journey-steps .done{background:#c9e7bc;color:#1c523a}
+#first-yard .first-journey-steps [aria-current="step"]{background:#f9cf77;color:#41401e;outline:2px solid #966122;outline-offset:1px}
+#first-yard form{display:grid;gap:7px}
+#first-yard label{font-weight:800}
+#first-yard input{width:100%;padding:10px 11px;background:white;color:#1e3d33;border:1px solid #7a9a87;border-radius:11px;font:inherit;box-sizing:border-box}
+#first-yard small{color:#435b51}
+#first-yard #first-play-error{color:#943622}
+#first-yard .ss-button{width:100%;box-sizing:border-box;min-height:44px;background:#245c47;color:white;border:1px solid #1d4939;border-radius:12px;display:grid;place-items:center;text-align:center;font-weight:800;text-decoration:none}
+#first-yard .ss-button:hover{background:#1b4835}
+#first-yard .ss-button:focus-visible,#first-yard input:focus-visible{outline:3px solid #be722e;outline-offset:2px}
+#first-yard .first-journey-controls{display:grid;gap:6px;margin:.7rem 0;padding:10px;background:#e4eedc;border-radius:10px;font-size:.85rem}
+#first-yard kbd{background:white;border:1px solid #9bb196;border-radius:4px;margin-right:2px;padding:1px 3px}
