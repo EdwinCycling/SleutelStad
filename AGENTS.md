@@ -13,7 +13,7 @@ Lees dit bestand aan het begin van elke opdracht aan Sleutelstad. Daarna zijn [D
 ## 2. Taakverdeling en eerste speelbare route
 
 - **Luna** voor bouwen; High voor gewone implementatie en bugs, Max alleen als de samenvoeging het echt nodig maakt. **Astra Medium** alleen voor afgesproken design, moeilijke architectuur of gedetailleerd Blender-ontwerp. Geen stilzwijgende modelwissel. Root controleert de uitkomst zelf in Chrome. Werk tegelijk alleen aan onderwerpen die elkaar niet overschrijven.
-- Eén startscherm, één duidelijke knop **Spelen**. Een nieuwe speler kan zonder uitleg van het startplein naar de eerste opdracht op een scherm, verdient dukaten, kiest iets bij De Steenwerf, bouwt op de eigen benoemde kavel en loopt terug naar dezelfde plek in de stad. Lescode en docentfunctie zijn secundair. Voortgang heropenen mag nooit een nieuwe speler ten onrechte als oude speler openen.
+- Eén startscherm, één duidelijke knop **Spelen**. Een nieuwe vrije speler kiest zonder uitleg de eerste poort en plaatst iets uit de gratis voorraad op de eigen kavel. Vanuit het erf gaat die naar de stad om met opdrachten dukaten te verdienen en bij De Steenwerf een uitbreiding te kiezen. Een bestaande stadsroute behoudt haar opgeslagen positie; schoollessen behouden hun eigen ingang. Lescode en docentfunctie zijn secundair. Voortgang heropenen mag nooit een nieuwe speler ten onrechte als oude speler openen.
 - Eerst één mooie, complete buurt en één huis waar je zelf doorheen kunt lopen. Daarna pas meer wijkvariatie. Dierenverzorging, definitieve economie en echte schoolaccounts komen later. Het aparte Firebase-testproject blijft los van het spel totdat koppeling en uitrol uitdrukkelijk zijn goedgekeurd.
 
 ## 3. Bouwstenen, bibliotheek en versievaste data

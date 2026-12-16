@@ -1,0 +1,1236 @@
+{
+  "unit": "m",
+  "axes": "Y up +Z front",
+  "assets": [
+    {
+      "id": "como.brunate",
+      "category": "Rilievo",
+      "path": "Rilievo/como.brunate.glb",
+      "version": "1.0.0",
+      "bytes": 878248,
+      "triangles": 26074,
+      "bounds": [
+        [
+          36.8577,
+          0.0,
+          -797.7327
+        ],
+        [
+          510.5336,
+          164.9278,
+          39.6294
+        ]
+      ],
+      "size": [
+        473.6759,
+        164.9278,
+        837.3621
+      ],
+      "sockets": {
+        "lake": [
+          0,
+          0,
+          0
+        ]
+      },
+      "materials": [
+        "Relief COLOR_0"
+      ],
+      "colliderAABBs": [],
+      "variant": "horizon",
+      "clear": null
+    },
+    {
+      "id": "como.ovest",
+      "category": "Rilievo",
+      "path": "Rilievo/como.ovest.glb",
+      "version": "1.0.0",
+      "bytes": 870696,
+      "triangles": 25904,
+      "bounds": [
+        [
+          -618.8567,
+          0.0,
+          -616.8903
+        ],
+        [
+          -118.482,
+          102.7554,
+          38.5535
+        ]
+      ],
+      "size": [
+        500.3747,
+        102.7554,
+        655.4438
+      ],
+      "sockets": {
+        "lake": [
+          0,
+          0,
+          0
+        ]
+      },
+      "materials": [
+        "Relief COLOR_0"
+      ],
+      "colliderAABBs": [],
+      "variant": "horizon",
+      "clear": null
+    },
+    {
+      "id": "como.curva",
+      "category": "Rilievo",
+      "path": "Rilievo/como.curva.glb",
+      "version": "1.0.0",
+      "bytes": 288164,
+      "triangles": 12784,
+      "bounds": [
+        [
+          -1055.8224,
+          0.0,
+          -1195.3646
+        ],
+        [
+          1053.9366,
+          193.263,
+          -618.5612
+        ]
+      ],
+      "size": [
+        2109.759,
+        193.263,
+        576.8034
+      ],
+      "sockets": {
+        "lake": [
+          0,
+          0,
+          0
+        ]
+      },
+      "materials": [
+        "Relief COLOR_0"
+      ],
+      "colliderAABBs": [],
+      "variant": "horizon",
+      "clear": null
+    },
+    {
+      "id": "como.cresta",
+      "category": "Rilievo",
+      "path": "Rilievo/como.cresta.glb",
+      "version": "1.0.0",
+      "bytes": 487080,
+      "triangles": 21728,
+      "bounds": [
+        [
+          -1329.4045,
+          0.0,
+          -1354.9158
+        ],
+        [
+          1330.805,
+          247.9687,
+          -774.0767
+        ]
+      ],
+      "size": [
+        2660.2095,
+        247.9687,
+        580.8391
+      ],
+      "sockets": {
+        "lake": [
+          0,
+          0,
+          0
+        ]
+      },
+      "materials": [
+        "Relief COLOR_0"
+      ],
+      "colliderAABBs": [],
+      "variant": "horizon",
+      "clear": null
+    },
+    {
+      "id": "como.neve",
+      "category": "Rilievo",
+      "path": "Rilievo/como.neve.glb",
+      "version": "1.0.0",
+      "bytes": 487080,
+      "triangles": 21728,
+      "bounds": [
+        [
+          -1682.2257,
+          0.0,
+          -1487.2419
+        ],
+        [
+          1682.7882,
+          399.6732,
+          -930.3365
+        ]
+      ],
+      "size": [
+        3365.0139,
+        399.6732,
+        556.9054
+      ],
+      "sockets": {
+        "lake": [
+          0,
+          0,
+          0
+        ]
+      },
+      "materials": [
+        "Relief COLOR_0"
+      ],
+      "colliderAABBs": [],
+      "variant": "horizon",
+      "clear": null
+    },
+    {
+      "id": "como.base",
+      "category": "Monte",
+      "version": "1.0.0",
+      "path": "Monte/como.base.glb",
+      "bytes": 141108,
+      "triangles": 3120,
+      "bounds": [
+        [
+          -1.5985,
+          0.0,
+          -0.68
+        ],
+        [
+          1.5985,
+          1.6,
+          -0.0
+        ]
+      ],
+      "size": [
+        3.197,
+        1.6,
+        0.68
+      ],
+      "materials": [
+        "Moltrasio",
+        "Grigio",
+        "Rosa"
+      ],
+      "sockets": {
+        "left": [
+          -1.6,
+          0,
+          0
+        ],
+        "right": [
+          1.6,
+          0,
+          0
+        ],
+        "above": [
+          0,
+          1.6,
+          0
+        ]
+      },
+      "colliderAABBs": [
+        [
+          [
+            -1.5985,
+            0.0,
+            -0.68
+          ],
+          [
+            1.5985,
+            1.6,
+            -0.0
+          ]
+        ]
+      ],
+      "variant": "base",
+      "clear": null,
+      "walkY": 1.6,
+      "passageWidth": 0,
+      "headroom": null
+    },
+    {
+      "id": "como.muro3",
+      "category": "Monte",
+      "version": "1.0.0",
+      "path": "Monte/como.muro3.glb",
+      "bytes": 58600,
+      "triangles": 1260,
+      "bounds": [
+        [
+          -1.199,
+          0.0,
+          -0.489
+        ],
+        [
+          1.199,
+          0.816,
+          0.009
+        ]
+      ],
+      "size": [
+        2.398,
+        0.816,
+        0.498
+      ],
+      "materials": [
+        "Grigio",
+        "Moltrasio",
+        "Salvia"
+      ],
+      "sockets": {
+        "left": [
+          -1.2,
+          0,
+          0
+        ],
+        "right": [
+          1.2,
+          0,
+          0
+        ],
+        "above": [
+          0,
+          0.816,
+          0
+        ]
+      },
+      "colliderAABBs": [
+        [
+          [
+            -1.199,
+            0.0,
+            -0.489
+          ],
+          [
+            1.199,
+            0.816,
+            0.009
+          ]
+        ]
+      ],
+      "variant": "cortile",
+      "clear": null,
+      "walkY": 0,
+      "passageWidth": 0,
+      "headroom": null
+    },
+    {
+      "id": "como.muro6",
+      "category": "Monte",
+      "version": "1.0.0",
+      "path": "Monte/como.muro6.glb",
+      "bytes": 104668,
+      "triangles": 2280,
+      "bounds": [
+        [
+          -1.199,
+          0.0,
+          -0.489
+        ],
+        [
+          1.199,
+          1.536,
+          0.009
+        ]
+      ],
+      "size": [
+        2.398,
+        1.536,
+        0.498
+      ],
+      "materials": [
+        "Moltrasio",
+        "Grigio",
+        "Rosa",
+        "Salvia"
+      ],
+      "sockets": {
+        "left": [
+          -1.2,
+          0,
+          0
+        ],
+        "right": [
+          1.2,
+          0,
+          0
+        ],
+        "above": [
+          0,
+          1.536,
+          0
+        ]
+      },
+      "colliderAABBs": [
+        [
+          [
+            -1.199,
+            0.0,
+            -0.489
+          ],
+          [
+            1.199,
+            1.536,
+            0.009
+          ]
+        ]
+      ],
+      "variant": "cortile",
+      "clear": null,
+      "walkY": 0,
+      "passageWidth": 0,
+      "headroom": null
+    },
+    {
+      "id": "como.muro9",
+      "category": "Monte",
+      "version": "1.0.0",
+      "path": "Monte/como.muro9.glb",
+      "bytes": 146516,
+      "triangles": 3240,
+      "bounds": [
+        [
+          -1.199,
+          0.0,
+          -0.489
+        ],
+        [
+          1.199,
+          2.256,
+          0.009
+        ]
+      ],
+      "size": [
+        2.398,
+        2.256,
+        0.498
+      ],
+      "materials": [
+        "Grigio",
+        "Moltrasio",
+        "Salvia"
+      ],
+      "sockets": {
+        "left": [
+          -1.2,
+          0,
+          0
+        ],
+        "right": [
+          1.2,
+          0,
+          0
+        ],
+        "above": [
+          0,
+          2.2560000000000002,
+          0
+        ]
+      },
+      "colliderAABBs": [
+        [
+          [
+            -1.199,
+            0.0,
+            -0.489
+          ],
+          [
+            1.199,
+            2.256,
+            0.009
+          ]
+        ]
+      ],
+      "variant": "cortile",
+      "clear": null,
+      "walkY": 0,
+      "passageWidth": 0,
+      "headroom": null
+    },
+    {
+      "id": "como.campanile",
+      "category": "Monte",
+      "version": "1.0.0",
+      "path": "Monte/como.campanile.glb",
+      "bytes": 1171520,
+      "triangles": 25560,
+      "bounds": [
+        [
+          -1.9085,
+          0.0,
+          -3.395
+        ],
+        [
+          1.9085,
+          7.56,
+          0.035
+        ]
+      ],
+      "size": [
+        3.817,
+        7.56,
+        3.43
+      ],
+      "materials": [
+        "Moltrasio",
+        "Grigio",
+        "Rosa",
+        "Ombra",
+        "Marmo",
+        "Castagno",
+        "Ottone",
+        "Ferro"
+      ],
+      "sockets": {
+        "base": [
+          0,
+          0,
+          0
+        ],
+        "wall": [
+          1.91,
+          0,
+          -1.68
+        ]
+      },
+      "colliderAABBs": [
+        [
+          [
+            -1.9085,
+            0.0,
+            -3.395
+          ],
+          [
+            1.9085,
+            7.56,
+            0.035
+          ]
+        ]
+      ],
+      "variant": "campanile",
+      "clear": null,
+      "walkY": 0,
+      "passageWidth": 0,
+      "headroom": null
+    },
+    {
+      "id": "como.arco",
+      "category": "Monte",
+      "version": "1.0.0",
+      "path": "Monte/como.arco.glb",
+      "bytes": 164296,
+      "triangles": 3388,
+      "bounds": [
+        [
+          -1.66,
+          0.0,
+          -0.7315
+        ],
+        [
+          1.66,
+          3.37332,
+          0.0515
+        ]
+      ],
+      "size": [
+        3.32,
+        3.37332,
+        0.783
+      ],
+      "materials": [
+        "Moltrasio",
+        "Grigio",
+        "Marmo",
+        "Rosa"
+      ],
+      "sockets": {
+        "left": [
+          -1.6,
+          0,
+          0
+        ],
+        "right": [
+          1.6,
+          0,
+          0
+        ],
+        "above": [
+          0,
+          3.38,
+          0
+        ],
+        "door": [
+          0,
+          0,
+          -0.34
+        ],
+        "plate": [
+          1.28,
+          1.24,
+          0
+        ]
+      },
+      "colliderAABBs": [
+        [
+          [
+            -1.6,
+            0,
+            -0.68
+          ],
+          [
+            -0.96,
+            3.38,
+            0
+          ]
+        ],
+        [
+          [
+            0.96,
+            0,
+            -0.68
+          ],
+          [
+            1.6,
+            3.38,
+            0
+          ]
+        ],
+        [
+          [
+            -0.96,
+            2.16,
+            -0.68
+          ],
+          [
+            0.96,
+            3.38,
+            0
+          ]
+        ]
+      ],
+      "variant": "arco",
+      "clear": [
+        1.9,
+        2.15
+      ],
+      "walkY": 0,
+      "passageWidth": 1.9,
+      "headroom": 2.15
+    },
+    {
+      "id": "como.porta_chiusa",
+      "category": "Monte",
+      "version": "1.0.0",
+      "path": "Monte/como.porta_chiusa.glb",
+      "bytes": 96568,
+      "triangles": 1796,
+      "bounds": [
+        [
+          -0.9595,
+          0.0,
+          -0.0625
+        ],
+        [
+          0.9595,
+          3.05026,
+          0.153
+        ]
+      ],
+      "size": [
+        1.919,
+        3.05026,
+        0.2155
+      ],
+      "materials": [
+        "Coppo",
+        "Castagno",
+        "Ferro",
+        "Ottone"
+      ],
+      "sockets": {
+        "arch": [
+          0,
+          0,
+          0
+        ]
+      },
+      "colliderAABBs": [
+        [
+          [
+            -0.9595,
+            0.0,
+            -0.0625
+          ],
+          [
+            0.9595,
+            3.05026,
+            0.153
+          ]
+        ]
+      ],
+      "variant": "porta_chiusa",
+      "clear": null,
+      "walkY": 0,
+      "passageWidth": 0,
+      "headroom": null
+    },
+    {
+      "id": "como.sigillo3",
+      "category": "Monte",
+      "version": "1.0.0",
+      "path": "Monte/como.sigillo3.glb",
+      "bytes": 35832,
+      "triangles": 672,
+      "bounds": [
+        [
+          -0.25,
+          0.0,
+          -0.0
+        ],
+        [
+          0.25,
+          0.494,
+          0.126
+        ]
+      ],
+      "size": [
+        0.5,
+        0.494,
+        0.126
+      ],
+      "materials": [
+        "Grigio",
+        "Marmo",
+        "Moltrasio",
+        "Ferro"
+      ],
+      "sockets": {
+        "mount": [
+          0,
+          0,
+          0
+        ]
+      },
+      "colliderAABBs": [],
+      "variant": "anker",
+      "clear": null,
+      "walkY": 0,
+      "passageWidth": 0,
+      "headroom": null
+    },
+    {
+      "id": "como.sigillo4",
+      "category": "Monte",
+      "version": "1.0.0",
+      "path": "Monte/como.sigillo4.glb",
+      "bytes": 36984,
+      "triangles": 696,
+      "bounds": [
+        [
+          -0.25,
+          0.0,
+          -0.0
+        ],
+        [
+          0.25,
+          0.494,
+          0.126
+        ]
+      ],
+      "size": [
+        0.5,
+        0.494,
+        0.126
+      ],
+      "materials": [
+        "Grigio",
+        "Marmo",
+        "Moltrasio",
+        "Ferro"
+      ],
+      "sockets": {
+        "mount": [
+          0,
+          0,
+          0
+        ]
+      },
+      "colliderAABBs": [],
+      "variant": "anker",
+      "clear": null,
+      "walkY": 0,
+      "passageWidth": 0,
+      "headroom": null
+    },
+    {
+      "id": "como.sigillo6",
+      "category": "Monte",
+      "version": "1.0.0",
+      "path": "Monte/como.sigillo6.glb",
+      "bytes": 39288,
+      "triangles": 744,
+      "bounds": [
+        [
+          -0.25,
+          0.0,
+          -0.0
+        ],
+        [
+          0.25,
+          0.494,
+          0.126
+        ]
+      ],
+      "size": [
+        0.5,
+        0.494,
+        0.126
+      ],
+      "materials": [
+        "Grigio",
+        "Marmo",
+        "Moltrasio",
+        "Ferro"
+      ],
+      "sockets": {
+        "mount": [
+          0,
+          0,
+          0
+        ]
+      },
+      "colliderAABBs": [],
+      "variant": "anker",
+      "clear": null,
+      "walkY": 0,
+      "passageWidth": 0,
+      "headroom": null
+    },
+    {
+      "id": "como.roccia1",
+      "category": "Rilievo",
+      "version": "1.0.0",
+      "path": "Rilievo/como.roccia1.glb",
+      "bytes": 22016,
+      "triangles": 392,
+      "bounds": [
+        [
+          -0.6034,
+          0.0,
+          -0.70788
+        ],
+        [
+          0.59341,
+          1.08522,
+          0.7083
+        ]
+      ],
+      "size": [
+        1.19681,
+        1.08522,
+        1.41618
+      ],
+      "materials": [
+        "Grigio"
+      ],
+      "sockets": {
+        "base": [
+          0,
+          0,
+          0
+        ]
+      },
+      "colliderAABBs": [
+        [
+          [
+            -0.6034,
+            0.0,
+            -0.70788
+          ],
+          [
+            0.59341,
+            1.08522,
+            0.7083
+          ]
+        ]
+      ],
+      "variant": "roccia1",
+      "clear": null,
+      "walkY": 0,
+      "passageWidth": 0,
+      "headroom": null
+    },
+    {
+      "id": "como.roccia2",
+      "category": "Rilievo",
+      "version": "1.0.0",
+      "path": "Rilievo/como.roccia2.glb",
+      "bytes": 43720,
+      "triangles": 784,
+      "bounds": [
+        [
+          -0.7575,
+          0.0,
+          -0.70743
+        ],
+        [
+          0.80663,
+          1.0863,
+          0.70746
+        ]
+      ],
+      "size": [
+        1.56413,
+        1.0863,
+        1.41489
+      ],
+      "materials": [
+        "Grigio",
+        "Moltrasio"
+      ],
+      "sockets": {
+        "base": [
+          0,
+          0,
+          0
+        ]
+      },
+      "colliderAABBs": [
+        [
+          [
+            -0.7575,
+            0.0,
+            -0.70743
+          ],
+          [
+            0.80663,
+            1.0863,
+            0.70746
+          ]
+        ]
+      ],
+      "variant": "roccia2",
+      "clear": null,
+      "walkY": 0,
+      "passageWidth": 0,
+      "headroom": null
+    },
+    {
+      "id": "como.scala",
+      "category": "Rilievo",
+      "version": "1.0.0",
+      "path": "Rilievo/como.scala.glb",
+      "bytes": 322920,
+      "triangles": 6924,
+      "bounds": [
+        [
+          -1.2,
+          0.0,
+          -4.8
+        ],
+        [
+          1.2,
+          2.0,
+          -0.0
+        ]
+      ],
+      "size": [
+        2.4,
+        2.0,
+        4.8
+      ],
+      "materials": [
+        "Grigio",
+        "Moltrasio",
+        "Marmo"
+      ],
+      "sockets": {
+        "start": [
+          0,
+          0,
+          0
+        ],
+        "end": [
+          0,
+          1.6,
+          -4.8
+        ]
+      },
+      "colliderAABBs": [
+        [
+          [
+            -0.88,
+            0,
+            -0.32
+          ],
+          [
+            0.88,
+            0.16,
+            0.0
+          ]
+        ],
+        [
+          [
+            -0.88,
+            0,
+            -0.64
+          ],
+          [
+            0.88,
+            0.32,
+            -0.31999999999999995
+          ]
+        ],
+        [
+          [
+            -0.88,
+            0,
+            -0.9600000000000001
+          ],
+          [
+            0.88,
+            0.48,
+            -0.64
+          ]
+        ],
+        [
+          [
+            -0.88,
+            0,
+            -1.28
+          ],
+          [
+            0.88,
+            0.64,
+            -0.9600000000000001
+          ]
+        ],
+        [
+          [
+            -0.88,
+            0,
+            -1.5999999999999999
+          ],
+          [
+            0.88,
+            0.8,
+            -1.28
+          ]
+        ],
+        [
+          [
+            -0.88,
+            0,
+            -1.92
+          ],
+          [
+            0.88,
+            0.96,
+            -1.6
+          ]
+        ],
+        [
+          [
+            -0.88,
+            0,
+            -2.24
+          ],
+          [
+            0.88,
+            1.12,
+            -1.9200000000000002
+          ]
+        ],
+        [
+          [
+            -0.88,
+            0,
+            -2.56
+          ],
+          [
+            0.88,
+            1.28,
+            -2.2399999999999998
+          ]
+        ],
+        [
+          [
+            -0.88,
+            0,
+            -2.8800000000000003
+          ],
+          [
+            0.88,
+            1.44,
+            -2.56
+          ]
+        ],
+        [
+          [
+            -0.88,
+            0,
+            -3.2
+          ],
+          [
+            0.88,
+            1.6,
+            -2.88
+          ]
+        ],
+        [
+          [
+            -0.88,
+            0,
+            -4.8
+          ],
+          [
+            0.88,
+            1.6,
+            -3.2
+          ]
+        ],
+        [
+          [
+            -1.2,
+            0,
+            -0.96
+          ],
+          [
+            -0.88,
+            0.7999999999999999,
+            0.0
+          ]
+        ],
+        [
+          [
+            -1.2,
+            0,
+            -1.92
+          ],
+          [
+            -0.88,
+            1.28,
+            -0.96
+          ]
+        ],
+        [
+          [
+            -1.2,
+            0,
+            -2.88
+          ],
+          [
+            -0.88,
+            1.76,
+            -1.92
+          ]
+        ],
+        [
+          [
+            -1.2,
+            0,
+            -3.84
+          ],
+          [
+            -0.88,
+            2.0,
+            -2.88
+          ]
+        ],
+        [
+          [
+            -1.2,
+            0,
+            -4.800000000000001
+          ],
+          [
+            -0.88,
+            2.0,
+            -3.8400000000000003
+          ]
+        ],
+        [
+          [
+            0.88,
+            0,
+            -0.96
+          ],
+          [
+            1.2,
+            0.7999999999999999,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.88,
+            0,
+            -1.92
+          ],
+          [
+            1.2,
+            1.28,
+            -0.96
+          ]
+        ],
+        [
+          [
+            0.88,
+            0,
+            -2.88
+          ],
+          [
+            1.2,
+            1.76,
+            -1.92
+          ]
+        ],
+        [
+          [
+            0.88,
+            0,
+            -3.84
+          ],
+          [
+            1.2,
+            2.0,
+            -2.88
+          ]
+        ],
+        [
+          [
+            0.88,
+            0,
+            -4.800000000000001
+          ],
+          [
+            1.2,
+            2.0,
+            -3.8400000000000003
+          ]
+        ]
+      ],
+      "variant": "scala",
+      "clear": null,
+      "walkY": 1.6,
+      "passageWidth": 1.76,
+      "headroom": "open",
+      "steps": [
+        10,
+        0.16,
+        0.32
+      ],
+      "landing": 1.6
+    }
+  ]
+}

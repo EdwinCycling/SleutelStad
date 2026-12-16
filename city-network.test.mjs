@@ -21,7 +21,7 @@ test('rear streets connect three existing quarters and share the geometry actual
 
 test('the map labels the shop and construction yard even before the gate opens',()=>{
  const player={x:0,z:6};
- assert.ok(cityMapData(player,{open:false}).landmarks.some(p=>p.label==='Steenwerf / Bouwplaats'));
+ assert.ok(cityMapData(player,{open:false}).landmarks.some(p=>p.label==='De Bouwdoos / Mijn erf'));
  assert.ok(!cityMapData(player,{open:false}).segments.length);
  const svg=cityMapMarkup(player,{open:true});
  assert.match(svg,/Lindelaan/);

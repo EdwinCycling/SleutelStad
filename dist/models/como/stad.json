@@ -1,0 +1,1281 @@
+{
+  "unit": "m",
+  "axes": "Y up +Z front",
+  "assets": [
+    {
+      "id": "como.sole",
+      "category": "Gevels",
+      "version": "1.0.0",
+      "path": "Gevels/como.sole.glb",
+      "bytes": 204156,
+      "triangles": 1896,
+      "bounds": [
+        [
+          -1.2,
+          0.0,
+          -0.32
+        ],
+        [
+          1.2,
+          3.2,
+          0.197
+        ]
+      ],
+      "size": [
+        2.4,
+        3.2,
+        0.517
+      ],
+      "materials": [
+        "limone",
+        "Avorio",
+        "Persiana",
+        "Ferro",
+        "Ottone",
+        "Vetro",
+        "Marmo"
+      ],
+      "sockets": {
+        "left": [
+          -1.2,
+          0,
+          0
+        ],
+        "right": [
+          1.2,
+          0,
+          0
+        ],
+        "above": [
+          0,
+          3.2,
+          0
+        ]
+      },
+      "colliderAABBs": [
+        [
+          [
+            -1.2,
+            0.0,
+            -0.32
+          ],
+          [
+            1.2,
+            3.2,
+            0.197
+          ]
+        ]
+      ],
+      "variant": "verdieping",
+      "clear": null
+    },
+    {
+      "id": "como.rosa",
+      "category": "Gevels",
+      "version": "1.0.0",
+      "path": "Gevels/como.rosa.glb",
+      "bytes": 366244,
+      "triangles": 4404,
+      "bounds": [
+        [
+          -1.2,
+          0.0,
+          -0.32
+        ],
+        [
+          1.2,
+          3.2,
+          0.634
+        ]
+      ],
+      "size": [
+        2.4,
+        3.2,
+        0.954
+      ],
+      "materials": [
+        "pesca",
+        "Avorio",
+        "Lago",
+        "Ferro",
+        "Ottone",
+        "Vetro",
+        "Marmo",
+        "Moltrasio"
+      ],
+      "sockets": {
+        "left": [
+          -1.2,
+          0,
+          0
+        ],
+        "right": [
+          1.2,
+          0,
+          0
+        ],
+        "above": [
+          0,
+          3.2,
+          0
+        ]
+      },
+      "colliderAABBs": [
+        [
+          [
+            -1.2,
+            0.0,
+            -0.32
+          ],
+          [
+            1.2,
+            3.2,
+            0.634
+          ]
+        ]
+      ],
+      "variant": "verdieping",
+      "clear": null
+    },
+    {
+      "id": "como.plint",
+      "category": "Gevels",
+      "version": "1.0.0",
+      "path": "Gevels/como.plint.glb",
+      "bytes": 90800,
+      "triangles": 416,
+      "bounds": [
+        [
+          -1.2,
+          0.0,
+          -0.32
+        ],
+        [
+          1.2,
+          3.2,
+          0.107
+        ]
+      ],
+      "size": [
+        2.4,
+        3.2,
+        0.427
+      ],
+      "materials": [
+        "limone",
+        "Moltrasio",
+        "Grigio",
+        "Marmo"
+      ],
+      "sockets": {
+        "left": [
+          -1.2,
+          0,
+          0
+        ],
+        "right": [
+          1.2,
+          0,
+          0
+        ],
+        "above": [
+          0,
+          3.2,
+          0
+        ]
+      },
+      "colliderAABBs": [
+        [
+          [
+            -1.2,
+            0.0,
+            -0.32
+          ],
+          [
+            1.2,
+            3.2,
+            0.107
+          ]
+        ]
+      ],
+      "variant": "plint",
+      "clear": null
+    },
+    {
+      "id": "como.corte",
+      "category": "Gevels",
+      "version": "1.0.0",
+      "path": "Gevels/como.corte.glb",
+      "bytes": 252556,
+      "triangles": 2892,
+      "bounds": [
+        [
+          -2.4,
+          0.0,
+          -1.3175
+        ],
+        [
+          2.4,
+          3.2,
+          0.2295
+        ]
+      ],
+      "size": [
+        4.8,
+        3.2,
+        1.547
+      ],
+      "materials": [
+        "limone",
+        "Moltrasio",
+        "Grigio",
+        "Marmo",
+        "Avorio"
+      ],
+      "sockets": {
+        "left": [
+          -2.4,
+          0,
+          0
+        ],
+        "right": [
+          2.4,
+          0,
+          0
+        ],
+        "above": [
+          0,
+          3.2,
+          0
+        ]
+      },
+      "colliderAABBs": [
+        [
+          [
+            -2.4,
+            0,
+            -1.24
+          ],
+          [
+            -1.24,
+            3.2,
+            0
+          ]
+        ],
+        [
+          [
+            1.24,
+            0,
+            -1.24
+          ],
+          [
+            2.4,
+            3.2,
+            0
+          ]
+        ],
+        [
+          [
+            -1.24,
+            2.03,
+            -1.24
+          ],
+          [
+            1.24,
+            3.2,
+            0
+          ]
+        ]
+      ],
+      "variant": "corte",
+      "clear": [
+        2.46,
+        2
+      ]
+    },
+    {
+      "id": "como.angolo",
+      "category": "Gevels",
+      "version": "1.0.0",
+      "path": "Gevels/como.angolo.glb",
+      "bytes": 33812,
+      "triangles": 720,
+      "bounds": [
+        [
+          -0.24,
+          0.0,
+          -0.48
+        ],
+        [
+          0.24,
+          3.2,
+          -0.0
+        ]
+      ],
+      "size": [
+        0.48,
+        3.2,
+        0.48
+      ],
+      "materials": [
+        "Marmo",
+        "Moltrasio"
+      ],
+      "sockets": {
+        "left": [
+          -0.24,
+          0,
+          0
+        ],
+        "turn90": [
+          0.24,
+          0,
+          -0.48
+        ],
+        "above": [
+          0,
+          3.2,
+          0
+        ]
+      },
+      "colliderAABBs": [
+        [
+          [
+            -0.24,
+            0.0,
+            -0.48
+          ],
+          [
+            0.24,
+            3.2,
+            -0.0
+          ]
+        ]
+      ],
+      "variant": "angolo",
+      "clear": null
+    },
+    {
+      "id": "como.coppi",
+      "category": "Gevels",
+      "version": "1.0.0",
+      "path": "Gevels/como.coppi.glb",
+      "bytes": 118428,
+      "triangles": 2516,
+      "bounds": [
+        [
+          -1.2,
+          0.0,
+          -0.74232
+        ],
+        [
+          1.2,
+          0.76095,
+          0.4835
+        ]
+      ],
+      "size": [
+        2.4,
+        0.76095,
+        1.22582
+      ],
+      "materials": [
+        "Castagno",
+        "Cotto",
+        "Ombra",
+        "Coppo",
+        "Rosa"
+      ],
+      "sockets": {
+        "left": [
+          -1.2,
+          0,
+          0
+        ],
+        "right": [
+          1.2,
+          0,
+          0
+        ],
+        "above": [
+          0,
+          0.79,
+          0
+        ]
+      },
+      "colliderAABBs": [
+        [
+          [
+            -1.2,
+            0.0,
+            -0.74232
+          ],
+          [
+            1.2,
+            0.76095,
+            0.4835
+          ]
+        ]
+      ],
+      "variant": "coppi",
+      "clear": null
+    },
+    {
+      "id": "como.porta",
+      "category": "Monumenten",
+      "version": "1.0.0",
+      "path": "Monumenten/como.porta.glb",
+      "bytes": 317540,
+      "triangles": 5568,
+      "bounds": [
+        [
+          -2.416,
+          0.0,
+          -3.935
+        ],
+        [
+          2.416,
+          4.8,
+          0.091
+        ]
+      ],
+      "size": [
+        4.832,
+        4.8,
+        4.026
+      ],
+      "materials": [
+        "Grigio",
+        "Moltrasio"
+      ],
+      "sockets": {
+        "left": [
+          -2.4,
+          0,
+          0
+        ],
+        "right": [
+          2.4,
+          0,
+          0
+        ],
+        "above": [
+          0,
+          4.8,
+          0
+        ]
+      },
+      "colliderAABBs": [
+        [
+          [
+            -2.4,
+            0,
+            -3.84
+          ],
+          [
+            -1.36,
+            4.8,
+            0
+          ]
+        ],
+        [
+          [
+            1.36,
+            0,
+            -3.84
+          ],
+          [
+            2.4,
+            4.8,
+            0
+          ]
+        ],
+        [
+          [
+            -1.36,
+            2.76,
+            -3.84
+          ],
+          [
+            1.36,
+            4.8,
+            0
+          ]
+        ]
+      ],
+      "variant": "Porta Torre \u00d71",
+      "clear": [
+        2.68,
+        2.7
+      ]
+    },
+    {
+      "id": "como.torre",
+      "category": "Monumenten",
+      "version": "1.0.0",
+      "path": "Monumenten/como.torre.glb",
+      "bytes": 258976,
+      "triangles": 4508,
+      "bounds": [
+        [
+          -2.416,
+          0.0,
+          -3.935
+        ],
+        [
+          2.416,
+          3.2,
+          0.091
+        ]
+      ],
+      "size": [
+        4.832,
+        3.2,
+        4.026
+      ],
+      "materials": [
+        "Grigio",
+        "Moltrasio",
+        "Ombra"
+      ],
+      "sockets": {
+        "left": [
+          -2.4,
+          0,
+          0
+        ],
+        "right": [
+          2.4,
+          0,
+          0
+        ],
+        "above": [
+          0,
+          3.2,
+          0
+        ]
+      },
+      "colliderAABBs": [
+        [
+          [
+            -2.416,
+            0.0,
+            -3.935
+          ],
+          [
+            2.416,
+            3.2,
+            0.091
+          ]
+        ]
+      ],
+      "variant": "Porta Torre \u00d74",
+      "clear": null
+    },
+    {
+      "id": "como.loggia",
+      "category": "Monumenten",
+      "version": "1.0.0",
+      "path": "Monumenten/como.loggia.glb",
+      "bytes": 127432,
+      "triangles": 2136,
+      "bounds": [
+        [
+          -1.2,
+          0.0,
+          -0.97
+        ],
+        [
+          1.2,
+          3.2,
+          0.09
+        ]
+      ],
+      "size": [
+        2.4,
+        3.2,
+        1.06
+      ],
+      "materials": [
+        "Marmo",
+        "Rosa",
+        "Grigio",
+        "Moltrasio"
+      ],
+      "sockets": {
+        "left": [
+          -1.2,
+          0,
+          0
+        ],
+        "right": [
+          1.2,
+          0,
+          0
+        ],
+        "above": [
+          0,
+          3.2,
+          0
+        ]
+      },
+      "colliderAABBs": [
+        [
+          [
+            -1.2,
+            0,
+            -0.9
+          ],
+          [
+            -0.83,
+            3.2,
+            0
+          ]
+        ],
+        [
+          [
+            0.83,
+            0,
+            -0.9
+          ],
+          [
+            1.2,
+            3.2,
+            0
+          ]
+        ],
+        [
+          [
+            -0.83,
+            2.08,
+            -0.9
+          ],
+          [
+            0.83,
+            3.2,
+            0
+          ]
+        ]
+      ],
+      "variant": "Broletto",
+      "clear": [
+        1.64,
+        2
+      ]
+    },
+    {
+      "id": "como.trifora",
+      "category": "Monumenten",
+      "version": "1.0.0",
+      "path": "Monumenten/como.trifora.glb",
+      "bytes": 198520,
+      "triangles": 3492,
+      "bounds": [
+        [
+          -1.2,
+          0.0,
+          -0.5
+        ],
+        [
+          1.2,
+          3.2,
+          0.217
+        ]
+      ],
+      "size": [
+        2.4,
+        3.2,
+        0.717
+      ],
+      "materials": [
+        "Marmo",
+        "Rosa",
+        "Grigio",
+        "Ombra",
+        "Moltrasio"
+      ],
+      "sockets": {
+        "left": [
+          -1.2,
+          0,
+          0
+        ],
+        "right": [
+          1.2,
+          0,
+          0
+        ],
+        "above": [
+          0,
+          3.2,
+          0
+        ]
+      },
+      "colliderAABBs": [
+        [
+          [
+            -1.2,
+            0.0,
+            -0.5
+          ],
+          [
+            1.2,
+            3.2,
+            0.217
+          ]
+        ]
+      ],
+      "variant": "Broletto",
+      "clear": null
+    },
+    {
+      "id": "como.duomo",
+      "category": "Monumenten",
+      "version": "1.0.0",
+      "path": "Monumenten/como.duomo.glb",
+      "bytes": 1323868,
+      "triangles": 25268,
+      "bounds": [
+        [
+          -4.873,
+          0.0,
+          -0.88
+        ],
+        [
+          4.873,
+          12.086,
+          0.4905
+        ]
+      ],
+      "size": [
+        9.746,
+        12.086,
+        1.3705
+      ],
+      "materials": [
+        "Marmo",
+        "Carrara",
+        "Castagno",
+        "Ombra",
+        "Lago",
+        "Moltrasio",
+        "Avorio",
+        "Ottone"
+      ],
+      "sockets": {
+        "left": [
+          -4.8,
+          0,
+          0
+        ],
+        "right": [
+          4.8,
+          0,
+          0
+        ],
+        "above": [
+          0,
+          12.086,
+          0
+        ]
+      },
+      "colliderAABBs": [
+        [
+          [
+            -4.873,
+            0.0,
+            -0.88
+          ],
+          [
+            4.873,
+            12.086,
+            0.4905
+          ]
+        ]
+      ],
+      "variant": "Domfront",
+      "clear": null
+    },
+    {
+      "id": "como.gelato",
+      "category": "Markt",
+      "version": "1.0.0",
+      "path": "Markt/como.gelato.glb",
+      "bytes": 341400,
+      "triangles": 4128,
+      "bounds": [
+        [
+          -1.2,
+          0.0,
+          -0.32
+        ],
+        [
+          1.2,
+          3.2,
+          1.033
+        ]
+      ],
+      "size": [
+        2.4,
+        3.2,
+        1.353
+      ],
+      "materials": [
+        "pesca",
+        "Vetro",
+        "Verde",
+        "Ottone",
+        "Persiana",
+        "Castagno",
+        "Avorio",
+        "Rosa",
+        "Limone",
+        "Marmo",
+        "Menta",
+        "Ferro"
+      ],
+      "sockets": {
+        "left": [
+          -1.2,
+          0,
+          0
+        ],
+        "right": [
+          1.2,
+          0,
+          0
+        ],
+        "above": [
+          0,
+          3.2,
+          0
+        ]
+      },
+      "colliderAABBs": [
+        [
+          [
+            -1.2,
+            0,
+            -0.32
+          ],
+          [
+            1.2,
+            3.2,
+            0.36
+          ]
+        ]
+      ],
+      "variant": "gelato",
+      "clear": null
+    },
+    {
+      "id": "como.cono",
+      "category": "Markt",
+      "version": "1.0.0",
+      "path": "Markt/como.cono.glb",
+      "bytes": 28244,
+      "triangles": 544,
+      "bounds": [
+        [
+          -0.18831,
+          0.0,
+          -0.0
+        ],
+        [
+          0.18831,
+          1.0265,
+          0.9
+        ]
+      ],
+      "size": [
+        0.37662,
+        1.0265,
+        0.9
+      ],
+      "materials": [
+        "Ferro",
+        "Castagno",
+        "Rosa",
+        "Avorio"
+      ],
+      "sockets": {
+        "wall": [
+          0,
+          0,
+          0
+        ]
+      },
+      "colliderAABBs": [],
+      "variant": "cono",
+      "clear": null
+    },
+    {
+      "id": "como.banco",
+      "category": "Markt",
+      "version": "1.0.0",
+      "path": "Markt/como.banco.glb",
+      "bytes": 488252,
+      "triangles": 10472,
+      "bounds": [
+        [
+          -1.152,
+          0.0,
+          -0.74675
+        ],
+        [
+          1.152,
+          2.38007,
+          0.74675
+        ]
+      ],
+      "size": [
+        2.304,
+        2.38007,
+        1.4935
+      ],
+      "materials": [
+        "Castagno",
+        "Avorio",
+        "Amarena",
+        "Limone",
+        "Persiana",
+        "Cotto"
+      ],
+      "sockets": {
+        "center": [
+          0,
+          0,
+          0
+        ]
+      },
+      "colliderAABBs": [
+        [
+          [
+            -1.12,
+            0,
+            -0.63
+          ],
+          [
+            1.12,
+            2.38,
+            0.63
+          ]
+        ]
+      ],
+      "variant": "banco",
+      "clear": null
+    },
+    {
+      "id": "como.riva",
+      "category": "Kade",
+      "version": "1.0.0",
+      "path": "Kade/como.riva.glb",
+      "bytes": 42604,
+      "triangles": 900,
+      "bounds": [
+        [
+          -1.1995,
+          0.0,
+          -0.617
+        ],
+        [
+          1.1995,
+          0.842,
+          0.037
+        ]
+      ],
+      "size": [
+        2.399,
+        0.842,
+        0.654
+      ],
+      "materials": [
+        "Grigio",
+        "Moltrasio",
+        "Marmo"
+      ],
+      "sockets": {
+        "left": [
+          -1.2,
+          0,
+          0
+        ],
+        "right": [
+          1.2,
+          0,
+          0
+        ],
+        "above": [
+          0,
+          0.842,
+          0
+        ]
+      },
+      "colliderAABBs": [
+        [
+          [
+            -1.1995,
+            0.0,
+            -0.617
+          ],
+          [
+            1.1995,
+            0.842,
+            0.037
+          ]
+        ]
+      ],
+      "variant": "riva",
+      "clear": null
+    },
+    {
+      "id": "como.bitta",
+      "category": "Kade",
+      "version": "1.0.0",
+      "path": "Kade/como.bitta.glb",
+      "bytes": 14796,
+      "triangles": 276,
+      "bounds": [
+        [
+          -0.215,
+          0.0,
+          -0.20961
+        ],
+        [
+          0.215,
+          0.412,
+          0.20961
+        ]
+      ],
+      "size": [
+        0.43,
+        0.412,
+        0.41922
+      ],
+      "materials": [
+        "Ferro",
+        "Ottone"
+      ],
+      "sockets": {
+        "base": [
+          0,
+          0,
+          0
+        ]
+      },
+      "colliderAABBs": [
+        [
+          [
+            -0.215,
+            0.0,
+            -0.20961
+          ],
+          [
+            0.215,
+            0.412,
+            0.20961
+          ]
+        ]
+      ],
+      "variant": "bitta",
+      "clear": null
+    },
+    {
+      "id": "como.pontile",
+      "category": "Kade",
+      "version": "1.0.0",
+      "path": "Kade/como.pontile.glb",
+      "bytes": 97356,
+      "triangles": 1768,
+      "bounds": [
+        [
+          -1.134,
+          0.0,
+          -0.0
+        ],
+        [
+          1.134,
+          1.228,
+          4.8
+        ]
+      ],
+      "size": [
+        2.268,
+        1.228,
+        4.8
+      ],
+      "materials": [
+        "Castagno",
+        "Carrara",
+        "Moltrasio"
+      ],
+      "sockets": {
+        "shore": [
+          0,
+          0.842,
+          0
+        ],
+        "lake": [
+          0,
+          0.842,
+          4.8
+        ]
+      },
+      "colliderAABBs": [
+        [
+          [
+            -0.934,
+            0,
+            0
+          ],
+          [
+            0.934,
+            0.842,
+            4.8
+          ]
+        ],
+        [
+          [
+            -1.1300000000000001,
+            0,
+            0.09
+          ],
+          [
+            -0.93,
+            1.228,
+            0.29
+          ]
+        ],
+        [
+          [
+            -1.1300000000000001,
+            0,
+            2.3
+          ],
+          [
+            -0.93,
+            1.228,
+            2.5
+          ]
+        ],
+        [
+          [
+            -1.1300000000000001,
+            0,
+            4.51
+          ],
+          [
+            -0.93,
+            1.228,
+            4.71
+          ]
+        ],
+        [
+          [
+            0.93,
+            0,
+            0.09
+          ],
+          [
+            1.1300000000000001,
+            1.228,
+            0.29
+          ]
+        ],
+        [
+          [
+            0.93,
+            0,
+            2.3
+          ],
+          [
+            1.1300000000000001,
+            1.228,
+            2.5
+          ]
+        ],
+        [
+          [
+            0.93,
+            0,
+            4.51
+          ],
+          [
+            1.1300000000000001,
+            1.228,
+            4.71
+          ]
+        ]
+      ],
+      "variant": "pontile",
+      "clear": null
+    },
+    {
+      "id": "como.battello",
+      "category": "Kade",
+      "version": "1.0.0",
+      "path": "Kade/como.battello.glb",
+      "bytes": 335576,
+      "triangles": 6272,
+      "bounds": [
+        [
+          -4.71427,
+          0.0,
+          -1.156
+        ],
+        [
+          5.21636,
+          3.847,
+          1.156
+        ]
+      ],
+      "size": [
+        9.93063,
+        3.847,
+        2.312
+      ],
+      "materials": [
+        "Persiana",
+        "Carrara",
+        "Ferro",
+        "Lago",
+        "Avorio",
+        "Amarena",
+        "Limone"
+      ],
+      "sockets": {
+        "waterline": [
+          0,
+          0,
+          0
+        ],
+        "port": [
+          0,
+          0.915,
+          1.16
+        ],
+        "starboard": [
+          0,
+          0.915,
+          -1.16
+        ]
+      },
+      "colliderAABBs": [
+        [
+          [
+            -4.71427,
+            0.0,
+            -1.156
+          ],
+          [
+            5.21636,
+            3.847,
+            1.156
+          ]
+        ]
+      ],
+      "variant": "statische waterlijn",
+      "clear": null
+    }
+  ]
+}

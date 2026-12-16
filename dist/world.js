@@ -1,3 +1,7 @@
+import {mountBouwdoosKraam} from './bouwdoos-kraam.js';
+import {TRAM_BRANCH} from './bouwdoos-wijken.js';
+import {CITY_PORTAL,mountErfpoort} from './erfpoort.js';
+import {mountComo} from './como-scene.js';
 import {mountCityHorizon} from './city-horizon.js';
 import {addCityMapRoom} from './city-maproom-scene.js';
 import * as T from './vendor/three.module.min.js';
@@ -32,6 +36,20 @@ export function makeWorld(host){
  host.dataset.renderer=mode;host.appendChild(renderer.domElement);
  scene.add(new T.HemisphereLight('#fff8e9','#839298',2.45));
  const sun=new T.DirectionalLight('#fff0c8',2.32);sun.position.set(-11,20,7);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-22,right:22,top:25,bottom:-29,far:75});sun.shadow.bias=-.00055;scene.add(sun);
+ scene.add(sun.target);
+ let shadowPatch='',shadowFrame=0;
+ function focusShadows(x,z,inComo){
+  const u=inComo?Math.round(x/10)*10:0,v=inComo?Math.round(z/10)*10:0;
+  if(gl){
+   // Static walls need not redraw their shadow atlas every animation tick.
+   sun.shadow.autoUpdate=!inComo;
+   if(inComo&&(++shadowFrame%3===0||shadowPatch!==u+':'+v))sun.shadow.needsUpdate=true;
+  }
+  if(shadowPatch===u+':'+v)return;
+  shadowPatch=u+':'+v;
+  sun.target.position.set(u,0,v);sun.position.set(u-11,20,v+7);
+  sun.target.updateMatrixWorld();sun.updateMatrixWorld();
+ }
  const horizon=mountCityHorizon(T,scene);
  const displayArgs=id=>{const s=screens[id];return [s.x,s.y,s.z,s.w,s.h];};
  const walls=[], roundObstacles=[], materials=new Map(), units=new T.BoxGeometry(1,1,1);
@@ -188,20 +206,31 @@ export function makeWorld(host){
  sign('WIJK 02  ·  TRAMREMISE',0,2.64,-18.92,4.25,.58,'#294c51');
  sign('VOLGENDE WIJK',0,2.25,-25,3.5,.56,'#425c51');
  // Continue the same street behind the openable gate; no scene or save switch.
- function addGroundSurfaces(surfaces,depth){
+ function addGroundSurfaces(surfaces,depth,elevation,groundTexture){
  const groups=new Map();
- for(const {kind,color,y,layer,points} of surfaces){
-  const key=color+':'+layer;
-  if(!groups.has(key))groups.set(key,{color,layer,faces:[],vertices:[]});
-  const group=groups.get(key), corners=points.map(([x,z])=>[x,y,z]);
+ for(const s of surfaces){
+  const {kind,color,y,layer,points}=s;
+  const finish=groundTexture?.(kind);
+  const key=color+':'+layer+':'+(finish?.type??'');
+  if(!groups.has(key))groups.set(key,{color,layer,finish,faces:[],vertices:[]});
+  const height=(x,z)=>elevation?elevation(x,z,s):y;
+  const group=groups.get(key), corners=points.map(([x,z])=>[x,height(x,z),z]);
   group.faces.push(corners);
-  group.vertices.push(...upFacingSurfaceTriangles(points,y));
+  const tri=upFacingSurfaceTriangles(points,y);
+  if(elevation)for(let k=0;k<tri.length;k+=3)tri[k+1]=height(tri[k],tri[k+2]);
+  group.vertices.push(...tri);
  }
- for(const {color,layer,faces,vertices} of groups.values()){
+ for(const {color,layer,finish,faces,vertices} of groups.values()){
   const geo=new T.BufferGeometry();
   geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
   geo.computeVertexNormals();
-  const surface=new T.Mesh(geo,mat(color));
+  let surfaceMaterial=mat(color);
+  if(finish){
+   const uv=[];for(let i=0;i<vertices.length;i+=3)uv.push(vertices[i]*(finish.scale??.88),vertices[i+2]*(finish.scale??.88));
+   geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+   surfaceMaterial=surfaceMaterial.clone();surfaceMaterial.setValues({map:finish.map,bumpMap:finish.bump,bumpScale:finish.bumpScale,roughness:.88});
+  }
+  const surface=new T.Mesh(geo,surfaceMaterial);
   surface.receiveShadow=true;
   surface.userData.groundFaces=faces;
   surface.userData.groundOrder=depth+layer*.1;
@@ -308,11 +337,68 @@ for (const side of [-1, 1]) {
 for (const {x,z} of SHOP_FRONTAGE.posts) box(x,1.3,z,postWidth,2.6,postWidth,'#694638',true);
 box(shopX - .5, 2.7, shopZ, 2.4, .18, 3.7, '#755b47');
 box(shopX - .5, 2.82, shopZ, 2.6, .1, 3.86, '#a65940');
-box(shopX - .55, .95, shopZ, 1.78, .18, 2.4, '#694936');
+// A working shop rather than an empty stand: shallow counter, sample rack, labelled drawers.
+const tillX=shopX-.78;
+box(tillX,.46,shopZ,.44,.89,2.52,'#395e50',true);
+const woodCanvas=document.createElement('canvas');woodCanvas.width=768;woodCanvas.height=192;
+const wc=woodCanvas.getContext('2d');wc.fillStyle='#956b4b';wc.fillRect(0,0,768,192);
+for(let i=0;i<115;i++){
+ const y=(i*1.637)%192;wc.beginPath();wc.moveTo(0,y);
+ for(let x=0;x<=768;x+=9)wc.lineTo(x,y+1.15*Math.sin(x*.021+i*.78)+1.4*Math.cos(x*.004+i));
+ wc.strokeStyle=i%4?'#5e422c35':'#f8cb954a';wc.lineWidth=i%5===0?1.6:.62;wc.stroke();
+}
+const shopWoodMap=new T.CanvasTexture(woodCanvas);shopWoodMap.colorSpace=T.SRGBColorSpace;
+const shopWood=new T.MeshStandardMaterial({map:shopWoodMap,roughness:.72});
+box(tillX,.93,shopZ,.63,.115,2.76,shopWood);
+box(tillX-.32,.91,shopZ,.036,.048,2.65,'#bf9c62');
+for(let i=-5;i<=5;i++){
+ const z=shopZ+i*.214;
+ box(tillX-.228,.49,z,.017,.63,.176,i%2?'#3b5f50':'#416553');
+ box(tillX-.249,.69,z,.018,.042,.053,'#be9a59');
+}
+for(const z of [-1.23,1.23])box(shopX+1.23,1.36,shopZ+z,.27,2.27,.09,'#634931');
+for(const [row,y] of [1.01,1.47,1.93,2.35].entries()){
+ box(shopX+1.21,y,shopZ,.49,.068,2.55,'#8e6241');
+ box(shopX+.96,y,shopZ,.042,.042,2.53,'#bf945d');
+ for(let i=0;i<8;i++){
+  const z=shopZ-1.10+i*.308,h=.09+(i*3+row)%5*.042,px=shopX+1.13+(i%2)*.083;
+  const col=['#cbb98e','#739173','#a86c56','#616e75','#b68f61'][(i+2*row)%5];
+  box(px,y+.035+h*.5,z,.215,h,.27,col);
+  box(px-.113,y+.064+h*.31,z,.015,.045,.112,'#dfcca0');
+ }
+}
+for(const z of [-.9,.86]){
+ box(tillX-.018,1.023,shopZ+z,.29,.085,.29,'#957851');
+ box(tillX-.028,1.085,shopZ+z,.245,.039,.253,'#c6a579');
+ for(let i=0;i<3;i++)box(tillX-.033,1.106,shopZ+z-.081+i*.078,.229,.016,.009,'#b38960');
+}
+const shelfNotice=sign('MUREN · RAMEN · DAKEN',shopX+1.01,2.19,shopZ,.96,.16,'#3b5a4d','#ffecbc');
+shelfNotice.rotation.y=-Math.PI/2;
+box(shopX+.62,2.57,shopZ,1.83,.112,3.38,'#724d34');
+for(const z of [-.9,0,.9])box(shopX-.10,2.50,shopZ+z,2.77,.102,.13,'#523c29');
+if(gl){
+ const bulb=new T.PointLight('#ffdfaa',3.3,4,2);bulb.position.set(shopX-.15,2.40,shopZ);scene.add(bulb);
+ // A low, broad-looking fill from the open storefront avoids hard eye-socket stripes.
+ const shopFill=new T.PointLight('#fff1dd',1.45,3.8,2);shopFill.position.set(shopX-1.42,1.63,shopZ+.50);scene.add(shopFill);
+}
 
-const shopSign = sign('DE STEENWERF', shopX - 1.78, 2.34, shopZ, 2.9, .54, '#843f2e', '#fff1d7');
+
+const shopSign = sign('DE BOUWDOOS', shopX - 1.78, 2.34, shopZ, 2.55, .46, '#345549', '#fff0bd');
 shopSign.rotation.y = -Math.PI / 2;
-const gateSign = sign('BOUWPLAATS', shopX - 1.62, 1.78, shopZ - 1.12, .95, .25, '#3e574b', '#dfffbd');
+const gateSign = sign('MIJN ERF', CITY_PORTAL.x-.48, 2.67, CITY_PORTAL.z, .98, .27, '#3e574b', '#f9e2a2');
 gateSign.rotation.y = -Math.PI / 2;
- return {walls,roundObstacles,addressLeaves,canal,teacher,thief,residents,warning,gate,stash,camera,renderer,scene,horizon};
+ let vendor=null,erfpoort=null,tramBranch=null;
+ if(new URLSearchParams(location.search).get('school')!=='1'){
+  tramBranch={...TRAM_BRANCH,object:mountBouwdoosKraam(T,scene,TRAM_BRANCH,{box,sign,webgl:gl})};
+  erfpoort=mountErfpoort(T,scene,{...CITY_PORTAL,webgl:gl});
+  erfpoort.userData.ready.then(ok=>{host.dataset.erfpoortReady=String(ok);});
+  const positionX=shopX-.05;
+  vendor=new T.Group();vendor.position.set(positionX,0,shopZ+.06);vendor.rotation.y=-Math.PI/2;scene.add(vendor);
+  vendor.userData.actor=mountCharacter(vendor,new T.Group(),'fien-bouwer',{webgl:gl,
+   onChange:motion=>{host.dataset.fienMotion=motion;}});
+  vendor.userData.actor.ready.then(ok=>{host.dataset.fienReady=String(ok);});
+ }
+ const como=mountComo(T,scene,box,shape,sign,addGroundSurfaces,npc,gl);
+ como.assetsReady.then(a=>{host.dataset.comoModels=a.filter(Boolean).length+'/'+a.length;});
+ return {walls,roundObstacles,addressLeaves,canal,como,teacher,thief,vendor,erfpoort,tramBranch,residents,warning,gate,stash,camera,renderer,scene,horizon,focusShadows};
 }

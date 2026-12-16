@@ -1,0 +1,329 @@
+{
+  "schema": 1,
+  "items": [
+    {
+      "id": "fien-bouwer",
+      "name": "Fien Bouwer",
+      "category": "Personages",
+      "subCategory": "De Bouwdoos",
+      "version": "2.0.0",
+      "source": "Fien.blend",
+      "origin": "Astra Medium: oorspronkelijke kleding en rig; anatomische gezichten op basis van MakeHuman hm08 en core textures (CC0), aangepast in Blender",
+      "units": "m",
+      "up": "+Y",
+      "front": "+Z",
+      "originMeters": [
+        0,
+        0,
+        0
+      ],
+      "sizeMeters": [
+        0.6,
+        1.73,
+        0.43
+      ],
+      "collision": {
+        "type": "capsule",
+        "radius": 0.27,
+        "enforced": false
+      },
+      "sockets": {
+        "ground": {
+          "position": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "variants": {
+        "full": {
+          "path": "models/personages/fien-bouwer.glb",
+          "bytes": 2809648,
+          "sha256": "91dee6c8e47a1739f0545f675e475b6f60b7091c6d1af31b4657c4f3dd1c9b18",
+          "triangles": 84960,
+          "clips": {
+            "Idle": 3,
+            "Walk": 1.1333333333333333,
+            "Greet": 2.2
+          },
+          "untransformedMeshBounds": {
+            "localMeshMin": [
+              -0.24641165137290955,
+              0,
+              -0.1527637541294098
+            ],
+            "localMeshMax": [
+              0.24753959476947784,
+              1.7314802408218384,
+              0.25096431374549866
+            ]
+          }
+        },
+        "lite": {
+          "path": "models/personages/fien-bouwer-Lite.glb",
+          "bytes": 1627732,
+          "sha256": "a9e12fa556c0bc3244a77a3651f2d3e650a5772982520d4eee4a3fd24b8a9f76",
+          "triangles": 44148,
+          "clips": {
+            "Idle": 3,
+            "Walk": 1.1333333333333333,
+            "Greet": 2.2
+          },
+          "untransformedMeshBounds": {
+            "localMeshMin": [
+              -0.24641165137290955,
+              0,
+              -0.15276341140270233
+            ],
+            "localMeshMax": [
+              0.24753959476947784,
+              1.731309175491333,
+              0.25096431374549866
+            ]
+          }
+        }
+      },
+      "qa": "Browserladen en spelroute afzonderlijk gecontroleerd; modelclips en bestand gecontroleerd."
+    },
+    {
+      "id": "bouwer-variant",
+      "name": "Familie Bouwer · bril",
+      "category": "Personages",
+      "subCategory": "De Bouwdoos",
+      "version": "2.0.0",
+      "source": "bouwer-variant.blend",
+      "origin": "Astra Medium: oorspronkelijke kleding en rig; anatomische gezichten op basis van MakeHuman hm08 en core textures (CC0), aangepast in Blender",
+      "units": "m",
+      "up": "+Y",
+      "front": "+Z",
+      "originMeters": [
+        0,
+        0,
+        0
+      ],
+      "sizeMeters": null,
+      "collision": {
+        "type": "capsule",
+        "radius": 0.27,
+        "enforced": false
+      },
+      "sockets": {
+        "ground": {
+          "position": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "variants": {
+        "full": {
+          "path": "models/personages/bouwer-variant.glb",
+          "bytes": 2626460,
+          "sha256": "87e80669d8ac557623ea36e8a916984f83b7c6c98be5d993fcb06f26b77c1dfe",
+          "triangles": 78622,
+          "clips": {
+            "Idle": 3,
+            "Walk": 1.1333333333333333,
+            "Greet": 2.2
+          },
+          "untransformedMeshBounds": {
+            "localMeshMin": [
+              -0.24641165137290955,
+              0,
+              -0.14399999380111694
+            ],
+            "localMeshMax": [
+              0.24753959476947784,
+              1.7270803451538086,
+              0.25096431374549866
+            ]
+          }
+        },
+        "lite": {
+          "path": "models/personages/bouwer-variant-Lite.glb",
+          "bytes": 1518048,
+          "sha256": "685e13ee4394a5d1bccd5d0b11b7914750fc1a05e4f50e1b7005aaaa5b986659",
+          "triangles": 41738,
+          "clips": {
+            "Idle": 3,
+            "Walk": 1.1333333333333333,
+            "Greet": 2.2
+          },
+          "untransformedMeshBounds": {
+            "localMeshMin": [
+              -0.24641165137290955,
+              0,
+              -0.14399999380111694
+            ],
+            "localMeshMax": [
+              0.24753959476947784,
+              1.7270803451538086,
+              0.25096431374549866
+            ]
+          }
+        }
+      },
+      "qa": "Browserladen en spelroute afzonderlijk gecontroleerd; modelclips en bestand gecontroleerd."
+    },
+    {
+      "id": "bouwer-variant-b",
+      "name": "Familie Bouwer · koper",
+      "category": "Personages",
+      "subCategory": "De Bouwdoos",
+      "version": "2.0.0",
+      "source": "bouwer-variant-b.blend",
+      "origin": "Astra Medium: oorspronkelijke kleding en rig; anatomische gezichten op basis van MakeHuman hm08 en core textures (CC0), aangepast in Blender",
+      "units": "m",
+      "up": "+Y",
+      "front": "+Z",
+      "originMeters": [
+        0,
+        0,
+        0
+      ],
+      "sizeMeters": null,
+      "collision": {
+        "type": "capsule",
+        "radius": 0.27,
+        "enforced": false
+      },
+      "sockets": {
+        "ground": {
+          "position": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "variants": {
+        "full": {
+          "path": "models/personages/bouwer-variant-b.glb",
+          "bytes": 2819824,
+          "sha256": "6fb76ca3f47f7fe7b620a3938595b4e75339a45723df47fa3b12e87321df740e",
+          "triangles": 84936,
+          "clips": {
+            "Idle": 3,
+            "Walk": 1.1333333333333333,
+            "Greet": 2.2
+          },
+          "untransformedMeshBounds": {
+            "localMeshMin": [
+              -0.24641165137290955,
+              0,
+              -0.14968934655189514
+            ],
+            "localMeshMax": [
+              0.24753959476947784,
+              1.7353901863098145,
+              0.25096431374549866
+            ]
+          }
+        },
+        "lite": {
+          "path": "models/personages/bouwer-variant-b-Lite.glb",
+          "bytes": 1638128,
+          "sha256": "d6e86b181839ffd0fc5b7ac9f3b39d0677a502f47e91b6c5e5966d3e5f21a665",
+          "triangles": 44132,
+          "clips": {
+            "Idle": 3,
+            "Walk": 1.1333333333333333,
+            "Greet": 2.2
+          },
+          "untransformedMeshBounds": {
+            "localMeshMin": [
+              -0.24641165137290955,
+              0,
+              -0.14968910813331604
+            ],
+            "localMeshMax": [
+              0.24753959476947784,
+              1.7352337837219238,
+              0.25096431374549866
+            ]
+          }
+        }
+      },
+      "qa": "Browserladen en spelroute afzonderlijk gecontroleerd; modelclips en bestand gecontroleerd."
+    },
+    {
+      "id": "erfpoort",
+      "name": "Erfpoort · reiscapsule",
+      "category": "Stad en straten",
+      "subCategory": "De Bouwdoos",
+      "version": "1.0.0",
+      "source": "Erfpoort.blend",
+      "origin": "Astra Medium: originele kap en animatie",
+      "units": "m",
+      "up": "+Y",
+      "front": "+Z",
+      "originMeters": [
+        0,
+        0,
+        0
+      ],
+      "sizeMeters": null,
+      "collision": {
+        "type": "walk-in",
+        "front": "open",
+        "enforced": false
+      },
+      "sockets": {
+        "ground": {
+          "position": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "variants": {
+        "full": {
+          "path": "models/erfpoort/erfpoort.glb",
+          "bytes": 1728332,
+          "sha256": "867959b198a8962fbd9370763f157bfdac0d959b7189057ee193c3cfcaf0c43a",
+          "triangles": 39240,
+          "clips": {
+            "Transport": 1.1
+          },
+          "untransformedMeshBounds": {
+            "localMeshMin": [
+              -0.9739999771118164,
+              -0.052000001072883606,
+              -0.9739999771118164
+            ],
+            "localMeshMax": [
+              0.9739999771118164,
+              2.450000047683716,
+              0.9739999771118164
+            ]
+          }
+        },
+        "lite": {
+          "path": "models/erfpoort/erfpoort-Lite.glb",
+          "bytes": 606048,
+          "sha256": "55f2a84506ba1da8ce10777543a57c3899a5d7da2dd6ccbf84dd1294ee2b687b",
+          "triangles": 15384,
+          "clips": {
+            "Transport": 1.1
+          },
+          "untransformedMeshBounds": {
+            "localMeshMin": [
+              -0.9739999771118164,
+              -0.052000001072883606,
+              -0.9739999771118164
+            ],
+            "localMeshMax": [
+              0.9739999771118164,
+              2.450000047683716,
+              0.9739999771118164
+            ]
+          }
+        }
+      },
+      "qa": "Browserladen en spelroute afzonderlijk gecontroleerd; modelclips en bestand gecontroleerd."
+    }
+  ]
+}

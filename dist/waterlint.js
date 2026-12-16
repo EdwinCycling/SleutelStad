@@ -12,7 +12,7 @@ export function planWaterlint(index,alley,recipe){
  const canalZ=7.6,west=-38.7,east=-15.3;
  const waterControls=[[west,canalZ+.55],[-33,canalZ],[-26,canalZ-.44],[-20,canalZ], [east,canalZ+.55]];
  const river=curveSamples(waterControls,4),surfaces=[];
- const surface=(kind,color,y,layer,points)=>surfaces.push({kind,color,y,layer,points});
+ const surface=(kind,color,y,layer,points)=>surfaces.push({kind,color,y,layer,points,waterlint:true});
  function ribbon(kind,color,y,layer,points,width){
   for(const f of roadRibbonFaces(points,width,y,null,1).faces)surface(kind,color,y,layer,f.map(([x,,z])=>[x,z]));
  }
@@ -49,7 +49,7 @@ export function planWaterlint(index,alley,recipe){
   return house;
  });
  const homes=parcels.map(createWaterlintHome).filter(Boolean);
- for(const h of homes)surfaces.push(...h.surfaces);
+ for(const h of homes)surfaces.push(...h.surfaces.map(s=>({...s,waterlint:true})));
  const station={id:WATERLINT_STATION,label:'wijkbord',screen:'Waterlint · wijkbord',x:-28.2,z:12.15,schoolOnly:true};
  const greens=[
   [-17.2,3.14,'wilg'],[-37.82,10.2,'wilg'],[-31.9,13.7,'boom'],[-22.3,14.4,'boom'],

@@ -109,3 +109,24 @@ button{background:#edf1e7;color:#2d4534;border-color:#ccd5c5}.primary{color:#fff
 .book-stacks span{display:grid;gap:3px;flex:0 1 62px}
 .book-stacks i{height:8px;border-radius:2px;background:#976042;border-right:6px solid #fbefd0}
 .book-stacks i:nth-child(even){background:#507567}
+
+/* Only the start screen is centered; in-world screens keep their camera fit. */
+#panel[data-mode="title"] {
+  justify-items: center;
+  scrollbar-gutter: stable both-edges;
+  background: radial-gradient(ellipse at center, #182b238c 0%, #182b2350 58%, #182b23a8 100%);
+}
+#panel[data-mode="title"] > #card {
+  width: min(100%, 35rem);
+  min-width: 0;
+}
+
+#city-world-map:has(.como-map-grid){width:min(1120px,calc(100% - 24px))}.como-map-grid{display:grid;grid-template-columns:1fr 1.14fr;gap:22px;align-items:start}.como-map-grid h3{margin:.65rem 0;font-size:1.04rem}.como-map-grid .como-map-detail p{font-size:.92rem}@media(max-width:720px){.como-map-grid{grid-template-columns:1fr}}
+#werf-dialog{width:min(94vw,560px)}
+.shopkeeper{margin:.65rem 0 1rem;padding:1rem;border:1px solid #e6d79755;border-radius:12px;background:#233a33}
+.shopkeeper h3{margin:0 0 .45rem;color:#ffe9b7}
+.shopkeeper-questions{display:flex;flex-wrap:wrap;gap:.45rem}
+.shopkeeper-questions button{font:inherit}
+#shopkeeper-answer{min-height:2em;margin:.55rem 0 0;line-height:1.45;color:#faf4db}
+#werf-dialog .werf-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;margin:.75rem 0}
+#werf-dialog .werf-actions .werf-door{display:inline-block;margin:0}

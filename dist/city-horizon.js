@@ -91,12 +91,12 @@ export function landscapeFaces(anchor){
 export function mountCityHorizon(T,scene){
  let anchor,group;
  const mats=new Map();
- return x=>{
+ return (x,hidden=false)=>{
   const next=landscapeAnchor(x);
-  if(next===anchor)return;
+  if(next===anchor){if(group)group.visible=!hidden;return;}
   anchor=next;
   if(group){scene.remove(group);for(const mesh of group.children)mesh.geometry.dispose();}
-  group=new T.Group();group.name='landschap-horizon';scene.add(group);
+  group=new T.Group();group.name='landschap-horizon';group.visible=!hidden;scene.add(group);
   const batches=new Map();
   for(const f of landscapeFaces(next)){
    const key=f.color+':'+f.order;

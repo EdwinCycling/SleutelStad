@@ -6,7 +6,17 @@ const FIRST=zone('poortvak','Bestaand erf',0,0);
 const EAST=zone('oostweide','Oostweide',20,0);
 const NORTH=zone('noorderhof','Noorderhof',0,-20);
 const single=Object.freeze([FIRST]),expanded=Object.freeze([FIRST,EAST,NORTH]);
-export function yardZones(parcel){return parcel?.zones===EXPANSION_ID?expanded:single;}
+export const LARGE_EXPANSION_ID='erfpaden-25';
+const more=[];
+for(let z=-2;z<=2;z++)for(let x=-2;x<=2;x++){
+ if((x===0&&z===0)||(x===1&&z===0)||(x===0&&z===-1))continue;
+ const dir=[z<0?'Noord':z>0?'Zuid':'',x<0?'west':x>0?'oost':''].join('')||'Midden';
+ more.push(zone('wijk-'+x+'-'+z,dir[0].toUpperCase()+dir.slice(1)+' · '+(Math.max(Math.abs(x),Math.abs(z))===2?'buiten':'binnen')+' '+(x+3)+'/'+(z+3),x*20,z*20));
+}
+const large=Object.freeze([...expanded,...more]);
+export function yardZones(parcel){return parcel?.zones===LARGE_EXPANSION_ID?large:parcel?.zones===EXPANSION_ID?expanded:single;}
+export function expandLargeYard(parcel){return {...parcel,zones:LARGE_EXPANSION_ID};}
+
 export function expandYard(parcel){return {...parcel,zones:EXPANSION_ID};}
 export function zoneAt(parcel,x,z){
  if(![x,z].every(Number.isFinite))return null;
@@ -48,6 +58,6 @@ function intersectsSegmentBox(a,b,box,pad){
  return true;
 }
 export function extensionPathReserved(parcel,ix,iz,bounds){
- if(parcel?.zones!==EXPANSION_ID||Math.abs(ix)<=ZONE_GRID_HALF&&Math.abs(iz)<=ZONE_GRID_HALF)return false;
+ if(![EXPANSION_ID,LARGE_EXPANSION_ID].includes(parcel?.zones)||Math.abs(ix)<=ZONE_GRID_HALF&&Math.abs(iz)<=ZONE_GRID_HALF)return false;
  return EXTENSION_PATHS.some(p=>p.points.some((a,i)=>i>0&&intersectsSegmentBox(p.points[i-1],a,bounds,p.width*.5+.45)));
 }

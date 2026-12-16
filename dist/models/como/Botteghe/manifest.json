@@ -1,0 +1,101 @@
+{
+  "unit": "m",
+  "up": "+Y",
+  "front": "+Z",
+  "pivot": "support center",
+  "assets": [
+    {
+      "id": "como.steenwerf",
+      "version": "1.0.0",
+      "path": "web/como.steenwerf.glb",
+      "bytes": 555040,
+      "bounds": [
+        [
+          -0.37,
+          0.0,
+          -0.1665
+        ],
+        [
+          0.37,
+          0.312,
+          0.1665
+        ]
+      ],
+      "size": [
+        0.74,
+        0.312,
+        0.333
+      ],
+      "triangles": 3020,
+      "material": "steenwerf.atlas",
+      "atlas": [
+        1024,
+        1024
+      ],
+      "repeatX": 0.76,
+      "collider": null
+    },
+    {
+      "id": "como.alimentari",
+      "version": "1.0.0",
+      "path": "web/como.alimentari.glb",
+      "bytes": 640104,
+      "bounds": [
+        [
+          -0.369,
+          0.0,
+          -0.149
+        ],
+        [
+          0.369,
+          0.170663,
+          0.152992
+        ]
+      ],
+      "size": [
+        0.738,
+        0.170663,
+        0.301992
+      ],
+      "triangles": 8400,
+      "material": "alimentari.atlas",
+      "atlas": [
+        1024,
+        1024
+      ],
+      "repeatX": 0.78,
+      "collider": null
+    },
+    {
+      "id": "como.libreria",
+      "version": "1.0.0",
+      "path": "web/como.libreria.glb",
+      "bytes": 485212,
+      "bounds": [
+        [
+          -0.38,
+          0.0,
+          -0.102627
+        ],
+        [
+          0.395,
+          0.292143,
+          0.1425
+        ]
+      ],
+      "size": [
+        0.775,
+        0.292143,
+        0.245127
+      ],
+      "triangles": 2784,
+      "material": "libreria.atlas",
+      "atlas": [
+        1024,
+        1024
+      ],
+      "repeatX": 0.82,
+      "collider": null
+    }
+  ]
+}

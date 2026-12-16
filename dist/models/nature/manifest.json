@@ -1,0 +1,207 @@
+{
+  "unit": "m",
+  "up": "+Y",
+  "front": "+Z",
+  "origin": "ground",
+  "assets": [
+    {
+      "id": "natuur.plataan",
+      "version": "1.0.0",
+      "path": "web/natuur.plataan.glb",
+      "bytes": 1046636,
+      "bounds": [
+        [
+          -2.925665,
+          0.0,
+          -2.870345
+        ],
+        [
+          2.9536,
+          6.614309,
+          2.685354
+        ]
+      ],
+      "size": [
+        5.879265,
+        6.614309,
+        5.555699
+      ],
+      "triangles": 12232,
+      "draws": 2,
+      "materials": [
+        [
+          "Platanus \u2022 schors",
+          "OPAQUE",
+          null
+        ],
+        [
+          "Platanus \u2022 juni",
+          "MASK",
+          0.3700000047683716
+        ]
+      ],
+      "spacing": 5.1,
+      "category": "Bomen",
+      "collider": {
+        "radius": 0.235,
+        "height": 2.15
+      }
+    },
+    {
+      "id": "natuur.plataan-herfst",
+      "version": "1.0.0",
+      "path": "web/natuur.plataan-herfst.glb",
+      "bytes": 1065148,
+      "bounds": [
+        [
+          -2.925665,
+          0.0,
+          -2.870345
+        ],
+        [
+          2.9536,
+          6.614309,
+          2.685354
+        ]
+      ],
+      "size": [
+        5.879265,
+        6.614309,
+        5.555699
+      ],
+      "triangles": 12232,
+      "draws": 2,
+      "materials": [
+        [
+          "Platanus \u2022 schors",
+          "OPAQUE",
+          null
+        ],
+        [
+          "Platanus \u2022 oktober",
+          "MASK",
+          0.3700000047683716
+        ]
+      ],
+      "spacing": 5.1,
+      "category": "Bomen",
+      "collider": {
+        "radius": 0.235,
+        "height": 2.15
+      }
+    },
+    {
+      "id": "natuur.plataan-lite",
+      "version": "1.0.0",
+      "path": "web/natuur.plataan-lite.glb",
+      "bytes": 816152,
+      "bounds": [
+        [
+          -2.987341,
+          0.0,
+          -2.777197
+        ],
+        [
+          2.678114,
+          6.682029,
+          2.713098
+        ]
+      ],
+      "size": [
+        5.665455,
+        6.682029,
+        5.490295
+      ],
+      "triangles": 6904,
+      "draws": 2,
+      "materials": [
+        [
+          "Platanus \u2022 schors",
+          "OPAQUE",
+          null
+        ],
+        [
+          "Platanus \u2022 juni",
+          "MASK",
+          0.3700000047683716
+        ]
+      ],
+      "spacing": 5.1,
+      "category": "Bomen",
+      "collider": {
+        "radius": 0.235,
+        "height": 2.15
+      }
+    },
+    {
+      "id": "natuur.berm",
+      "version": "1.0.0",
+      "path": "web/natuur.berm.glb",
+      "bytes": 230728,
+      "bounds": [
+        [
+          -0.526129,
+          0.0,
+          -0.316778
+        ],
+        [
+          0.54209,
+          0.356494,
+          0.273064
+        ]
+      ],
+      "size": [
+        1.068219,
+        0.356494,
+        0.589842
+      ],
+      "triangles": 3930,
+      "draws": 1,
+      "materials": [
+        [
+          "Berm \u2022 kleur",
+          "OPAQUE",
+          null
+        ]
+      ],
+      "spacing": 0.72,
+      "category": "Bermplanten",
+      "collider": null
+    },
+    {
+      "id": "natuur.lavendel",
+      "version": "1.0.0",
+      "path": "web/natuur.lavendel.glb",
+      "bytes": 248788,
+      "bounds": [
+        [
+          -0.21025,
+          0.0,
+          -0.2172
+        ],
+        [
+          0.194482,
+          0.444169,
+          0.191198
+        ]
+      ],
+      "size": [
+        0.404732,
+        0.444169,
+        0.408398
+      ],
+      "triangles": 5412,
+      "draws": 1,
+      "materials": [
+        [
+          "Berm \u2022 kleur",
+          "OPAQUE",
+          null
+        ]
+      ],
+      "spacing": 0.38,
+      "category": "Bermplanten",
+      "collider": null
+    }
+  ]
+}

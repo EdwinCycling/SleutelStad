@@ -57,7 +57,7 @@ with sync_playwright() as pw:
    assert p.locator('#keys').inner_text()=='1' and p.locator('#score').inner_text()=='65'
    p.keyboard.press('m')
    wm=p.get_by_role('dialog', name='Wereldkaart');assert wm.is_visible()
-   assert 'Steenwerf / Bouwplaats' in wm.inner_text() and 'Kaartenhuis' in wm.inner_text()
+   assert 'De Bouwdoos / Mijn erf' in wm.inner_text() and 'Kaartenhuis' in wm.inner_text()
    p.screenshot(path=str(OUT/('Sleutelstad-Wereldkaart-'+mode+'.jpg')),type='jpeg',quality=92)
    wm.get_by_role('button',name='Sluit kaart').click()
    refresh()

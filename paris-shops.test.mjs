@@ -15,6 +15,6 @@ test('each Paris district has exactly one reachable Steenwerf with a unique ID',
   assert.ok(canalCanWalk(s.x,s.z)&&!parisBlocks(a,s.x,s.z),s.id);
   assert.ok(PARIS_STATIONS.every(q=>Math.hypot(s.x-q.x,s.z-q.z)>2.4),s.id);
   assert.ok(cityMapData(s,{open:true}).landmarks.some(l=>l.id===s.id&&l.kind==='shop'));
-  assert.match(cityMapMarkup(s,{open:true}),/Steenwerf-filiaal/);
+  assert.match(cityMapMarkup(s,{open:true}),/Bouwdoos-filiaal/);
  }
 });

@@ -1,0 +1,8 @@
+# Familie Bouwer: realisme en afronding winkelronde
+
+**Doel:** een geloofwaardige volwassen winkelier achter de balie, niet alleen een technisch werkende winkel. Eerst Fien op ooghoogte, dan dezelfde kwaliteitslat voor de familieleden. Werk in de bestaande game en houd de functie van winkels en Erfpoorten gelijk.
+
+1. Leg een actuele opname vanuit de game vast. Controleer gezicht van voren en driekwart, anatomie, schouders, ellebogen, polsen, kleding en het gebaar op de afstand die de speler ervaart.
+2. Vervang de gestileerde losse vormen in het gezicht door anatomische huidgeometrie en passende ogen. Houd het bedieningscontract en het herkenbare schort. Modelleer de torso en mouwen opnieuw, met rondere schouders, natuurlijk gevormde stof bij een gebogen elleboog, smallere manchetten en een echte halsopening. Zet ruststand en begroetingsgebaar opnieuw op dezelfde rig. Voor ieder familielid een apart gezicht en kapsel. Controleer details ook in de Lite-versie. Bewaar Blender-bron, oorsprong en licentie in de assetlijst.
+3. De nieuwe bestanden moeten Idle, Walk en Greet behouden en de oude filialen correct laden. Controleer ooghoogte en beweging in WebGL, de winkelronde vanuit het gewone startmenu, aankoop, advies en terugkeer naar hetzelfde filiaal. Voer de volledige automatische suite uit.
+4. Houd de eerste lokale versie als grens. Leg voor/na-beelden en een eerlijk oordeel over Fien, afzonderlijk van de winkelronde, vast. Werk de officiële kinderboerderijroadmap bij. Vervang het bestaande Windows-testpakket pas als beeld en gameplay goed genoeg zijn. Geen publicatie of claim over een fysieke Windows- of echte leerlingtest zonder die test.

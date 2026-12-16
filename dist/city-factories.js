@@ -1,3 +1,4 @@
+import {factoryFurnishing,factoryMachines} from './kanaal-industrie.js';
 import {factoryYard} from './factory-yard.js';
 import {letterpersRoute} from './factory-route.js';
 // Centimetre-aligned modular building kit; layout and question IDs stay stable across reloads.
@@ -96,5 +97,7 @@ export function factoryBlocks(p,x,z,state){
   const door=p.route.door;
   if(state?.letterpers!=='open'&&Math.abs(x-door.x)<1.02&&Math.abs(z-door.z)<.34)return true;
  }
+ if(factoryMachines(p).some(o=>Math.abs(o.x-x)<o.width*.5+.19&&Math.abs(o.z-z)<o.depth*.5+.19))return true;
+ if(factoryFurnishing(p).some(o=>Math.abs(o.x-x)<o.width*.5+.17&&Math.abs(o.z-z)<o.depth*.5+.20))return true;
  return p.stacks.some(s=>Math.hypot(s.x-x,s.z-z)<.96);
 }

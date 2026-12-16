@@ -1,0 +1,25 @@
+.portal-trip{position:fixed;inset:0;width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;padding:0;border:0;background:#101b1be8;color:#fce9b9;overflow:hidden}
+.portal-trip[open]{display:grid;place-items:center;animation:poort-in 1.08s ease both}
+.portal-trip::backdrop{background:#101b1b}
+.portal-trip p{position:absolute;bottom:10vh;margin:0;font:700 clamp(1.3rem,4vw,2.2rem) system-ui,sans-serif;letter-spacing:.02em}
+.portal-trip-effect{position:relative;width:min(78vw,480px);height:min(62vh,460px);border:1px solid #d5bd79a0;border-radius:48% / 15%;background:radial-gradient(ellipse at 50% 45%,#8d805858,#23444176 53%,#182c2c);box-shadow:inset 0 0 55px #86b4a250,0 0 42px #f4cb6540}
+.portal-trip-effect i{position:absolute;inset-inline:-6%;height:17%;border:5px solid #ba9156;border-radius:50%;box-shadow:inset 0 0 18px #f4ca74,0 0 16px #f4ca7475}
+.portal-trip-effect i:nth-child(1){top:-6%}
+.portal-trip-effect i:nth-child(2){bottom:-6%}
+.portal-trip-effect i:nth-child(n+3){bottom:0;border:2px solid #ffdc8c;animation:poort-rise .87s cubic-bezier(.16,.3,.49,1) both}
+.portal-trip-effect i:nth-child(4){animation-delay:.11s}
+.portal-trip-effect i:nth-child(5){animation-delay:.20s}
+@keyframes poort-rise{0%{bottom:0;opacity:0}19%{opacity:.55}80%{opacity:.82}100%{bottom:83%;opacity:0}}
+@keyframes poort-in{from{opacity:.47}42%,100%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.portal-trip,.portal-trip-effect i{animation:none!important}}
+.portal-trip[data-scene="true"]{background:linear-gradient(0deg,#101b1be8,transparent 37%,transparent 81%,#101b1baa)}
+.portal-trip[data-scene="true"]::backdrop{background:#101b1b20}
+.portal-trip[data-scene="true"] .portal-trip-effect{visibility:hidden}
+.portal-trip[data-scene="true"] p{text-shadow:0 2px 6px #101b1b}
+body:has(.portal-trip[open]) #werf-dialog,
+body:has(.portal-trip[open]) #walk-hud,
+body:has(.portal-trip[open]) #hud,
+body:has(.portal-trip[open]) .topbar,
+body:has(.portal-trip[open]) #radar,
+body:has(.portal-trip[open]) #use,
+body:has(.portal-trip[open]) #toast{visibility:hidden}

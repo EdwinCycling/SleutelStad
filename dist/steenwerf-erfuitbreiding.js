@@ -34,5 +34,5 @@ export function attachYardExtension(T,parent,parcel){
   const edges=[-1,1].flatMap(side=>curbRibbonFaces(p.points,side*p.width*.47,.035,side*.058,null,8));
   ribbon(T,root,edges,'#c6b39a',-97.96);
  }
- return grids;
+ grids.root=root;return grids;
 }

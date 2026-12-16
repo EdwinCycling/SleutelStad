@@ -77,5 +77,5 @@ export const parisSchoolPlaceLabel=id=>parisStationLabels.get(id)??null;
 // A recognizable branch in each district. Coordinates are the standing
 // position at the counter, not the footprint behind it. No branch owns stock.
 export const PARIS_SHOPS=Object.freeze(PARIS_DISTRICTS.map(d=>Object.freeze({
- id:'steenwerf-'+d.id,district:d.id,name:d.name,label:'De Steenwerf',x:d.center.x-2.08,z:d.center.z-1.10,
+ id:'steenwerf-'+d.id,district:d.id,name:d.name,label:'De Bouwdoos',x:d.center.x-2.08,z:d.center.z-1.10,
 })));

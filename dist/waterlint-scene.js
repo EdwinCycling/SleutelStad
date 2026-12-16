@@ -1,9 +1,11 @@
+import {modernHouseDesign} from './modern-house-kit.js';
+import {mountWoonNature,woonFinish} from './woonkwaliteit.js';
 import {addFindModel} from './city-find-models.js';
 import {WATERLINT_FINDS,WATERLINT_CHEST,waterlintTargets} from './waterlint-hunt.js';
 import {bouwdoos} from './bouwdoos-manifest.js';
 import {plantPatches} from './stadsnatuur.js';
 
-export function mountWaterlint(p,{T,group,owned,box,sign,loadModel,gl,obstacles,mat}){
+export function mountWaterlint(p,{T,group,owned,box,sign,loadModel,gl,obstacles,mat,reduced}){
  const b=(x,y,z,w,h,d,c)=>box(x,y,z,w,h,d,c,false,group);
  const board=(label,x,y,z,w,h,yaw=0,c='#355e56')=>{
   const plaque=sign(label,x,y,z,w,h,c);plaque.rotation.y=yaw;group.add(plaque);owned.push(plaque.geometry,plaque.material,plaque.material.map);
@@ -66,12 +68,42 @@ export function mountWaterlint(p,{T,group,owned,box,sign,loadModel,gl,obstacles,
   }
   tiles.computeBoundingSphere();tiles.receiveShadow=true;group.add(tiles);owned.push(clay,finish,tiles);
  }
+ const plantBase=group.userData.garden?.length??0;
  const plants=p.greens.flatMap(({x,z,kind},i)=>kind==='riet'?
   Array.from({length:3},(_,j)=>({id:'gras',x:x+j*.22,y:.047,z:z+(j%2)*.14,s:1.75-(j%2)*.49,angle:i*.3,seed:i*71+j*21})):
   [{id:'linde',x,z,y:.036,s:kind==='wilg'?1.09:.78,angle:0,seed:i*7919}]);
  for(const h of p.parcels)for(const d of [-1,1])for(let n=0;n<3;n++)plants.push({id:n%2?'salie':'margriet',x:h.x+d*.67+n*.11,z:h.z+h.facing*(2.18+n*.22),y:.047,s:.91,angle:n,seed:n*81+h.facade*19});
  plantPatches(group,plants,gl);
- const rippleMaterial=new T.MeshBasicMaterial({color:'#bbd2bd',transparent:true,opacity:.26,depthWrite:false}),geo=new T.PlaneGeometry(1,1);
+ const nature=[];
+ const getTree=green=>plants.findIndex(n=>n.id==='linde'&&n.x===green.x&&n.z===green.z);
+ for(const [i,g] of p.greens.entries()){
+  if(g.kind==='riet'){
+   if(i%2===0){
+    nature.push({x:g.x+.28,z:g.z,y:.04,scale:.90,angle:i*.75,asset:'berm'});
+    plantPatches(group,[{id:i%4===0?'mus':'atalanta',x:g.x+.12,z:g.z-.28,y:.055,s:.95,angle:i*.45,seed:i*189}],gl);
+   }
+  }else nature.push({x:g.x,z:g.z,y:.045,scale:g.kind==='wilg'?.70:.58,angle:i*1.1,asset:i===2?'plataan-herfst':'plataan',proxy:group.userData.garden?.[plantBase+getTree(g)]});
+ }
+ for(const [i,house] of p.parcels.entries()){
+  const {x,z,facing}=house,style=['#736d59','#7d7462','#8a7966'][i%3],front=z+facing*1.58;
+  for(const s of [-1,1]){
+   const u=x+s*.75,v=front+facing*1.07;
+   if(gl){
+    const d=modernHouseDesign(house),doorX=x+facing*d.mirror*d.width*.32;
+    if(Math.abs(u-doorX)<.79)continue;
+    const bed=b(u,.056,v,.59,.050,1.12,style);bed.castShadow=false;woonFinish(T,mat,bed,style,'ground');
+    for(const side of [-1,1])b(u+side*.299,.059,v,.042,.063,1.13,'#938a7a').castShadow=false;
+    nature.push({x:u,z:v,y:.076,scale:.86,angle:i*.52+s,asset:(i+s)%3===0?'berm':'lavendel'});
+   }
+  }
+  const model=modernHouseDesign(house),doorX=x+facing*model.mirror*model.width*.32;
+  if(gl)for(let k=0;k<4;k++){
+   const step=b(doorX,.058,front+facing*(.16+.38*k),.70,.037,.365,k%2?'#b4ae9e':'#c3baaa');
+   woonFinish(T,mat,step,k%2?'#b4ae9e':'#c3baaa','flagstone');step.castShadow=false;
+  }
+ }
+ const living=mountWoonNature(group,nature,{T,loadModel,gl,reduced});
+ const rippleMaterial=new T.MeshBasicMaterial({color:'#bbd2bd',transparent:true,opacity:gl?.12:.26,depthWrite:false}),geo=new T.PlaneGeometry(1,1);
  owned.push(rippleMaterial,geo);
  const ripples=p.river.filter(([x],i)=>i>0&&i%2===0&&p.bridges.every(d=>Math.abs(x-d.x)>1.65)).flatMap(([x,z],i)=>[0,1].map(j=>{
   const m=new T.Mesh(geo,rippleMaterial);m.rotation.x=-Math.PI/2;group.add(m);return {m,x,z:z+j*.54-.28,i:i*2+j};
@@ -104,7 +136,7 @@ export function mountWaterlint(p,{T,group,owned,box,sign,loadModel,gl,obstacles,
   for(const [id,root] of objects)root.visible=shown.some(f=>f.id===id);
   coffer.visible=true;lid.rotation.x=(school?play?.waterlintChest:state?.waterlint?.includes(casket.id))?1.10:0;
  },
- animate(t){for(const {m,x,z,i} of ripples){
+ animate(t,playerX,playerZ){living.animate(playerX,playerZ,t);for(const {m,x,z,i} of ripples){
   m.position.set(x+Math.sin(t*.72+i)*.37,.022,z+Math.cos(t+i)*.12);m.scale.set(.30+(i%3)*.10+Math.sin(t+i)*.14,.026,1);
  }}};
 }

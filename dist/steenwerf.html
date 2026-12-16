@@ -3,13 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Verdien testdukaten en bouw zelf een huisje op De Steenwerf.">
-  <title>De Steenwerf · Sleutelstad</title>
+  <meta name="description" content="Bouw iets op je eigen erf en verdien dukaten in Sleutelstad.">
+  <title>Mijn erf · Sleutelstad</title>
   <link rel="stylesheet" href="./steenwerf.css">
   <link rel="stylesheet" href="./ui/gamepad.css">
   <link rel="icon" href="./ui/sleutelstad.svg" type="image/svg+xml"><link rel="stylesheet" href="./ui/icons.css">
+<link rel="stylesheet" href="./ui/erfpoort.css">
 </head>
 <body>
+  <dialog id="gate-picker" aria-labelledby="gate-title">
+    <div class="gate-heading"><small>MIJN ERF</small><h2 id="gate-title">Kies je poort</h2></div>
+    <div class="gate-cards" aria-label="Poortstijlen"></div>
+    <p class="gate-status" role="status"></p>
+    <div class="gate-actions"><button type="button" data-gate-cancel hidden>Annuleren</button><button type="button" data-gate-submit disabled>Kies deze poort</button></div>
+  </dialog>
   <canvas id="yard" tabindex="0"
     aria-label="3D-bouwkavel van 500 bij 500 meter. Kies een onderdeel uit je voorraad en klik binnen het gemarkeerde poortvak om te plaatsen."></canvas>
 
@@ -35,7 +42,7 @@
   <header class="topbar">
     <a id="back-link" href="./">Terug naar Sleutelstad</a>
     <a id="walk-erf" hidden href="./kromme-erf/index.html">Wandel door Het Kromme Erf</a>
-    <span>BOUWPLAATS / DE STEENWERF</span>
+    <span>MIJN ERF / SLEUTELSTAD</span>
   </header>
 
   <aside class="panel" id="builder-panel">
@@ -43,18 +50,27 @@
       <button id="panel-side" type="button" aria-label="Verplaats zijpaneel naar links" title="Zijpaneel naar links">↔</button>
       <button id="panel-collapse" type="button" aria-expanded="true" aria-controls="builder-panel" aria-label="Klap zijpaneel in">Inklappen</button>
     </div>
-    <small id="yard-role" class="eyebrow">MIJN BOUWPLAATS</small>
-    <h1>De Steenwerf</h1>
-    <p>Verdien dukaten, koop bouwdelen en zet zelf een huisje in elkaar.</p>
+    <small id="yard-role" class="eyebrow">MIJN ERF</small>
+    <h1 id="yard-title">Mijn erf</h1>
+    <p id="yard-intro">Verdien dukaten, koop bouwdelen en zet zelf een huisje in elkaar.</p>
+    <section id="first-yard" class="parcel-card" aria-labelledby="first-yard-title" hidden>
+      <strong id="first-yard-title">Maak iets van je eigen erf</strong>
+      <p>Je krijgt gratis twee stukken klinkerpad en alle onderdelen voor een schuurtje. Je kiest zelf waar ze komen.</p>
+      <button id="first-path" type="button" class="ss-button ss-button-primary">Leg je eerste pad</button>
+      <button id="first-floor" type="button" class="ss-button">Kies een vloer</button>
+      <a id="first-city" href="./index.html?return=werf&amp;eerste=1">Verken de stad en verdien dukaten</a>
+    </section>
 
     <section class="build-toolbar" aria-label="Bouwbalk">
       <strong>Bouwacties</strong>
+      <label class="repeat-build"><input type="checkbox" id="keep-placing"> Blijven plaatsen</label>
       <p id="selection" role="status" aria-live="polite">Kies een onderdeel uit je voorraad.</p>
       <div class="build-toolbar-actions">
         <button id="undo" type="button" disabled><svg class="ss-icon ss-icon-left" aria-hidden="true" focusable="false"><use href="./ui/icons.svg#left"/></svg><span class="ss-icon-label">Ongedaan maken</span></button>
         <button id="remove" type="button" disabled><svg class="ss-icon ss-icon-bin" aria-hidden="true" focusable="false"><use href="./ui/icons.svg#bin"/></svg><span class="ss-icon-label">Verwijder en retourneer</span></button>
         <button id="walk-enter" type="button" disabled><svg class="ss-icon ss-icon-steps" aria-hidden="true" focusable="false"><use href="./ui/icons.svg#steps"/></svg><span class="ss-icon-label">Rondlopen</span></button>
       </div>
+      <button id="walk-in-zone" type="button" hidden>Loop in dit vak</button>
       <div id="wall-finish-control" hidden>
         <label for="wall-finish">Binnenkant van deze wand</label>
         <select id="wall-finish"></select>
@@ -62,6 +78,8 @@
       <p id="walk-gate-note">Plaats een Korenbloemdeur om Rondlopen te starten.</p>
     <div id="parcel-zones" hidden class="parcel-zones" aria-label="Bouwvakken">
       <button id="parcel-expand" type="button">Open twee bouwvakken</button>
+      <button id="parcel-expand-large" type="button" hidden>Open de grote kavel</button>
+      <label id="parcel-select-label" hidden>Kies een bouwvak <select id="parcel-select" aria-label="Kies een bouwvak"></select></label>
       <div id="parcel-zone-buttons" class="parcel-zone-buttons"></div>
       <p id="parcel-zone-summary" role="status"></p>
     </div>
@@ -73,6 +91,7 @@
         <input id="parcel-name-input" type="text" maxlength="80" value="Het Kromme Erf · De Steenwerf">
       </label>
       <button id="parcel-save-name" type="button">Bewaar kavelnaam</button>
+      <button id="gate-change" type="button" hidden>Wissel je poort</button>
       <span id="parcel-meta">500 × 500 m · raster 1,2 m</span>
       <p id="parcel-area">Eerste bouwvak bij de poort: 24 × 24 m.</p>
     </section>
@@ -97,6 +116,8 @@
     <section>
       <h2><svg class="ss-icon ss-icon-shop" aria-hidden="true" focusable="false"><use href="./ui/icons.svg#shop"/></svg><span class="ss-icon-label">Winkel</span></h2>
       <p class="test-prices">Prijzen zijn tijdelijke testwaarden.</p>
+      <div class="store-filters"><label>Zoek een bouwdeel <input type="search" id="store-search"></label>
+      <label>Soort <select id="store-category"><option value="">Alles</option><option>Huizen</option><option>Fabrieken</option><option>Natuur</option><option>Dieren</option><option>Erf en inrichting</option></select></label></div>
       <div id="store"></div>
     </section>
 
@@ -127,6 +148,7 @@
     <div class="walk-actions">
     <button id="walk-seat" type="button" class="ss-button ss-button-primary" hidden>Ga zitten · E</button>
     <button id="walk-weather" type="button" class="ss-button" hidden aria-pressed="false">Wind en water</button>
+    <button id="walk-erfpoort" type="button" class="ss-button ss-button-primary" hidden>Terug naar de stad</button>
     <button id="walk-door" type="button" class="ss-button ss-button-primary" hidden>Open deur · E</button>
     <button id="yard-animal-motion" type="button" class="ss-button" hidden aria-pressed="false">Dierenbeweging</button>
     <button id="walk-exit" type="button">Terug naar bouwen · Esc</button>

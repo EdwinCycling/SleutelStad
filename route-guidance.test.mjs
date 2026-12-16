@@ -4,7 +4,7 @@ import {shouldNudgeCityShop, streetShopNudge} from './dist/route-guidance.js';
 
 test('first city task plus reward points players to the shop', () => {
   assert.equal(shouldNudgeCityShop({streetRoute: true, rewardDone: true, completedCount: 1}), true);
-  assert.match(streetShopNudge(12), /12 dukaten.*radar.*De Steenwerf/i);
+  assert.match(streetShopNudge(12), /12 dukaten.*radar.*De Bouwdoos/i);
   assert.match(streetShopNudge(12), /verder met de opdrachten/i);
 });
 

@@ -1,7 +1,7 @@
-import {AnimationMixer,LoopOnce,LoopRepeat} from './vendor/three.module.min.js';
+import {AnimationMixer,LoopOnce,LoopRepeat,Color as TColor} from './vendor/three.module.min.js';
 import {GLTFLoader} from './vendor/addons/loaders/GLTFLoader.js';
 
-const speeds=Object.freeze({leraar:.967059,zakkenroller:1.278461,wijkagent:.967059,buurtbewoner:0});
+const speeds=Object.freeze({leraar:.967059,zakkenroller:1.278461,wijkagent:.967059,buurtbewoner:0,'fien-bouwer':.95,'bouwer-variant':.95,'bouwer-variant-b':.95});
 const loader=new GLTFLoader();
 export function characterPath(role,webgl){
  if(!Object.hasOwn(speeds,role))throw Error('Onbekend personage.');
@@ -11,6 +11,7 @@ export function characterPath(role,webgl){
 // Each actor owns its own asset instance, skeleton and mixer.
 export function mountCharacter(node,proxy,role,{webgl,load=url=>loader.loadAsync(url.href),warn=console.warn,onChange}){
  const sitting=role==='buurtbewoner', idle=sitting?'SitIdle':'Idle', greet=sitting?'SitGreet':'Greet';
+ const shopkeeper=role==='fien-bouwer'||role.startsWith('bouwer-variant');
  const required=sitting?[idle,greet]:[idle,'Walk',greet];
  let model=null,mixer=null,actions={},current=null,greeting=false,canShow=webgl,disposed=false;
  const materials=new Map();
@@ -41,7 +42,7 @@ export function mountCharacter(node,proxy,role,{webgl,load=url=>loader.loadAsync
   model.traverse(o=>{
    if(!o.isSkinnedMesh)return;
    o.material=o.material.clone();const pool=materials.get(o.material.name)??[];pool.push(o);materials.set(o.material.name,pool);
-   o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;
+   o.castShadow=true;o.receiveShadow=!(shopkeeper&&o.material.name.startsWith('Huid · fijn kleurverloop'));o.frustumCulled=false;
    o.userData.renderRealGeometry=true;o.userData.realSkin=true;
   });
   node.add(model);
@@ -75,6 +76,12 @@ export function mountCharacter(node,proxy,role,{webgl,load=url=>loader.loadAsync
   greet(){
    if(!mixer||greeting)return;
    greeting=true;switchTo(greet);
+  },
+  tintApron(color){
+   model?.traverse(mesh=>{
+    if(!mesh.isSkinnedMesh||!mesh.name.toLowerCase().includes('schort'))return;
+    mesh.material.color.lerp(new TColor(color),.16);
+   });
   },
   recolor(palette={}){
    let changed=false;

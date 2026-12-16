@@ -46,3 +46,18 @@ test('the seated actor uses seated-only clips and stays on the bench through a g
  assert.equal(actor.motion,'SitIdle');
  assert.deepEqual(node.position.toArray(),[0,0,0]);
 });
+
+test('alle modelvarianten van familie Bouwer kunnen echt in het filiaal worden geladen',async()=>{
+ for(const role of ['fien-bouwer','bouwer-variant','bouwer-variant-b']){
+  assert.ok(characterPath(role,true).pathname.endsWith('/'+role+'.glb'));
+  assert.ok(characterPath(role,false).pathname.endsWith('/'+role+'-Lite.glb'));
+  const actor=mountCharacter(new Group(),new Group(),role,{webgl:true,load:async url=>{
+   assert.ok(url.pathname.endsWith('/'+role+'.glb'));
+   return asset(characterPath('leraar',true)); // Node has no image decoder. The textured model is checked in Chromium.
+  }});
+  assert.equal(await actor.ready,true);
+  actor.greet();
+  assert.equal(actor.motion,'Greet');
+  actor.dispose();
+ }
+});

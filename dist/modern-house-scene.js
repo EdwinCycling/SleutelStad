@@ -1,12 +1,18 @@
+import {woonFinish} from './woonkwaliteit.js';
 import {modernHouseDesign} from './modern-house-kit.js';
 
-export function mountModernHouse(p,{T,group,owned,box,home}){
+export function mountModernHouse(p,{T,group,owned,box,home,gl=false,mat}){
  const d=modernHouseDesign(p);
  if(!d)return;
  const root=new T.Group();root.name=p.id+' · '+d.key;root.position.set(p.x,0,p.z);root.rotation.y=p.facing===1?0:Math.PI;group.add(root);
  const {width:w,depth:l,levels,wall,top,frame,accent,mirror:m}=d,front=l/2;
  const level=2.74,h=levels*level,glass='#729599',concrete='#a9a69a',roof='#474b49';
- const b=(x,y,z,a,t,u,c)=>box(x,y,z,a,t,u,c,false,root);
+ const b=(x,y,z,a,t,u,c)=>{
+  const o=box(x,y,z,a,t,u,c,false,root);
+  if(gl&&typeof c==='string'&&(c===wall||c===top)&&t>=.48&&Math.max(a,u)>.5)
+   woonFinish(T,mat,o,c,d.cladding==='brick'?'perssteen':'plaster');
+  return o;
+ };
  const trim=(x,y,z,a,t,u,c)=>{const mesh=b(x,y,z,a,t,u,c);mesh.castShadow=false;return mesh;};
  if(!home)b(0,level*.5,-.05,w,level,l-.10,wall);
  else {
@@ -65,7 +71,13 @@ export function mountModernHouse(p,{T,group,owned,box,home}){
  const topDepth=levels===2&&d.roof==='loggia'?l-.38:l;
  const topZ=levels===2&&d.roof==='loggia'?-.18:0;
  b(0,h+.016,topZ,w+.085,.10,topDepth+.065,top);
- trim(0,h+.062,topZ,w-.05,.022,topDepth-.08,roof);
+ const lid=trim(0,h+.062,topZ,w-.05,.022,topDepth-.08,roof);
+ if(gl)woonFinish(T,mat,lid,roof,'grind');
+ if(gl&&d.roof==='verspringend'){
+  const rim=trim(-m*w*.20,h+.112,topZ,.80,.055,.92,'#505856');
+  const skyLight=trim(-m*w*.20,h+.147,topZ,.708,.024,.82,'#789599');
+  rim.castShadow=false;skyLight.castShadow=false;
+ }
  for(const side of [-1,1]){
   trim(side*w*.48,h+.091,topZ,.069,.085,topDepth,frame);
   trim(0,h+.091,topZ+side*topDepth*.49,w+.08,.087,.07,frame);
@@ -105,6 +117,15 @@ export function mountModernHouse(p,{T,group,owned,box,home}){
   trim(doorX+m*.107,1.05,front+.092,.056,.084,.040,'#d0c7a8');
  }
  trim(doorX,2.23,front+.057,.75,.074,.24,frame);
+ if(gl){
+  // Separate anodised reveals, a ring around the doorbell and a small lit address strip.
+  trim(doorX,2.192,front+.119,.35,.012,.12,'#e1cc91');
+  const bX=doorX-m*.372;
+  trim(bX,1.293,front+.043,.067,.126,.040,'#545b55');
+  trim(bX,1.281,front+.070,.031,.034,.019,'#b9bca6');
+  trim(doorX,2.116,front+.117,.162,.062,.025,'#cfbb8c');
+  for(let n=0;n<3;n++)trim(doorX+(n-1)*.040,2.12,front+.133,.014,n===1?.036:.024,.008,frame);
+ }
  trim(doorX+m*.34,1.35,front+.04,.105,.17,.047,'#a6a38c');
  if(levels===2)glazing(d.roof==='loggia'?0:-m*.18,level+1.41,d.roof==='loggia'?front-.345:front,w*(d.roof==='loggia'?.67:.57),1.25);
  if(d.cladding==='wood'){
@@ -115,6 +136,12 @@ export function mountModernHouse(p,{T,group,owned,box,home}){
   for(let n=0;n<18;n++)for(const [x,span] of sides)trim(x,.14+n*.132,front+.003,span,.012,.013,'#c9b9a2');
  }
  for(const side of [-1,1]){
+  if(gl&&(p.modernSlot===0||p.modernSlot===4||p.modernSlot===7)&&side===m){
+   trim(side*(w*.505),1.71,-.25,.069,.86,.89,frame);
+   trim(side*(w*.523),1.71,-.25,.024,.769,.787,'#87a0a1');
+   trim(side*(w*.536),1.71,-.25,.032,.805,.028,frame);
+   trim(side*(w*.536),1.297,-.25,.115,.045,.93,concrete);
+  }
   // Slim returns reveal depth in oblique shots; no historic frames on party walls.
   trim(side*(w*.499),.16,0,.026,.13,l-.10,concrete);
   trim(side*(w*.502),level+.008,-.02,.024,.047,l-.05,levels===2?top:concrete);

@@ -1,3 +1,14 @@
+import {mountBouwdoosKraam} from './bouwdoos-kraam.js';
+import {districtBranches} from './bouwdoos-wijken.js';
+import {isDutchCanalWater} from './kanaal-industrie.js';
+import {mountDutchBanks,mountDutchWater} from './kanaal-dress.js';
+import {woonSurface,woonMaterial,woonFinish,mountWoonNature,woonWaterMaterial,woonWindows} from './woonkwaliteit.js';
+import {parisRiverBoats} from './paris-dress.js';
+import {mountReflectiveWater} from './como-water.js';
+import {comoSurfaceTexture} from './como-stone.js';
+import {finishRelief} from './como-finishes.js';
+import {parisFinish,parisWaterSurface,parisBankFaces,parisMoorings} from './paris-quality.js';
+import {planParisSlice,PARIS_EXTENT} from './paris-layout.js';
 import {mountParis} from './paris-scene.js';
 import {parisBlocks} from './paris-layout.js';
 import {PARKLUS_QUEST,parkBlocks} from './parklus-quest.js';
@@ -24,14 +35,55 @@ export function mountCanal({T,scene,box,sign,mat,loadModel,gl,brickMat}){
  const active=new Map();
  let signature='',phoneAvailable=false,lastNature=-Infinity;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const parisTextures=new Map(),parisSurfaceMaterials=new Map();
+ let seine=null,dutchWater=null;
+ function mountSeine(){
+  const p=planParisSlice(PARIS_EXTENT.west,PARIS_EXTENT.east),pos=[];
+  for(const s of p.surfaces.filter(parisWaterSurface)){
+   const edges=s.points.map(([x,z])=>new T.Vector2(x,z));
+   for(const [a,b,c] of T.ShapeUtils.triangulateShape(edges,[])){
+    const A=edges[a],B=edges[b],C=edges[c],cross=(B.x-A.x)*(C.y-A.y)-(B.y-A.y)*(C.x-A.x);
+    for(const k of (cross>0?[a,c,b]:[a,b,c]))pos.push(edges[k].x,0,edges[k].y);
+   }
+  }
+  const geo=new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(pos,3));
+  geo.computeVertexNormals();
+  const river=mountReflectiveWater(T,scene,{geometry:geo,y:.019,river:true,nearCamera:camera=>camera.position.x<-120&&camera.position.z<-78});
+  river.mesh.userData.reflectiveSeine=true;
+  const wallPos=[],wallUV=[];
+  for(const [a,b,c,d] of parisBankFaces())for(const [x,y,z] of [a,b,c,a,c,d,c,b,a,d,c,a]){
+   wallPos.push(x,y,z);wallUV.push((x-z)*.72,(y+z*.13)*2.1);
+  }
+  const bankGeo=new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(wallPos,3))
+   .setAttribute('uv',new T.Float32BufferAttribute(wallUV,2));
+  bankGeo.computeVertexNormals();
+  const banks=new T.Mesh(bankGeo,parisStone('#958c7a','masonry'));banks.receiveShadow=true;banks.castShadow=false;scene.add(banks);
+  const barges=parisRiverBoats(T,scene,box,mat,parisMoorings());
+  return {...river,update(time){river.update(time);barges.update(time);},
+   dispose(){river.dispose();barges.dispose();scene.remove(banks);bankGeo.dispose();}};
+
+ }
+ function parisStone(color,type){
+  const key=color+':'+type;
+  if(!parisSurfaceMaterials.has(key)){
+   if(!parisTextures.has(type))parisTextures.set(type,comoSurfaceTexture(T,type,finishRelief));
+   const {map,bump}=parisTextures.get(type),m=mat(color).clone();
+   m.setValues({map,bumpMap:bump,bumpScale:type==='porfier'?.025:.014,roughness:.89});
+   parisSurfaceMaterials.set(key,m);
+  }
+  return parisSurfaceMaterials.get(key);
+ }
  const streets=['LINDENGRACHT','KLINKERKADE','HOFKADE','OUDE SINGEL','WERFGRACHT'];
  function put(index){
   const area=canalGetChunk(index),group=new T.Group(),owned=[];
   const district={area,group,owned,obstacles:[],resident:null,houseLeaves:new Map()};active.set(index,district);scene.add(group);
   const surfaceGroups=new Map();
   for(const s of area.surfaces){
-   const key=s.color+':'+s.layer;
-   if(!surfaceGroups.has(key))surfaceGroups.set(key,{...s,faces:[],pos:[]});
+   if(gl&&(parisWaterSurface(s)||isDutchCanalWater(s)))continue;
+   const finish=gl?(s.paris?parisFinish(s.kind):woonSurface(s,index)??(s.layer<=5?{kade:'flagstone',klinker:'straatsteen',band:'flagstone',brug:'wood'}[s.kind]:null)):null;
+   const water=gl&&((s.waterlint&&s.kind==='gracht')||(s.park&&s.kind==='parkwater'));
+   const key=s.color+':'+s.layer+':'+(finish??'')+':'+(water?'water':s.paris?'paris':'local');
+   if(!surfaceGroups.has(key))surfaceGroups.set(key,{...s,finish,water,faces:[],pos:[]});
    const batch=surfaceGroups.get(key);
    batch.faces.push(s.points.map(([x,z])=>[x,s.y,z]));
    if(s.park||s.paris){
@@ -42,15 +94,18 @@ export function mountCanal({T,scene,box,sign,mat,loadModel,gl,brickMat}){
     }
    }else batch.pos.push(...upFacingSurfaceTriangles(s.points,s.y));
   }
-  for(const {color,layer,faces,pos} of surfaceGroups.values()){
+  for(const {color,layer,finish,water,paris,faces,pos} of surfaceGroups.values()){
    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.computeVertexNormals();
-   const surface=new T.Mesh(g,mat(color));surface.receiveShadow=true;surface.userData.groundFaces=faces;surface.userData.groundOrder=-99+layer*.1;group.add(surface);owned.push(g);
+   if(finish){const uv=[];for(let i=0;i<pos.length;i+=3)uv.push(pos[i]*.86,pos[i+2]*.86);g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));}
+   const m=water?woonWaterMaterial(T,mat,color):finish?(paris?parisStone(color,finish):woonMaterial(T,mat,color,finish)):mat(color);
+   const surface=new T.Mesh(g,m);surface.receiveShadow=true;surface.userData.groundFaces=faces;surface.userData.groundOrder=-99+layer*.1;group.add(surface);owned.push(g);
   }
   const b=(x,y,z,a,h,c,color)=>box(x,y,z,a,h,c,color,false,group);
-  if(area.factory)district.factory=mountFactory(area.factory,{T,group,owned,box,sign,loadModel,gl,brickMat});
-  if(area.waterlint)district.waterlint=mountWaterlint(area.waterlint,{T,group,owned,box,sign,loadModel,gl,mat,obstacles:district.obstacles});
+  district.dutch=mountDutchBanks(area,{T,group,owned,mat,box,gl});
+  if(area.factory)district.factory=mountFactory(area.factory,{T,group,owned,box,sign,loadModel,gl,brickMat,mat});
+  if(area.waterlint)district.waterlint=mountWaterlint(area.waterlint,{T,group,owned,box,sign,loadModel,gl,mat,obstacles:district.obstacles,reduced});
   if(area.parklus){
-   mountParklus(area.parklus,{T,group,owned,box,sign,loadModel,gl,obstacles:district.obstacles});
+   district.parklus=mountParklus(area.parklus,{T,group,owned,box,mat,sign,loadModel,gl,obstacles:district.obstacles,reduced});
    district.parkThings=PARKLUS_QUEST.filter(o=>o.x<=area.spine[0][0]&&o.x>area.spine.at(-1)[0]);
    district.parkQuest=mountParkQuest(district.parkThings,{T,group,owned,box,mat,sign,obstacles:district.obstacles});
   }
@@ -68,15 +123,19 @@ export function mountCanal({T,scene,box,sign,mat,loadModel,gl,brickMat}){
    const {x,z,half,length}=bridge;
    for(const side of [-1,1]){
     const px=x+side*(half+.024);
-    for(const offset of [-2.83,-1.58,-.50,.50,1.58,2.83])b(px,.36,z+offset,.062,.61,.082,'#435c56');
+    for(const offset of [-2.83,-1.58,-.50,.50,1.58,2.83]){
+     b(px,.36,z+offset,.062,.61,.082,'#435c56');
+     if(gl){b(px,.707,z+offset,.09,.049,.10,'#667470');b(px,.109,z+offset,.112,.053,.131,'#8c8170');}
+    }
     b(px,.76,z,.069,.075,length-.59,'#435c56');b(px,.34,z,.048,.045,length-.59,'#596f64');
    }
    for(let p=-2.84;p<=2.84;p+=.248)b(x,.071,z+p,2*half-.13,.008,.021,'#8e7862').castShadow=false;
   }
+  const backWindows=woonWindows(T,group,owned,mat);
   for(const p of area.parcels){
    if(p.architecture==='modern'){
     const home=area.waterlint?.homes.find(h=>h.id===p.id);
-    const leaf=mountModernHouse(p,{T,group,owned,box,home});
+    const leaf=mountModernHouse(p,{T,group,owned,box,mat,gl,home});
     if(leaf)district.houseLeaves.set(p.id,leaf);
     continue;
    }
@@ -86,8 +145,10 @@ export function mountCanal({T,scene,box,sign,mat,loadModel,gl,brickMat}){
    const floors=Math.min(p.floors,2),height=3.2*floors;
    const facadeRecess=(design?.kind||design?.row) ? .38 : 0;
    // Leave the actual window and door recess visible in front of this solid shell.
-   b(p.x,height/2,p.z-p.facing*(facadeRecess?facadeRecess/2:index===0?.14:0),
+   const shell=b(p.x,height/2,p.z-p.facing*(facadeRecess?facadeRecess/2:index===0?.14:0),
     width,height,depth-(facadeRecess|| (index===0?.18:0)),facade);
+   const polish=gl&&(p.parkHouse||index===0);
+   if(polish)woonFinish(T,mat,shell,facade,'baksteen');
    const cap=b(p.x,height+.12,p.z,width+.16,.24,depth+.2,'#888071');
    const front=p.z+p.facing*(depth/2+.065);
    const detailedFacade=index===0||Boolean(design?.kind)||p.street==='woonstraat'||p.street==='zijhof'||(adventure&&p.facing===-1);
@@ -99,7 +160,7 @@ export function mountCanal({T,scene,box,sign,mat,loadModel,gl,brickMat}){
     for(const [x,y] of points)shape.lineTo(x,y);
     shape.lineTo(points.at(-1)[0],-.08);shape.closePath();
     const geometry=new T.ExtrudeGeometry(shape,{depth:.19,bevelEnabled:false,steps:1});
-    const gable=new T.Mesh(geometry,mat(facade));owned.push(geometry);
+    const gable=new T.Mesh(geometry,polish?woonMaterial(T,mat,facade,'baksteen'):mat(facade));owned.push(geometry);
     gable.position.set(p.x,height,front-p.facing*.02);
     gable.rotation.y=p.facing===1?0:Math.PI;
     gable.castShadow=true;gable.receiveShadow=true;gable.userData.renderRealGeometry=true;group.add(gable);
@@ -107,6 +168,14 @@ export function mountCanal({T,scene,box,sign,mat,loadModel,gl,brickMat}){
      const [a,y]=points[i-1],[c,h]=points[i],tail=Math.hypot(c-a,h-y);
      const stone=b(p.x+(a+c)/2,height+(y+h)/2,front+p.facing*.10,tail+.024,.06,.24,design.trim);
      stone.rotation.z=Math.atan2(h-y,c-a);
+    }
+    if(polish){
+     for(const a of [-1,1]){
+      const x=p.x+a*width*.35,z=front+p.facing*.084;
+      b(x,height-.38,z,.155,.046,.039,'#58554a');b(x,height-.38,z,.043,.19,.037,'#58554a');
+     }
+     const plinth=b(p.x,.17,front+p.facing*.034,width*.985,.33,.13,'#796f60');
+     woonFinish(T,mat,plinth,'#796f60','flagstone');
     }
     if(design.kind!=='lijstgevel'){
      const at=front+p.facing*.205;
@@ -123,6 +192,25 @@ export function mountCanal({T,scene,box,sign,mat,loadModel,gl,brickMat}){
     gutter.castShadow=false;
     const pipe=b(p.x+width*.43,height/2,front+p.facing*.21,.066,height,.066,'#555855');
     pipe.castShadow=false;
+   }
+   if(polish){
+    const side=p.houseSlot%2===0?1:-1;
+    const pipeX=p.x+side*width*.448, pipeZ=front+p.facing*.10;
+    b(pipeX,height*.47,pipeZ,.048,height*.92,.047,'#62645f').castShadow=false;
+    for(let i=1;i<=floors;i++)b(pipeX,i*1.52,pipeZ,.080,.045,.080,'#4e5854').castShadow=false;
+    b(p.x,height-.08,front,width+.04,.101,.15,design?.trim??'#b4a08a').castShadow=false;
+   }
+   if(polish&&(p.parkHouse||design?.kind)){
+    const row=(p.houseSlot??0)+(index%5);
+    const palette={trim:design?.trim??'#b4a08b',frame:row%3===0?'#556c5d':'#d6cab2',glass:row%4===0?'#6c827f':'#708b88',linen:row%2?'#bfb39b':'#9eab9a'};
+    for(let n=0;n<floors;n++){
+     const y=1.64+n*3.2;
+     for(const side of [-1,1]){
+      backWindows.windowAt(p.x+side*width*.237,y,p.z-p.facing*(depth*.5+.013),p.facing===1?Math.PI:0,width*.259,1.02,palette);
+      if(area.parcels.some(other=>other!==p&&Math.sign(other.x-p.x)===side&&Math.abs(other.x-p.x)<width*.5+1.79&&Math.abs(other.z-p.z)<depth*.6+1.08))continue;
+      if(row%4!==1||n>0)backWindows.windowAt(p.x+side*(width*.5+.012),y,p.z+(row%2?.32:-.32),side*Math.PI/2,.56,.95,palette);
+     }
+    }
    }
    if(p.street==='zijhof'){
     const threshold=b(p.x,.075,front+.18,1.58,.15,.39,'#9b8c76');
@@ -180,6 +268,7 @@ export function mountCanal({T,scene,box,sign,mat,loadModel,gl,brickMat}){
     }).catch(()=>{});
    }
   }
+  backWindows.mount();
   if(area.network.length){
    // The lane runs behind the townhouses. Keep signposts outside the walking ribbon.
    const [sx,sz]=area.network[0].points[0];
@@ -273,10 +362,17 @@ export function mountCanal({T,scene,box,sign,mat,loadModel,gl,brickMat}){
   }
   // The sheltered side has a tree-lined backdrop, rather than a gap into bare horizon.
   if(index===0){
+   const trees=[];
    const foliage=new T.SphereGeometry(1,12,8);owned.push(foliage);
    for(const i of [4,8,12,17,21,24]){
     const [x,rawZ]=area.spine[i],z=rawZ-10.0;
     if(q.routes.some(line=>line.some(([u,v])=>Math.hypot(u-x,v-z)<2.05))||Math.abs(x-q.x)<q.radius+.65)continue;
+    if(gl){
+     const at=group.userData.garden?.length??0;
+     plantPatches(group,[{id:'linde',x,z,y:.04,s:1.1,angle:i*.7,seed:i*119}],gl);
+     trees.push({x,z,scale:i%3===0?.71:.83,angle:i*.7,asset:i%4===0?'plataan-herfst':'plataan',proxy:group.userData.garden?.[at]});
+     continue;
+    }
     b(x,.91,z,.16,1.83,.16,'#685341');
     for(let n=0;n<5;n++){
      const tree=new T.Mesh(foliage,mat(['#789264','#578067','#84a371'][n%3]));
@@ -284,6 +380,7 @@ export function mountCanal({T,scene,box,sign,mat,loadModel,gl,brickMat}){
      tree.scale.set(.73,.80,.69);tree.castShadow=true;group.add(tree);
     }
    }
+   district.lindengracht=mountWoonNature(group,trees,{T,loadModel,gl,reduced});
   }
   const {x,z}=area.plaza,names=streets[index%streets.length];
   const streetSign=sign(names,x,1.76,z-1.42,1.82,.38,'#3e5a56');group.add(streetSign);owned.push(streetSign.geometry,streetSign.material,streetSign.material.map);
@@ -321,6 +418,7 @@ export function mountCanal({T,scene,box,sign,mat,loadModel,gl,brickMat}){
   for(const plot of area.gardens){
    const {x,z,width,depth,kind}=plot,style=GARDEN_STYLES[plot.style],shared=kind==='buurttuin';
    const turf=b(x,.024,z,width,.049,depth,style.ground);turf.castShadow=false;
+   if(gl&&index===0)woonFinish(T,mat,turf,style.ground,'ground');
    const bed=b(x+(shared?.18:0),.081,z,shared?width-.52:width-.11,.068,depth-.12,style.soil);bed.castShadow=false;
    const curb=(u,v,a,c)=>{const edge=b(u,.075,v,a,.087,c,style.edge);edge.castShadow=false;};
    for(const side of [-1,1]){
@@ -412,6 +510,15 @@ export function mountCanal({T,scene,box,sign,mat,loadModel,gl,brickMat}){
   group.add(label);owned.push(label.geometry,label.material,label.material.map);
   const post=b(q.x,.63,q.z-q.depth+.067,.07,1.25,.072,'#596b60');
   district.obstacles.push({x:post.position.x,z:post.position.z,radius:.075});
+  // The travelling catalogue is shared. Only visible chunks hold shop props.
+  district.bouwdoos=[];
+  if(new URLSearchParams(location.search).get('school')!=='1'){
+   const paris=(area.paris?.shops??[]).map(s=>({...s,keepExisting:true,yaw:0,y:.055}));
+   for(const shop of [...districtBranches(area),...paris]){
+    const object=mountBouwdoosKraam(T,group,shop,{box,sign,webgl:gl,owned});
+    district.bouwdoos.push({...shop,object});
+   }
+  }
 
  }
  function update(x,gate){
@@ -419,21 +526,30 @@ export function mountCanal({T,scene,box,sign,mat,loadModel,gl,brickMat}){
   if(signature===next)return;
   signature=next;
   for(const [i,d] of active)if(!wanted.includes(i)){
-   d.paris?.dispose();d.resident?.node.userData.actor.dispose();d.thief?.actor.dispose();prune(d.group);scene.remove(d.group);for(const node of d.owned)node.dispose?.();active.delete(i);
+   d.bouwdoos?.forEach(q=>q.object.dispose());d.paris?.dispose();d.dutch?.dispose();d.resident?.node.userData.actor.dispose();d.thief?.actor.dispose();prune(d.group);scene.remove(d.group);for(const node of d.owned)node.dispose?.();active.delete(i);
   }
   for(const index of wanted)if(!active.has(index))put(index);
+  if(gl){
+   dutchWater?.dispose();dutchWater=mountDutchWater(T,scene,[...active.values()].map(d=>d.area));
+   const hasParis=[...active.values()].some(d=>d.area.paris);
+   if(hasParis&&!seine)seine=mountSeine();
+   else if(!hasParis&&seine){seine.dispose();seine=null;}
+  }
   lastNature=-Infinity;
  }
  return {
   update,allows:(x,z,gate,state,openHomes)=>gate&&canalCanWalk(x,z)&&![...active.values()].some(d=>d.factory?.blocks(x,z,state)||parisBlocks(d.area.paris,x,z)||parkBlocks(d.parkThings??[],x,z,state?.parklus)||d.area.waterlint?.homes.some(h=>homeBlocks(h,x,z,openHomes?.has(h.id)))||d.obstacles.some(o=>Math.hypot(x-o.x,z-o.z)<o.radius+.22)),
-  animateNature(x,z,seconds){
+  animateNature(x,z,seconds,yaw=0){
    const t=reduced.matches?0:seconds;
    if(seconds-lastNature<1/(gl?24:10))return;
    lastNature=seconds;
    for(const d of active.values()){
     if(d.group.userData.garden)animate(d.group,x,z,t,gl);
-    d.factory?.animate(t);d.waterlint?.animate(t);d.paris?.animate(x,z,t);
+    for(const shop of d.bouwdoos??[])shop.object.update(1/(gl?24:10),Math.hypot(shop.x-x,shop.z-z));
+    d.factory?.animate(t,x,z);d.dutch?.animate(t);d.waterlint?.animate(t,x,z);d.parklus?.animate(x,z,t);d.lindengracht?.animate(x,z,t);d.paris?.animate(x,z,t,yaw);
    }
+   if(gl)for(const m of woonWaterMaterial(T,mat))m.value=t;
+   seine?.update(t);dutchWater?.update(t);
   },
   alleyTargets(state,enabled=true){
    const targets=[];
@@ -462,6 +578,7 @@ export function mountCanal({T,scene,box,sign,mat,loadModel,gl,brickMat}){
   factories:()=>[...active.values()].flatMap(d=>d.area.factory?[d.area.factory]:[]),
   syncFactories(state){for(const d of active.values())d.factory?.sync(state);},
   parisShops:()=>[...active.values()].flatMap(d=>d.area.paris?.shops??[]),
+  shops:()=>[...active.values()].flatMap(d=>d.bouwdoos??[]),
   stations:()=>[...active.values()].flatMap(d=>[d.station,...(d.area.paris?.stations??[]),d.area.factory?.station,d.area.factory?.yard?.station,d.area.waterlint?.station,d.area.parklus?.station,...(d.area.waterlint?.homes.map(h=>h.station)??[]),...(d.area.factory?.route?.stations??[])].filter(Boolean)),
   thieves:()=>[...active.values()].flatMap(d=>d.thief?[d.thief]:[]),
   animateThieves(dt,x,z,used=[]){

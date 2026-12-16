@@ -1,3 +1,4 @@
+import {COMO_GATE_IDS} from '../como-layout.js';
 import {parisAtelierSchoolLabel} from '../paris-layout.js';
 import {parisSchoolPlaceLabel} from '../paris-districts.js';
 import {parkTarget} from '../parklus-quest.js';
@@ -16,6 +17,8 @@ const standard={pc:'Bibliotheek-pc',wall:'Wandscherm',bus:'Haltebord',office:'St
 const factories=new Map(CITY_FACTORIES.flatMap(f=>[['straat-fabriek-'+f.id,f.label+' · '+f.device],['straat-fabriek-'+f.id+'-erf',f.label+' · voorerf']]));
 export function schoolPlaceLabel(id){
  if(typeof id!=='string')return null;
+ if(id==='como-haven-vraag')return 'Como · Havenbord';
+ if(COMO_GATE_IDS.includes(id))return 'Como · Berghek '+(COMO_GATE_IDS.indexOf(id)+1);
  if(Object.hasOwn(standard,id))return standard[id];
  if(Object.hasOwn(WATERLINT_HOME_LABELS,id))return WATERLINT_HOME_LABELS[id];
  const find=WATERLINT_FINDS.find(f=>f.id===id&&f.schoolLabel);

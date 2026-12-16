@@ -74,11 +74,31 @@ export function pose(p,t){
 const axis=new T.Vector3(0,1,0),dir=new T.Vector3(),obj=new T.Object3D(),color=new T.Color();
 const sphere=new T.SphereGeometry(1,7,5),stem=new T.CylinderGeometry(.55,1,1,6);
 const material=new T.MeshLambertMaterial();
+const lamina=(()=>{
+ const pos=[],rgb=[];
+ const r=[[-.5,0,0],[-.23,.72,.045],[.07,1,.09],[.30,.53,.17],[.50,0,.24]];
+ const colors={rib:[1,.99,.78],blade:[.68,.78,.50],lip:[.81,.89,.56]};
+ for(let i=1;i<r.length;i++)for(const side of [-1,1]){
+  const [a,wa,za]=r[i-1],[b,wb,zb]=r[i];
+  for(const [x,y,z,k] of [[0,a,za+.17,'rib'],[side*wa,a,za,'lip'],[side*wb,b,zb,'blade'],
+   [0,a,za+.17,'rib'],[side*wb,b,zb,'blade'],[0,b,zb+.17,'rib']]){
+   pos.push(x,y,z);rgb.push(...colors[k]);
+  }
+ }
+ const geo=new T.BufferGeometry();
+ geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+ geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));geo.computeVertexNormals();return geo;
+})();
+const leafMaterial=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.86});
+const plantBin=m=>m==='lamina'?2:Number(pointed(m));
+
+const tall=id=>['linde','wilg','cipres'].includes(id);
 const pointed=m=>m==='wood'||m==='blade'||m==='beak'||m==='leg';
-export function matrix(a,b,r,mode){
+export function matrix(a,b,r,mode,roll=0){
  dir.subVectors(b,a);obj.position.lerpVectors(a,b,.5);
- obj.scale.set(r,dir.length()*(pointed(mode)?1:.5),r);
- obj.quaternion.setFromUnitVectors(axis,dir.normalize());obj.updateMatrix();return obj.matrix;
+ const flat=mode==='lamina';
+ obj.scale.set(r,dir.length()*(pointed(mode)||flat?1:.5),flat?r*.85:r);
+ obj.quaternion.setFromUnitVectors(axis,dir.normalize());if(flat)obj.rotateY(roll);obj.updateMatrix();return obj.matrix;
 }
 const muted=new Map();
 function shade(c){
@@ -94,15 +114,15 @@ export function plantPatches(group,placements,gl){
   const list=parts(p.id,p.seed);
   const root=new T.Group();group.add(root);root.position.set(p.x,p.y,p.z);root.scale.setScalar(p.s);
   const bins=[];
-  for(let j=0;j<2;j++){
-   const items=list.filter(q=>Number(pointed(q.mode))===j&&q.mode!=='shadow');
+  for(let j=0;j<(gl?3:2);j++){
+   const items=list.filter(q=>(gl?plantBin(q.mode):Number(pointed(q.mode)))===j&&q.mode!=='shadow');
    if(!items.length)continue;
-   const mesh=gl?new T.InstancedMesh(j?stem:sphere,material,items.length):new T.Mesh(sphere,material);
+   const mesh=gl?new T.InstancedMesh([sphere,stem,lamina][j],j===2?leafMaterial:material,items.length):new T.Mesh(sphere,material);
    // Fixed bounds cover every wind pose and avoid recomputing instance bounds.
-   if(gl)mesh.boundingSphere=p.id==='linde'
-    ?new T.Sphere(new T.Vector3(0,2.6,0),3.95)
-    :new T.Sphere(new T.Vector3(0,.45,0),1.1);
-   if(gl){mesh.castShadow=p.id==='linde';mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);}
+   if(gl)mesh.boundingSphere=tall(p.id)
+    ?new T.Sphere(new T.Vector3(0,2.6,0),4.4)
+    :new T.Sphere(new T.Vector3(0,p.id==='riet'?.65:.45,0),p.id==='riet'?1.5:1.1);
+   if(gl){mesh.castShadow=tall(p.id);mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);}
    else mesh.userData.botany=[];
    root.add(mesh);
    bins.push({mesh,items:items.map(q=>({...q,shade:shade(q.color),v:new T.Vector3(),w:new T.Vector3()}))});
@@ -126,7 +146,7 @@ function end(v,arr,flex,w,mode,h){
 export function animate(g,x,z,t,gl){
  for(const patch of g.userData.garden){
   const {p,root,bins}=patch,d=hypot(p.x-x,p.z-z);
-  root.visible=d<(p.id==='linde'?35:16);
+  root.visible=d<(tall(p.id)?39:p.id==='riet'?25:16);
   if(!root.visible)continue;
   const frame=d<15?t:0;
   if(frame===patch.frame&&Math.abs(d-patch.d)<.45)continue;
@@ -140,7 +160,7 @@ export function animate(g,x,z,t,gl){
     const w=wind+(q.flex>.14||q.mode==='blade' ? .18*sin(frame*5.2+q.a[0]*5+q.a[2]):0);
     end(q.v,q.a,q.base,w,q.mode,h);end(q.w,q.b,q.flex,w,q.mode,h);
     if(gl){
-     mesh.setMatrixAt(n,matrix(q.v,q.w,q.r,q.mode));
+     mesh.setMatrixAt(n,matrix(q.v,q.w,q.r,q.mode,q.a[0]*9+q.a[2]*7));
      mesh.setColorAt(n,color.set(q.color));
     }else mesh.userData.botany[n]=q;
     n++;

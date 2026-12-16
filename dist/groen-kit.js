@@ -63,6 +63,65 @@ export function parts(type,seed){
    const a=rnd()*tau,d=rnd()*1.28;
    oval(.39+cos(a)*d,.048,sin(a)*d-.32,.29+rnd()*.48,.003,'#203919',0,14,'shadow');
   }
+ }else if(type==='riet'){
+  for(let i=0;i<17;i++){
+   const a=i*2.399,d=.03+.24*rnd(),x=d*cos(a),z=d*sin(a),h=.57+.77*rnd(),lo=.10+.12*rnd();
+   const green=['#5f743d','#738742','#839953','#9ca25c'][i%4];
+   const start=[x,.006,z],mid=[x+lo*cos(a),h*.58,z+lo*sin(a)],end=[x+lo*2*cos(a),h,z+lo*2*sin(a)];
+   rod(start,mid,.011,green,.077,23,'blade');
+   rod(mid,end,.008,green,.23,23,'blade',.077);
+   for(const side of [-1,1]){
+    const b=a+side*1.19,height=h*(side>0?.49:.72);
+    const joint=[x+lo*cos(a)*.67,height,z+lo*sin(a)*.67];
+    const elbow=[joint[0]+.18*cos(b),height+.17,joint[2]+.18*sin(b)];
+    const tip=[elbow[0]+.20*cos(b),height+.20,elbow[2]+.20*sin(b)];
+    rod(joint,elbow,.024,green,.12,18,'lamina',.06);rod(elbow,tip,.016,green,.235,18,'lamina',.12);
+   }
+   if(i%3===0)oval(end[0],h+.041,end[2],.029,.11,i%2?'#766047':'#aa8c5f',.246,25,'bud',lo*.34);
+  }
+ }else if(type==='wilg'){
+  const trunk=[-.06,1.32,.09],fork=[.16,2.14,.12];
+  rod([0,0,0],trunk,.19,'#775f44');rod(trunk,fork,.126,'#826449');
+  for(let i=0;i<9;i++){
+   const a=i*2.399,n=.7+.57*rnd(),end=[n*cos(a),2.65+.65*rnd(),n*sin(a)];
+   rod(fork,end,.058,'#786348',.07);
+   const tips=12+Math.floor(rnd()*8);
+   for(let j=0;j<tips;j++){
+    const b=a+(j-7)*.069,h=.13+.63*rnd(),d=.52+.66*rnd();
+    const A=[end[0]+.32*cos(b),end[1]+h,end[2]+.32*sin(b)];
+    const B=[end[0]+d*cos(b),end[1]+h*.74-.53*rnd(),end[2]+d*sin(b)];
+    const C=[B[0]+.15*cos(b),B[1]-.58-.63*rnd(),B[2]+.15*sin(b)];
+    rod(A,B,.013,'#7b9252',.14,24,'blade',.07);
+    rod(B,C,.009,'#6c8352',.29,28,'blade',.14);
+    for(let k=0;k<8;k++){
+     const ph=b+k*2.399,x=A[0]+.14*cos(ph),y=A[1]+.17*sin(ph),z=A[2]+.14*sin(ph*1.3);
+     rod([x,y,z],[x+.25*cos(ph),y-.05-.12*rnd(),z+.25*sin(ph)],.045,['#52653d','#607847','#6e854a','#749152'][k%4],.17,34,'lamina',.12);
+    }
+    for(let k=1;k<=5;k++){
+     const v=k/5,x=B[0]+(C[0]-B[0])*v,y=B[1]+(C[1]-B[1])*v,z=B[2]+(C[2]-B[2])*v;
+     for(const side of [-1,1]){
+      const phase=b+side*.63;
+      rod([x,y,z],[x+.18*cos(phase),y-.19-.09*rnd(),z+.18*sin(phase)],
+       .037+.014*rnd(),['#536b3c','#617946','#67854f','#849652'][(i+j+k)%4],.13+v*.18,31,'lamina',.14+v*.15);
+     }
+    }
+   }
+  }
+ }else if(type==='cipres'){
+  rod([0,0,0],[.04,3.8,0],.099,'#695742');
+  for(let i=0;i<17;i++){
+   const h=.55+i*.23,d=.59*(1-(i/18)**1.85);
+   for(let j=0;j<9;j++){
+    const a=2.4*j+i*.45,r=d*(.42+.54*rnd());
+    const x=r*cos(a),z=r*sin(a),g=['#2d4d3c','#365743','#47674a','#507651'][(i+j)%4];
+    oval(x,h+.06*rnd(),z,.095+.12*(1-i/18),.172+.05*rnd(),g,.036+i*.006,33,'leaf',.045*cos(a));
+    for(let k=0;k<4;k++){
+     const ph=a+(k-1.5)*.51,len=.16+.18*rnd(),X=x+cos(ph)*.07,Z=z+sin(ph)*.07;
+     rod([X,h-.065+k*.043,Z],[X+cos(ph)*len,h+len*.92+k*.033,Z+sin(ph)*len],.045+.026*rnd(),
+      ['#345640','#426547','#4f744c','#58794e'][(k+j+i)%4],.055+i*.007,24,'lamina',.034+i*.006);
+    }
+   }
+  }
  }else if(type==='mus'){
   oval(0,.001,0,.104,.001,'#281909',0,9,'shadow');
   // Coffee-coloured mantle, pale bib, cheek patch and two tail feathers.

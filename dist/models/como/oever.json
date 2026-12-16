@@ -1,0 +1,223 @@
+{
+  "unit": "m",
+  "up": "+Y",
+  "forward": "+Z",
+  "assets": [
+    {
+      "id": "como.woerd",
+      "path": "Fauna/como.woerd.glb",
+      "version": "1.0.0",
+      "bounds": [
+        [
+          -0.089,
+          -0.058581,
+          -0.266
+        ],
+        [
+          0.089,
+          0.222169,
+          0.274
+        ]
+      ],
+      "size": [
+        0.178,
+        0.28075,
+        0.54
+      ],
+      "triangles": 6940,
+      "bytes": 296128,
+      "materials": [
+        "Oogrand",
+        "Pupil",
+        "Reflection",
+        "Schacht",
+        "woerd dekveren",
+        "woerd kruin"
+      ],
+      "clips": [],
+      "collider": null,
+      "pivot": "waterline",
+      "head": "Head",
+      "headPivot": [
+        0.0,
+        0.148,
+        0.141
+      ],
+      "yawDeg": [
+        -32,
+        32
+      ],
+      "pitchDeg": [
+        -9,
+        15
+      ]
+    },
+    {
+      "id": "como.eend",
+      "path": "Fauna/como.eend.glb",
+      "version": "1.0.0",
+      "bounds": [
+        [
+          -0.083126,
+          -0.054714,
+          -0.248444
+        ],
+        [
+          0.083126,
+          0.207506,
+          0.255916
+        ]
+      ],
+      "size": [
+        0.166252,
+        0.26222,
+        0.50436
+      ],
+      "triangles": 6756,
+      "bytes": 330376,
+      "materials": [
+        "Oogrand",
+        "Pupil",
+        "Reflection",
+        "Schacht",
+        "eend dekveren",
+        "eend kruin"
+      ],
+      "clips": [],
+      "collider": null,
+      "pivot": "waterline",
+      "head": "Head",
+      "headPivot": [
+        0.0,
+        0.138232,
+        0.131694
+      ],
+      "yawDeg": [
+        -32,
+        32
+      ],
+      "pitchDeg": [
+        -9,
+        15
+      ]
+    },
+    {
+      "id": "como.jong",
+      "path": "Fauna/como.jong.glb",
+      "version": "1.0.0",
+      "bounds": [
+        [
+          -0.038884,
+          -0.024897,
+          -0.072326
+        ],
+        [
+          0.038884,
+          0.08538,
+          0.110466
+        ]
+      ],
+      "size": [
+        0.077768,
+        0.110277,
+        0.182792
+      ],
+      "triangles": 5924,
+      "bytes": 256720,
+      "materials": [
+        "Oogrand",
+        "Pupil",
+        "Reflection",
+        "Schacht",
+        "jong dekveren",
+        "jong kruin"
+      ],
+      "clips": [],
+      "collider": null,
+      "pivot": "waterline",
+      "head": "Head",
+      "headPivot": [
+        0.0,
+        0.048875,
+        0.059925
+      ],
+      "yawDeg": [
+        -32,
+        32
+      ],
+      "pitchDeg": [
+        -9,
+        15
+      ]
+    },
+    {
+      "id": "como.tifa",
+      "path": "Oeverplanten/como.tifa.glb",
+      "version": "1.0.0",
+      "bounds": [
+        [
+          -0.749094,
+          -0.000904,
+          -0.635095
+        ],
+        [
+          0.485511,
+          1.729162,
+          0.589852
+        ]
+      ],
+      "size": [
+        1.234605,
+        1.730066,
+        1.224947
+      ],
+      "triangles": 3688,
+      "bytes": 93428,
+      "materials": [
+        "Blad0",
+        "Blad1",
+        "Blad2",
+        "Blad3",
+        "Halm",
+        "Lisdodde",
+        "Stengel"
+      ],
+      "clips": [],
+      "collider": null,
+      "pivot": "sediment"
+    },
+    {
+      "id": "como.salice",
+      "path": "Oeverplanten/como.salice.glb",
+      "version": "1.0.0",
+      "bounds": [
+        [
+          -0.007688,
+          -1.334748,
+          -0.540718
+        ],
+        [
+          1.529752,
+          0.043623,
+          0.616982
+        ]
+      ],
+      "size": [
+        1.53744,
+        1.378371,
+        1.1577
+      ],
+      "triangles": 6288,
+      "bytes": 169528,
+      "materials": [
+        "Blad4",
+        "Blad5",
+        "Blad6",
+        "Wilgentwijg"
+      ],
+      "clips": [],
+      "collider": null,
+      "pivot": "branch"
+    }
+  ]
+}

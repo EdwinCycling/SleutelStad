@@ -1,6 +1,8 @@
+import {mountParisScenery,parisAged} from './paris-dress.js';
 import {plantPatches} from './stadsnatuur.js';
 import {parisHeight,atelierPieces} from './paris-layout.js';
 import {addFindModel} from './city-find-models.js';
+import {parisScenery} from './paris-quality.js';
 
 const colors=['#c8af90','#ddc9aa','#bda484','#d8c6b0','#cfb799','#e0cbb0'];
 const buildingHeight=b=>b.levels*1.84+.32;
@@ -16,12 +18,26 @@ export function mountParis(plan,ctx){
   if(east>west)box((west+east)/2,-.18,(north+south)/2,east-west,.28,south-north,'#b1aa94',false,group).castShadow=false;
  }
  const staticPlan={...plan,buildings:plan.buildings.filter(b=>b.kind!=='maison')};
- const standing=mountParisDetails(staticPlan,ctx);
+ const standing=mountParisDetails(staticPlan,ctx),streetDressing=mountParisScenery(plan,ctx);
  const homes=plan.buildings.filter(b=>b.kind==='maison').map(item=>{
   const root=new T.Group(),h=buildingHeight(item);
   root.position.set(item.x,0,item.z);root.rotation.y=item.yaw;group.add(root);
   box(0,h*.5,0,item.width,h,item.depth,colors[item.style],false,root);
   box(0,h+.25,0,item.width-.13,.56,item.depth*.84,'#68747b',false,root);
+  // The cheap silhouette is visible across the Seine. Give it vertical
+  // window rhythm on every side, without making distant buildings expensive.
+  const mullion=(...args)=>{const part=box(...args,false,root);part.castShadow=false;return part;};
+  for(let n=0;n<item.levels;n++){
+   const y=.96+n*1.84;
+   for(const side of [-1,1]){
+    for(const z of [-item.depth*.23,item.depth*.22]){
+     mullion(side*(item.width/2+.011),y,z,.020,.82,.39,'#6a7470');
+     mullion(side*(item.width/2+.023),y-.43,z,.084,.061,.48,'#d0bea5');
+    }
+    for(const x of [-item.width*.22,item.width*.22])
+     mullion(x,y,side*(item.depth/2+.012),.40,.89,.023,'#74817d');
+   }
+  }
   root.visible=false;
   return {item,root,detail:null};
  });
@@ -60,15 +76,19 @@ export function mountParis(plan,ctx){
    const awning=b((i-3.5)*.212,1.99,.64,.217,.048,.53,i%2?green:cream);
    awning.rotation.x=.22;
   }
-  const marque=sign('DE STEENWERF',0,1.79,.435,1.18,.27,green);
+  const marque=sign('DE BOUWDOOS',0,1.79,.435,1.18,.27,green);
   kiosk.add(marque);owned.push(marque.geometry,marque.material,marque.material.map);
   for(const x of [-.39,.43])b(x,1.08,-.10,.29,.12,.24,'#a78259');
   obstacles?.push({x:shop.x,z:shop.z-1.22,radius:.58});
  }
  let ticks=0;
- function animate(x,z,t){
-  const rank=homes.map(b=>[b,Math.hypot(b.item.x-x,b.item.z-z)]).filter(([,d])=>d<22).sort((a,b)=>a[1]-b[1]);
-  const close=new Set(rank.slice(0,gl?12:8).filter(([,d])=>d<(gl?15.7:10.1)).map(([h])=>h));
+ function animate(x,z,t,yaw=0){
+  const dx=-Math.sin(yaw),dz=-Math.cos(yaw);
+  const rank=homes.map(b=>{
+   const nx=b.item.x-x,nz=b.item.z-z,d=Math.hypot(nx,nz),f=(dx*nx+dz*nz)/(d||1);
+   return [b,d,d*(.86+.44*(1-f))];
+  }).filter(([,d])=>d<23).sort((a,b)=>a[2]-b[2]);
+  const close=new Set(rank.slice(0,gl?15:8).filter(([,d])=>d<(gl?19.1:10.1)).map(([h])=>h));
   // Stagger initial mesh creation to avoid a single large frame when arriving.
   let budget=ticks++===0?8:3;
   for(const h of homes){
@@ -89,17 +109,18 @@ export function mountParis(plan,ctx){
    if(h.detail)h.detail.layer.visible=detail;
    h.root.visible=distance<88&&(!h.detail||!detail);
   }
-  standing.animate(t,x,z);
+  standing.animate(t,x,z);streetDressing.animate(x,z,t);
  }
  return {animate,dispose(){for(const h of homes)for(const o of h.detail?.resources??[])o.dispose?.();}};
 }
 
 function mountParisDetails(plan,{T,group,owned,box,mat,sign,loadModel,gl}){
 
- const roots=[],smoke=[];
+ const roots=[],smoke=[],hillDetails=[];
  const pal=colors;
  const zinc='#68747b',iron='#3c494b',sand='#e0cdb0',glass='#64818a',dark='#52636a';
  const add=(parent,x,y,z,w,h,d,c)=>box(x,y,z,w,h,d,c,false,parent);
+ const patina=(part,type)=>gl?parisAged(T,part,type):part;
  const primitive=(parent,geometry,c,x,y,z)=>{
   owned.push(geometry);const o=new T.Mesh(geometry,mat(c));o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;
  };
@@ -130,7 +151,12 @@ function mountParisDetails(plan,{T,group,owned,box,mat,sign,loadModel,gl}){
   const b=(...args)=>add(root,...args),{width:w,depth:d}=item,f=d*.5;
   if(item.kind==='basilica'){
    const ivory='#eee4d1',limestone='#f4ecdf',trim='#cfbc9e',riven='#a69682',portal='#7a7567';
-   b(0,2.38,0,w,4.76,d,ivory);
+   patina(b(0,2.38,0,w,4.76,d,ivory),'flagstone');
+   for(const s of [-1,1])for(let row=0;row<8;row++){
+    const yy=.34+row*.55,x=s*(w/2+.011);
+    b(x,yy,0,.028,.021,d+.023,row%4?'#d8cdbb':'#c6b7a4');
+    for(let i=0;i<5;i++)b(x,yy+.261,(i-2+(row%2)*.5)*d*.168,.028,.517,.023,'#dfd2bd');
+   }
    b(0,4.95,-.15,w-.58,.54,d-.37,limestone);
    b(0,.15,0,w+.30,.30,d+.08,trim);
    for(const dx of [-3.28,0,3.28]){
@@ -168,7 +194,7 @@ function mountParisDetails(plan,{T,group,owned,box,mat,sign,loadModel,gl}){
    dome(root,3.55,7.41,-3.15,.88,1.55,limestone);
    plate(root,'SACRÉ-CŒUR',0,3.38,f+.25,2.52,.40,'#66726a');
   }else if(item.kind==='pantheon'){
-   b(0,1.76,0,w,3.52,d,sand);
+   patina(b(0,1.76,0,w,3.52,d,sand),'flagstone');
    b(0,3.61,f+.02,w+.16,.17,.88,sand);
    for(let i=0;i<6;i++)primitive(root,new T.CylinderGeometry(.109,.13,2.38,12),sand,-w*.44+w*.174*i,1.29,f+.46);
    const triangular=new T.Shape();triangular.moveTo(-w*.50,0);triangular.lineTo(0,.74);triangular.lineTo(w*.50,0);triangular.closePath();
@@ -187,7 +213,7 @@ function mountParisDetails(plan,{T,group,owned,box,mat,sign,loadModel,gl}){
    const frame=['#49635d','#5a6e79','#69604e','#8b5a48'][i%4];
    if(item.station){
     const {walls,desk,lintel}=atelierPieces(item);
-    for(const r of [...walls,lintel])b(r.u,r.y,r.v,r.w,r.h,r.d,stone);
+    for(const r of [...walls,lintel])patina(b(r.u,r.y,r.v,r.w,r.h,r.d,stone),'masonry');
     b(0,.01,0,w-.30,.15,d-.09,'#928372');
     // Keep the passage open: the two iron doors are folded against the façade.
     for(const side of [-1,1]){
@@ -249,7 +275,7 @@ function mountParisDetails(plan,{T,group,owned,box,mat,sign,loadModel,gl}){
     }
     plate(root,item.station.label,0,1.88,-f+.252,Math.min(desk.w-.12,1.48),.23,frame);
    }else{
-    b(0,1.24,0,w,2.48,d,stone);
+    patina(b(0,1.24,0,w,2.48,d,stone),'masonry');
     for(const y of [.22,.49,.79,1.09,2.07,2.36])b(0,y,f+.028,w,.023,.042,'#d0aa8a');
     b(0,1.14,f+.068,w*.62,1.90,.12,frame);
     for(let j=0;j<4;j++){const x=-w*.22+j*w*.146;b(x,1.45,f+.145,.43,.67,.044,glass);}
@@ -276,12 +302,27 @@ function mountParisDetails(plan,{T,group,owned,box,mat,sign,loadModel,gl}){
    plate(root,item.name,0,2.19,f+.13,w*.91,.38,frame);
   }else{
    const h=buildingHeight(item),c=pal[item.style],columns=w>2.42?3:2,shop=item.style%3===1;
-   b(0,h*.5,0,w,h,d,c);
-   b(0,.167,f+.02,w,.32,.11,'#9b8e7c');
+   patina(b(0,h*.5,0,w,h,d,c),'plaster');
+   patina(b(0,.167,f+.02,w,.32,.11,'#9b8e7c'),'masonry');
+   for(let j=0;j<item.levels*4;j++){
+    const y=.38+j*.43;
+    if(y>=h-.30)break;
+    b(0,y,f+.012,w-.06,.011,.021,'#a59883');
+    for(const side of [-1,1])b(side*(w*.5-.16),y+.15,f+.044,.296,.26,.061,j%2?'#c3ae93':'#d7c6a9');
+   }
+   const drainX=w*.454;
+   const tube=primitive(root,new T.CylinderGeometry(.024,.027,h-.3,7),'#747770',drainX,h*.5,f+.14);
+   tube.castShadow=false;
+   for(let y=.45;y<h-.2;y+=.92)b(drainX,y,f+.139,.07,.040,.072,'#5e675f');
    for(let j=0;j<item.levels;j++)for(const band of [-.045,.090])b(0,(j+1)*1.84+band,f+.056,w,.071,.18,sand);
    b(0,h+.075,0,w+.16,.18,d+.18,sand);
    const cross=new T.Shape();cross.moveTo(-d*.51,0);cross.lineTo(-d*.34,.93);cross.lineTo(d*.34,.93);cross.lineTo(d*.51,0);cross.closePath();
    const roof=primitive(root,new T.ExtrudeGeometry(cross,{depth:w+.10,bevelEnabled:false}),zinc,w*.5+.05,h+.12,0);roof.rotation.y=-Math.PI/2;
+   for(let i=0;i<9;i++){
+    const x=(i-4)*w*.109;
+    b(x,h+.61,f*.842,.016,.95,.020,'#59616a').rotation.x=-.173*d;
+    b(x,h+1.062,0,.014,.017,d*.66,'#71777b');
+   }
    const core=new Set(root.children);
    for(let i=0;i<columns;i++){
     const x=(i-(columns-1)/2)*w/columns;
@@ -290,7 +331,10 @@ function mountParisDetails(plan,{T,group,owned,box,mat,sign,loadModel,gl}){
      const y=.98+1.84*level,wide=Math.min(.57,w/columns*.74);
      b(x,y,f+.009,wide+.103,1.26,.092,sand);
      b(x,y,f+.065,wide,1.115,.045,dark);
-     b(x,y+.037,f+.094,wide*.78,.94,.024,glass);
+     const panel=level%3===0?'#687c81':'#5f777d';
+     b(x,y+.037,f+.094,wide*.78,.94,.024,panel);
+     b(x,y+.309,f+.109,wide*.68,.096,.008,'#92a8ac');
+     b(x-wide*.26,y+.10,f+.110,wide*.115,.71,.009,'#8e9da0');
      b(x,y+.034,f+.114,.022,.96,.022,sand);
      b(x,y-h*.003,f+.113,wide*.82,.025,.023,sand);
      b(x,y-.60,f+.07,wide+.16,.077,.23,sand);
@@ -325,6 +369,29 @@ function mountParisDetails(plan,{T,group,owned,box,mat,sign,loadModel,gl}){
      }
     }).catch(()=>{}); // The generated facade remains usable if an asset cannot load.
    }
+   // Side and rear walls get French panes, stone surrounds and shutters;
+   // these are not part of the near-kit replacement above.
+   for(let level=0;level<item.levels;level++){
+    const y=.99+level*1.84;
+    for(const s of [-1,1])for(const offset of [-.235,.235]){
+     const z=d*offset,X=w*.5*s;
+     b(X+s*.023,y,z,.035,1.08,.51,'#dfcdb1');
+     b(X+s*.046,y,z,.036,.92,.35,'#657c80');
+     b(X+s*.074,y,z,.027,.917,.028,'#c7bdab');
+     b(X+s*.072,y-.22,z,.025,.034,.36,'#c7bdab');
+     b(X+s*.071,y-.546,z,.185,.075,.53,'#d7c4a8');
+     if((item.style+level)%3!==1)for(const d of [-1,1]){
+      const zz=z+d*.316;
+      b(X+s*.041,y,zz,.049,.88,.17,item.style%2?'#576d67':'#72827c');
+      for(let sl=0;sl<4;sl++)b(X+s*.069,y-.274+sl*.172,zz,.024,.021,.153,'#48605c');
+     }
+    }
+    for(const dx of [-w*.225,w*.225]){
+     b(dx,y,-f-.036,.48,1.06,.051,'#cdbb9e');
+     b(dx,y,-f-.067,.356,.918,.023,'#5d757a');
+     b(dx,y-.49,-f-.087,.53,.069,.17,'#d6c3a9');
+    }
+   }
    for(let i=0;i<(item.style%3)+1;i++)b(w*.37-i*.32,h+1.10,-d*.29,.17,.37,.14,'#916b55');
   }
  }
@@ -347,18 +414,23 @@ function mountParisDetails(plan,{T,group,owned,box,mat,sign,loadModel,gl}){
   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
   geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.setIndex(inds);geo.computeVertexNormals();
   const grassMaterial=new T.MeshStandardMaterial({roughness:.92,vertexColors:true});
-  const landscape=new T.Mesh(geo,grassMaterial);landscape.receiveShadow=true;stairs.add(landscape);owned.push(geo,grassMaterial);
+  if(gl){const uv=pos.filter((_,i)=>i%3!==1).map(v=>v*.46);geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));}
+  const landscape=new T.Mesh(geo,grassMaterial);landscape.receiveShadow=true;if(gl)parisAged(T,landscape,'ground');stairs.add(landscape);owned.push(geo,grassMaterial);
   const hillPlants=[];
   for(const s of [-1,1])for(let n=0;n<12;n++){
    const z=-169.8-n*1.72,x=t.x+s*(3.75+(n%3)*1.13),fall=Math.max(.08,1-(Math.max(0,Math.abs(x-t.x)-3.4)/8.5)**1.25);
    const y=Math.max(0,Math.min(t.height,(t.start-z)*.277))*fall-.06;
    hillPlants.push({id:n%7===1?'linde':n%3===0?'gras':'struik',x,z,y,s:n%7===1?.71:1.04,angle:n*.6,seed:n*691+(s+1)*82});
   }
+  const firstPatch=group.userData.garden?.length??0;
   plantPatches(group,hillPlants,gl);
+  if(gl)for(const [i,p] of hillPlants.entries()){
+   if(p.id==='linde'||p.id==='gras')hillDetails.push({p,patch:group.userData.garden[firstPatch+i],parent:null,loading:false});
+  }
 
   for(let z=t.start;z>t.end;z-=.34){
    const h=parisHeight(t.x,z-.17);
-   add(stairs,t.x,h*.5,z-.17,t.half*2,Math.max(.055,h),.34,'#ada79d');
+   patina(add(stairs,t.x,h*.5,z-.17,t.half*2,Math.max(.055,h),.34,'#ada79d'),'flagstone');
   }
   for(const s of [-1,1])for(let z=t.start-.4;z>t.end;z-=.63){
    const h=parisHeight(t.x,z),x=t.x+s*(t.half-.10);
@@ -374,8 +446,26 @@ function mountParisDetails(plan,{T,group,owned,box,mat,sign,loadModel,gl}){
   add(stairs,t.x,t.height*.5,-187.8,15.10,t.height,10.03,'#bcb2a2');
   add(stairs,t.x,t.height,-187.8,15.24,.088,10.02,'#ded1ba');
  }
- plantPatches(group,plan.plants,gl);
+ const scenery=plan.plants.length?parisScenery():[];
+ plantPatches(group,plan.plants.filter(p=>p.id!=='linde'||!scenery.some(o=>o.kind==='plane-tree'&&Math.hypot(o.x-p.x,o.z-p.z)<2.57)),gl);
  return {animate(t,x,z){
+  for(const entry of hillDetails){
+   const {p,patch}=entry,dist=Math.hypot(p.x-x,p.z-z),tree=p.id==='linde';
+   if(!entry.loading&&dist<22){
+    entry.loading=true;
+    const variant=tree?(p.seed%3===0?'plataan-herfst':'plataan'):'berm';
+    loadModel('nature/web/natuur.'+variant+'.glb').then(model=>{
+     if(!group.parent)return;
+     const pivot=new T.Group();pivot.position.set(p.x,p.y-.014,p.z);pivot.rotation.y=p.angle;
+     model.scale.setScalar(tree?.70:.86);pivot.add(model);group.add(pivot);
+     pivot.userData.parisNature=variant;entry.parent=pivot;
+    }).catch(()=>{});
+   }
+   if(entry.parent){
+    patch.root.visible=false;entry.parent.visible=dist<38;
+    entry.parent.rotation.z=.008*Math.sin(t*1.49+p.seed*.046);
+   }
+  }
   for(const p of smoke){
    const near=Math.hypot(p.root.position.x-x,p.root.position.z-z)<48;
    for(const {cloud,phase} of p.rng){

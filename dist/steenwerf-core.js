@@ -1,12 +1,17 @@
-import {YARD_CELL,ZONE_HALF,ZONE_GRID_HALF,EXPANSION_ID,yardZones,placementCell,placementBounds,extensionPathReserved} from './steenwerf-zones.js';
+import {SHARED_YARD_PARTS} from './steenwerf-gedeelde-delen.js';
+import {normalizeComo} from './como-quests.js';
+import {entryGate} from './steenwerf-poort.js';
+import {YARD_CELL,ZONE_HALF,ZONE_GRID_HALF,EXPANSION_ID,LARGE_EXPANSION_ID,yardZones,placementCell,placementBounds,extensionPathReserved} from './steenwerf-zones.js';
 import {FARM_PARTS} from './steenwerf-erfdelen.js';
 import { savedWallFinish } from './steenwerf-finish.js';
 export const STORAGE_KEY = 'sleutelstad:steenwerf:v1';
 export const CELL = YARD_CELL;
 export const GRID_LIMIT = ZONE_GRID_HALF;
 export const BUILD_ZONE_HALF = ZONE_HALF;
-export const PLACEMENT_LIMIT = 144;
-export const placementLimit=parcel=>yardZones(parcel).length===3?320:PLACEMENT_LIMIT;
+export const PLACEMENT_LIMIT = 3000;
+export const placementLimit=()=>PLACEMENT_LIMIT;
+// School yards still store pieces and history in one Firestore document.
+export const schoolPlacementLimit=parcel=>yardZones(parcel).length>=3?320:144;
 export const PARCEL = Object.freeze({
   id: 'kromme-erf-werf', version: '1.0.0', name: 'Het Kromme Erf · De Steenwerf',
   width: 500, depth: 500, units: 'm', orientation: '+X=oost, +Z=zuid',
@@ -33,12 +38,24 @@ export function grantLocalTestDukaten(state, host) {
   state.testDukatenGranted = true;
   return true;
 }
+// Budget for a voluntary, local-only capacity test. No inventory or layout is seeded.
+export function grantYardStressBudget(state,host,devTest){
+ if(devTest!==true||!isLocalTest(host)||state.stressBudgetGranted)return false;
+ state.balance=Math.min(9999,state.balance+2000);
+ state.stressBudgetGranted=true;
+ return true;
+}
 export function cityShopUnlocked(state, host) {
   return state.cityRewardDone || (isLocalTest(host) && state.testDukatenGranted === true);
 }
 
 
+export function grantLargeYardBudget(state,host,devTest){
+ if(devTest!==true||!isLocalTest(host)||state.largeBudgetGranted)return false;
+ state.balance=9999;state.largeBudgetGranted=true;return true;
+}
 export const STARTER_STOCK = Object.freeze({
+  'erf-klinkers': 2,
   'vloer-vlonder': 2,
   blind: 4,
   raam: 1,
@@ -117,11 +134,11 @@ export const PARTS = [
   { id: 'wegwijzer', label: 'Wegwijzer', version: '1.0.0', price: 4, y: 0, layer: 'prop', solid: true },
   { id: 'erf-stoel', label: 'Houten stoel', version: '1.0.0', price: 4, y: 0, layer: 'prop', solid: true,
     builtin:'farm-chair',bounds:{min:[-.29,0,-.31],max:[.29,.94,.29],size:[.58,.94,.60]} },
-  ...FARM_PARTS
+  ...FARM_PARTS, ...SHARED_YARD_PARTS
 ];
 const specs = new Map(PARTS.map(part => [part.id, part]));
 
-const CITY_SHOP_IDS = new Set(['blind', ...Object.keys(KORENBLOEM_ASSETS), ROOM_ROOF.id, 'parket', 'kast', 'leestafel', 'bank', 'plantenbak']);
+const CITY_SHOP_IDS = new Set(['blind', ...Object.keys(KORENBLOEM_ASSETS), ROOM_ROOF.id, 'parket', 'kast', 'leestafel', 'bank', 'plantenbak', ...FARM_PARTS.map(p=>p.id), ...SHARED_YARD_PARTS.map(p=>p.id)]);
 export function cityShopParts(state) {
   const placed = new Map();
   for (const piece of state.pieces) placed.set(piece.partId, (placed.get(piece.partId) ?? 0) + 1);
@@ -178,7 +195,8 @@ export function restoreState(raw) {
       typeof raw.parcel.name === 'string' && raw.parcel.name.trim()) {
     state.parcel = {
       ...PARCEL, name: raw.parcel.name.trim().slice(0, 80),
-      ...(raw.parcel.zones===EXPANSION_ID?{zones:EXPANSION_ID}:{}),
+      ...([EXPANSION_ID,LARGE_EXPANSION_ID].includes(raw.parcel.zones)?{zones:raw.parcel.zones}:{}),
+      ...(entryGate(raw.parcel.entryGateId)?{entryGateId:raw.parcel.entryGateId}:{}),
       gate: { ...PARCEL.gate }, buildZone: { ...PARCEL.buildZone }
     };
   }
@@ -188,7 +206,11 @@ export function restoreState(raw) {
   }
   state.jobDone = raw.jobDone === true;
   state.cityRewardDone = raw.cityRewardDone === true;
+  const como=normalizeComo(raw.como);
+  if(Object.keys(como).length)state.como=como;
   state.testDukatenGranted = raw.testDukatenGranted === true;
+  if(raw.stressBudgetGranted===true)state.stressBudgetGranted=true;
+  if(raw.largeBudgetGranted===true)state.largeBudgetGranted=true;
 
   state.stock = Object.fromEntries(PARTS.map(part => [part.id, 0]));
   for (const part of PARTS) {
@@ -340,8 +362,15 @@ export function walkCollisionShapes(placed, catalogById, openDoors = new Set()) 
       continue;
     }
 
+    if(spec.openArch){
+      for(const [a,b] of [[-1.2,-.75],[.75,1.2]]){
+        const bounds=worldBox(piece,{...item,bounds:{min:[a,0,item.bounds.min[2]],max:[b,2.1,item.bounds.max[2]]}});
+        shapes.push({key:piece.key,partId:piece.partId,kind:'door-frame',minX:bounds.minX,maxX:bounds.maxX,minZ:bounds.minZ,maxZ:bounds.maxZ});
+      }
+      continue;
+    }
     // Other door records have no verified swing pivots; keep their full bounds solid.
-    const bounds = worldBox(piece, item);
+    const bounds = worldBox(piece, spec.walkBounds?{...item,bounds:spec.walkBounds}:item);
     if (!bounds) continue;
     shapes.push({
       key: piece.key, partId: piece.partId, kind: spec.solid ? 'furniture' : 'wall',
@@ -464,7 +493,7 @@ export function placementIssue(candidate, placed, catalogById,parcel=PARCEL) {
   }
 
   const configuration = [...placed.filter(other => other.key !== candidate.key), candidate];
-  if (!configuration.every(part => hasRoomRoofSupports(part, configuration))) {
+  if (!configuration.filter(p=>p.partId===ROOM_ROOF.id).every(part => hasRoomRoofSupports(part, configuration))) {
     return candidate.partId === ROOM_ROOF.id ? 'Dit dak past op een gesloten Korenbloemkamer.' : 'Haal eerst het dak weg voordat je deze wand verplaatst.';
   }
 
@@ -474,6 +503,7 @@ export function placementIssue(candidate, placed, catalogById,parcel=PARCEL) {
 
   for (const other of placed) {
     if (candidate.key && candidate.key === other.key) continue;
+    if(Math.abs(candidate.ix-other.ix)>9||Math.abs(candidate.iz-other.iz)>9)continue;
     const otherSpec = specs.get(other.partId);
     const otherItem = catalogItem(other.partId);
     if (!otherSpec || !otherItem || other.version !== otherSpec.version) continue;

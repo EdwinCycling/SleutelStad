@@ -2,7 +2,7 @@ import {readFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
 const assets=process.env.SLEUTELSTAD_DIST?pathToFileURL(resolve(process.env.SLEUTELSTAD_DIST)+'/'):new URL('../dist/',import.meta.url);
-const {initialState,PARTS,CELL,buyPart,placementIssue,placementLimit,hasRoomRoofSupports,captureBuildSnapshot,restoreBuildSnapshot}=await import(new URL('steenwerf-core.js',assets));
+const {initialState,PARTS,CELL,buyPart,placementIssue,schoolPlacementLimit,hasRoomRoofSupports,captureBuildSnapshot,restoreBuildSnapshot}=await import(new URL('steenwerf-core.js',assets));
 const {expandYard,yardZones}=await import(new URL('steenwerf-zones.js',assets));
 const {WALL_FINISHES,canFinishWall}=await import(new URL('steenwerf-finish.js',assets));
 const index=JSON.parse(await readFile(new URL('catalogus/index.json',assets),'utf8'));
@@ -36,7 +36,7 @@ export function applyYard(r,op,rev){
   s.pieces=pieces;r.undo.pop();
  }else if(op.type==='place'){
   const p=specs.get(op.partId);
-  reject(p&&s.stock[p.id]>0&&s.pieces.length<placementLimit(s.parcel),'Dit onderdeel is niet beschikbaar.');
+  reject(p&&s.stock[p.id]>0&&s.pieces.length<schoolPlacementLimit(s.parcel),'Dit onderdeel is niet beschikbaar.');
   reject(typeof op.key==='string'&&/^p-[a-z0-9-]{2,44}$/.test(op.key)&&!s.pieces.some(x=>x.key===op.key),'Dit onderdeel bestaat al.');
   const candidate={key:op.key,partId:p.id,version:p.version,ix:op.ix,iz:op.iz,turn:op.turn};
   const issue=placementIssue(candidate,s.pieces,items,s.parcel);reject(!issue,issue);

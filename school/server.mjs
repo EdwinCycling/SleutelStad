@@ -1,3 +1,5 @@
+import {normalizeComo,canDoComo,COMO_TASKS,COMO_REWARDS} from '../dist/como-quests.js';
+import {COMO_GATE_IDS} from '../dist/como-layout.js';
 import {parkProgress,useParkAction,recordParkSchoolQuestion} from '../dist/parklus-quest.js';
 import {WATERLINT_CHEST} from '../dist/waterlint-hunt.js';
 import {schoolPlaceLabel,cityPlaceWaiting,normalizeCityVisits,recordCityVisit,LETTERPERS_PC,LETTERPERS_BOOK,LETTERPERS_KEY,LETTERPERS_DOOR} from '../dist/school/city-places.js';
@@ -43,7 +45,7 @@ function statusOf(s,u,clock){
  if(expired(lesson,clock))return {status:'ended',reason:'De eindtijd van deze les is bereikt.'};
  const assigned=Array.isArray(r.questions)&&r.questions.length?r.questions:lesson.questions||[];
  const done=r.done||[];
- if(r.finishedAt||assigned.length&&done.length>=assigned.length)return {status:'complete',lesson:lesson.title,endsAt:r.endsAt||null,serverNow:clock,done:done.length,total:assigned.length,points:r.points||0,cityVisits:normalizeCityVisits(r.cityVisits),letterpers:r.letterpers??null,waterlintChest:r.waterlintChest===true,parklus:parkProgress(r.parklus),questions:[]};
+ if(r.finishedAt||assigned.length&&done.length>=assigned.length)return {status:'complete',lesson:lesson.title,endsAt:r.endsAt||null,serverNow:clock,done:done.length,total:assigned.length,points:r.points||0,cityVisits:normalizeCityVisits(r.cityVisits),letterpers:r.letterpers??null,waterlintChest:r.waterlintChest===true,parklus:parkProgress(r.parklus),como:normalizeComo(r.como),questions:[]};
  if(lesson.pausedAt)return {status:'paused',lesson:lesson.title,reason:'Je docent heeft de les gepauzeerd.',done:done.length,total:assigned.length||lesson.drawCount||0,points:r.points||0,remainingMs:r.startedAt?Math.max(0,r.pausedRemainingMs??((r.endsAt||clock)-clock)):null,serverNow:clock};
  if(!r.startedAt)return {status:r.approvalUntil>clock?'approved':'waiting',lesson:lesson.title,deadlineAt:lesson.deadlineAt||null};
  if(r.endsAt<=clock)return {status:'ended',reason:'De speeltijd is voorbij.'};
@@ -51,7 +53,7 @@ function statusOf(s,u,clock){
  const remaining=assigned.filter(q=>!done.includes(q.id));
  const options=remaining.map(({id,title,station,subject,level,depth,type,choices,visual,hint})=>({id,title,station,subject,level,depth,type,choices: type==='match' ? choices.map(c=>c.split(' — ')[0]) : choices, ...(type==='match'?{matches:lookup(id).choices.map((c,i)=>({label:c.split(' — ')[1],code:String(i)})).sort((a,b)=>a.label.localeCompare(b.label,'nl'))}:{}),visual,canHint:!!hint&&lesson.hints}));
  return {status:remaining.length?'playing':'complete',lesson:lesson.title,endsAt:r.endsAt,deadlineAt:lesson.deadlineAt||null,serverNow:clock,
- done:done.length,total:assigned.length,points:r.points||0,cityVisits:normalizeCityVisits(r.cityVisits),letterpers:r.letterpers??null,waterlintChest:r.waterlintChest===true,parklus:parkProgress(r.parklus),questions:lesson.free?options:options.slice(0,1)};
+ done:done.length,total:assigned.length,points:r.points||0,cityVisits:normalizeCityVisits(r.cityVisits),letterpers:r.letterpers??null,waterlintChest:r.waterlintChest===true,parklus:parkProgress(r.parklus),como:normalizeComo(r.como),questions:lesson.free?options:options.slice(0,1)};
 }
 function overview(s,u,clock,{short=false}={}){
  const school=s.school?{id:s.school.id,name:s.school.name}:demoSchool;
@@ -363,7 +365,7 @@ export function schoolServer({db: demoDb=schoolStore(),clock=nowFloor,firebase=n
      assert(!r.startedAt,'Deze les is al gestart.');
      if(!l.deadlineAt)assert(Number.isInteger(body.minutes)&&body.minutes>=1&&body.minutes<=l.minutes,'De speeltijd mag niet langer zijn dan de les.');
      Object.assign(r,{pin:String(randomInt(100000,1000000)),approvalUntil:Math.min(l.deadlineAt||Infinity,time+5*60_000),attempts:0,minutes:l.deadlineAt?Math.ceil((l.deadlineAt-time)/60_000):body.minutes});
-    }else if(['unlock','answer','hint','factory-action','park-action'].includes(action)){
+    }else if(['unlock','answer','hint','factory-action','park-action','como-puzzle'].includes(action)){
      assert(u.role==='student','Alleen leerlingen kunnen spelen.',403);
      const r=[...s.requests].reverse().find(x=>x.studentId===u.id);
      const l=r&&s.lessons.find(l=>l.id===r.lessonId&&acceptsPlay(l,time));
@@ -374,6 +376,20 @@ export function schoolServer({db: demoDb=schoolStore(),clock=nowFloor,firebase=n
       Object.assign(r,{startedAt:time,endsAt:l.deadlineAt||time+r.minutes*60_000,minutes:l.deadlineAt?Math.ceil((l.deadlineAt-time)/60_000):r.minutes,pin:'',approvalUntil:0,pausedTotalMs:0,pausedAt:0,pausedRemainingMs:null,liveEvents:[]});
      }else{
       assert(!l.pausedAt&&r.startedAt&&r.endsAt>time,'De les staat stil, de speeltijd is voorbij of je bent nog niet gestart.',403);
+      if(action==='como-puzzle'){
+       const {id,choice}=body;
+       assert(id==='steiger'||id==='ruine','Onbekende Como-puzzel.');
+       assert(canDoComo(normalizeComo(r.como),id),'Deze puzzel is al opgelost of nog op slot.',409);
+       const puzzle=COMO_TASKS[id], earnedAmount=COMO_REWARDS[id];
+       assert(Number.isInteger(choice)&&choice>=0&&choice<puzzle.answers.length,'Kies een zichtbaar antwoord.');
+       const correct=choice===puzzle.correct;
+       pushLiveEvent(r,{at:time,kind:'answer',correct,subject:'Speurpuzzel',level:0,title:puzzle.title,pointsEarned:0});
+       if(!correct)return {correct:false,feedback:'Nog niet. Bekijk beide aanwijzingen en probeer het opnieuw.'};
+       r.como={...normalizeComo(r.como),[id]:true};
+       const earned=s.earned??={}, previous=earned[u.id]||0;
+       earned[u.id]=Math.min(1_000_000,previous+earnedAmount);
+       return {correct:true,earned:earned[u.id]-previous,play:statusOf(s,u,time)};
+      }
       if(action==='park-action'){
        const result=useParkAction(r.parklus,body.id,{school:true});
        assert(result,'Dit voorwerp is niet beschikbaar.',409);
@@ -392,6 +408,7 @@ export function schoolServer({db: demoDb=schoolStore(),clock=nowFloor,firebase=n
        assert(schoolPlaceLabel(place),'Onbekende opdrachtplek.');
        assert(place!==LETTERPERS_BOOK||r.letterpers==='open','Het archief is nog op slot.',409);
        assert(!cityPlaceWaiting(r.cityVisits,place),'Kom later terug voor een nieuwe vraag.',409);
+       if(place==='como-haven-vraag'||COMO_GATE_IDS.includes(place))assert(canDoComo(normalizeComo(r.como),place==='como-haven-vraag'?'boothuis':place),'Dit hek is al geopend of nog niet aan de beurt.',409);
       }
       const assigned=Array.isArray(r.questions)&&r.questions.length?r.questions:l.questions||[];
       const q=assigned.find(q=>q.id===body.id);
@@ -405,6 +422,7 @@ export function schoolServer({db: demoDb=schoolStore(),clock=nowFloor,firebase=n
       if(place){
        r.cityVisits=recordCityVisit(r.cityVisits,place);
        const park=recordParkSchoolQuestion(r.parklus,place);if(park.length)r.parklus=park;
+       if(place==='como-haven-vraag'||COMO_GATE_IDS.includes(place))r.como={...normalizeComo(r.como),[place==='como-haven-vraag'?'boothuis':place]:true};
        if(place===WATERLINT_CHEST.id)r.waterlintChest=true;
        if(place===LETTERPERS_PC&&!r.letterpers)r.letterpers='ready';
       }
@@ -414,7 +432,7 @@ export function schoolServer({db: demoDb=schoolStore(),clock=nowFloor,firebase=n
      }
     }else assert(false,'Deze actie bestaat niet.',404);
     return overview(s,u,time);
-   },{bank:!['unlock','answer','hint','factory-action','park-action'].includes(action)});
+   },{bank:!['unlock','answer','hint','factory-action','park-action','como-puzzle'].includes(action)});
    if(r.denied)return json(400,{error:r.denied});
    json(200,r.person?{...r,identityMode:firebase?'firebase':'demo'}:r);
   }catch(e){if(!e.status)console.warn(e.message);

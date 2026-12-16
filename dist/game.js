@@ -1,4 +1,7 @@
-import {parisHeight,atelierContains,PARIS_ATELIERS} from './paris-layout.js';
+import {CITY_PORTAL,mountPortalTravel,renderErfpoortFrame} from './erfpoort.js';
+import {COMO_ANCHORS,COMO_SURFACES,COMO_GATES,COMO_GATE_IDS,COMO_SHOPS,comoHeight,comoAllows,inComoDistrict} from './como-layout.js';
+import {COMO_TASKS,canDoComo,creditComo} from './como-quests.js';
+import {parisHeight,atelierContains,PARIS_ATELIERS,PARIS_EXTENT} from './paris-layout.js';
 import {PARKLUS_QUEST,parkProgress,parkCaption,parkVisible,useParkAction} from './parklus-quest.js';
 import {inWaterlintHome,atWaterlintThreshold} from './waterlint-homes.js';
 import {WATERLINT_CHEST,waterlintTargets,useWaterlintFind} from './waterlint-hunt.js';
@@ -31,7 +34,7 @@ import {showJoin,showTeacher,esc} from './teacher.js';
 import {screens,frameScreen} from './screen-view.js';
 import {fresh,answer,earn,theft,recover,unlock} from './rules.js';
 import {createActiveClock,mountMyCity,partCard,readRouteProgress,writeRouteProgress,clearRouteProgress,loadRouteSave,saveRouteGame,hasResumableProgress} from './ui/mijn-stad.js';
-import {shouldNudgeCityShop,streetShopNudge,canOpenDevPrototypes} from './route-guidance.js';
+import {shouldNudgeCityShop,streetShopNudge,canOpenDevPrototypes,shouldStartAtYard,shopAdvice,shopkeeperFor} from './route-guidance.js';
 import {connectGamepad,driveGamepadMenu,menuControls,menuStep} from './ui/gamepad.js';
 const $=id=>document.getElementById(id);
 const schoolMode=['127.0.0.1','localhost'].includes(location.hostname)&&new URLSearchParams(location.search).get('school')==='1';
@@ -118,7 +121,8 @@ const profiles=createLocalTestProfiles();
 const volatile=new Map();
 const storage=schoolMode?{getItem:k=>volatile.get(k)??null,setItem:(k,v)=>volatile.set(k,String(v)),removeItem:k=>volatile.delete(k)}:profiles.storage;
 const tabStorage=schoolMode?storage:profiles.sessionStorage;
-let wallet=schoolMode?restoreWerfState(null):restoreProfileWallet(profiles,{key:WERF_KEY,restore:restoreWerfState,grant:grantLocalTestDukaten,hostname:location.hostname});
+const testBudget=(state,host)=>canOpenDevPrototypes(location)&&grantLocalTestDukaten(state,host);
+let wallet=schoolMode?restoreWerfState(null):restoreProfileWallet(profiles,{key:WERF_KEY,restore:restoreWerfState,grant:testBudget,hostname:location.hostname});
 const cityStatus=()=>`${profiles.current?.name?profiles.current.name+' · ':''}${wallet.balance} dukaten · Mijn stad`;
 
 function persistWallet(rollback) {
@@ -131,7 +135,7 @@ function persistWallet(rollback) {
   }
 }
 
-if(!profiles.enabled){const beforeTestGrant=JSON.stringify(wallet);if(grantLocalTestDukaten(wallet,location.hostname))persistWallet(beforeTestGrant);}
+if(!profiles.enabled){const beforeTestGrant=JSON.stringify(wallet);if(testBudget(wallet,location.hostname))persistWallet(beforeTestGrant);}
 
 function claimCityReward() {
   try { wallet=restoreWerfState(JSON.parse(storage.getItem(WERF_KEY) || 'null')); } catch {}
@@ -166,7 +170,7 @@ const workshopDialog=$('werf-dialog');workshopDialog.classList.add('ss-shop-dial
 const stopPositions={pc:[-8.1,-5.15],wall:[-9.78,-7.10],bus:[3.43,-6.2]};
 const stationsText={pc:'Ga naar de pc in de bibliotheek',wall:'Zoek het wandscherm achter in de bibliotheek',bus:'Ga naar het bord bij de bushalte'};
 const shortStops={pc:'de bibliotheek-pc',bus:'de bushalte',wall:'het wandscherm'};
-const labels={wall:'Gebruik het wandscherm',bus:'Bekijk het haltebord',pc:'Ga zitten bij de pc',teacher:'Groet de leraar',gate:'Open de wijkpoort',stash:'Pak je sleutel terug',pole:'Scan de omgeving',werf:'Open De Steenwerf',districtSummary:'Bekijk je routeoverzicht'};
+const labels={wall:'Gebruik het wandscherm',bus:'Bekijk het haltebord',pc:'Ga zitten bij de pc',teacher:'Groet de leraar',gate:'Open de wijkpoort',stash:'Pak je sleutel terug',pole:'Scan de omgeving',werf:'Open De Bouwdoos',erfpoort:'Stap in de Erfpoort',districtSummary:'Bekijk je routeoverzicht'};
 function showToast(t,seconds=4.4){$('toast').textContent=t;toastUntil=now+seconds;}
 function scan(){radarUntil=now+4.6;}
 function sync(){
@@ -176,12 +180,27 @@ function sync(){
   $('score').textContent=schoolPlay.points;
   $('objective').textContent=schoolPlay.status==='complete'?'Les afgerond · Je kunt nog rondlopen':'Schoolles · Zoek een opdrachtplek in de stad';
  }
+ if(inComoDistrict(player.x,player.z))$('objective').textContent='Como · Ontdek de kade of volg het bergpad';
  w.stash.visible=state.stolen;w.canal.setPhoneAvailable(lesson===streetLesson&&!state.phoneHunt);
 }
+// Internal viewpoints keep the scene, shaders and HUD identical to normal play.
+const comoProof=localGateSetting?new URLSearchParams(location.search).get('como-controle'):null;
+const comoProofs={
+ kade:{x:1.75,z:56,yaw:3.02,pitch:.055},
+ dorp:{x:4.15,z:58.3,yaw:-.14,pitch:.17},
+ porta:{x:.5,z:14.3,yaw:3.08,pitch:.14},
+ berg:{x:33.88,z:53.80,yaw:-2.00,pitch:.12},
+ ruine:{x:35.10,z:77.95,yaw:-2.93,pitch:.24},
+ proefhaven:{x:-11.35,z:61.5,yaw:3.0,pitch:0},proefsteiger:{x:-12.50,z:66.60,yaw:3.0,pitch:0},
+ proefberg2:{x:28.2,z:59.61,yaw:1.9,pitch:0},proefberg3:{x:35.36,z:65.52,yaw:-1.9,pitch:0},
+ proefberg4:{x:29.08,z:71.43,yaw:1.9,pitch:0},proefhof:{x:37,z:86.05,yaw:3.14,pitch:0}
+};
 function start(l=streetLesson){
  cityClock.activity();lesson=l;questions=l.questions;completed.clear();const routeSave=loadRouteSave(storage,lesson);for(const id of routeSave.completed)completed.add(id);shopNudgePending=shouldNudgeCityShop({streetRoute:l===streetLesson,rewardDone:wallet.cityRewardDone,completedCount:completed.size});hintsSeen.clear();
  $('routeTag').textContent=l===streetLesson?'01 / DE BIBLIOTHEEKSTRAAT':'GROEP '+l.group+' · CA. '+l.minutes+' MIN';
- openAddresses.clear();openWaterlintHomes.clear();temporaryGateOpen=false;state=routeSave.game?Object.assign(fresh(),routeSave.game):fresh();if(!routeSave.game)state.step=completed.size;if(!routeSave.game&&state.step===questions.length)earn(state,questions.length);if(routeSave.legacy)state.scoreKnown=false;bonus=routeSave.game?routeSave.bonus||0:0;restoreCityPosition(routeSave);if(routeSave.legacy)saveLessonState();input.clear();currentDistrict='bibliotheekstraat';sync();change('play');scan();
+ openAddresses.clear();openWaterlintHomes.clear();temporaryGateOpen=false;state=routeSave.game?Object.assign(fresh(),routeSave.game):fresh();if(!routeSave.game)state.step=completed.size;if(!routeSave.game&&state.step===questions.length)earn(state,questions.length);if(routeSave.legacy)state.scoreKnown=false;bonus=routeSave.game?routeSave.bonus||0:0;restoreCityPosition(routeSave);if(routeSave.legacy)saveLessonState();input.clear();currentDistrict='bibliotheekstraat';
+ if(comoProof&&Object.hasOwn(comoProofs,comoProof)&&!schoolMode)Object.assign(player,comoProofs[comoProof]);
+ sync();change('play');scan();
  if(cityPosition)gameplay(0,false);
  if(!cityPosition||state.phoneHunt===1)showToast(lesson===streetLesson&&state.phoneHunt===1?PHONE_HUNT.clue:nextText()+'.',state.phoneHunt===1?12:4.4);
 }
@@ -219,6 +238,7 @@ function change(m){
  if(mode==='school-task'&&m!=='school-task')$('school-task-frame')?.remove();
  mode=m;input.clear();dragging=null;
  const panel=$('panel');
+ panel.dataset.mode=m;
  panel.classList.toggle('screen-mode',m==='pc');panel.classList.remove('screen-compact');
  if(m==='pc'){panel.dataset.station=activeStation;fitScreen();}
  else delete panel.dataset.station;
@@ -241,7 +261,7 @@ const patrols=[
  ...w.residents.filter(r=>!r.seated).map(r=>({node:r.node,course:makePatrol(r.path,r.speed),resident:r}))
 ];
 const residentsById=new Map(w.residents.map(r=>['bewoner:'+r.id,r]));
-const getResident=id=>residentsById.get(id)??(typeof id==='string'&&id.startsWith('bewoner:')?w.canal.residents().find(r=>'bewoner:'+r.id===id):null);
+const getResident=id=>residentsById.get(id)??w.como.people.find(r=>r.id===id)??(typeof id==='string'&&id.startsWith('bewoner:')?w.canal.residents().find(r=>'bewoner:'+r.id===id):null);
 function npcFixedOverlap(x,z){
  return w.walls.some(b=>boxAtNPC(x,z,b))||w.roundObstacles.some(o=>isRoundObstacle(x,z,o,.26));
 }
@@ -436,15 +456,72 @@ async function interactSchoolPark(object){
  }catch{showToast('De schoolserver is niet bereikbaar. Probeer opnieuw.');}
  finally{schoolParkBusy=false;}
 }
-const parisShopById=id=>typeof id==='string'&&id.startsWith('steenwerf-')?w.canal.parisShops().find(shop=>shop.id===id):null;
+const branches=()=>[w.tramBranch,...w.canal.shops()].filter(Boolean);
+const branchById=id=>branches().find(shop=>shop.id===id);
+const comoProgress=()=>schoolMode?schoolPlay?.como??{}:wallet.como??{};
+const comoShop=w.como.comoBranch;
+const comoSpots=[
+ ['boothuis',-11.35,61.92],
+ ['steiger',-12.5,66.55],
+ ...COMO_GATES.map(g=>[g.id,g.x-g.dx*.6,g.z-g.dz*.6]),
+ ['ruine',37,86.05]
+];
+function openComoTask(id){
+ const progress=comoProgress();
+ if(!canDoComo(progress,id)){showToast(progress[id]?'Deze opdracht is af.':'Dit stuk is nog op slot.');return;}
+ if(schoolMode){
+  if(id!=='ruine'&&id!=='steiger'){schoolTask(id==='boothuis'?'como-haven-vraag':id);return;}
+ }
+ const source=lesson===streetLesson||['ruine','steiger'].includes(id)?COMO_TASKS[id]:
+  lesson.questions[(['boothuis',...COMO_GATE_IDS].indexOf(id)+lesson.questions.length)%lesson.questions.length];
+ if(!source?.answers?.length){showToast('Er staat geen vraag klaar voor deze plek.');return;}
+ change('puzzle');
+ const title=COMO_TASKS[id].subject==='Speurpuzzel'?'Bekijk de aanwijzingen':id==='boothuis'?'Havenbord':'Monte del Campanile · Bocht '+(COMO_GATE_IDS.indexOf(id)+1);
+ $('card').innerHTML=screenHeader('Como',title)+'<div class="screen-content"><h2>'+esc(source.title)+'</h2><div class="answers">'+source.answers.map((a,i)=>'<button data-como="'+i+'">'+esc(a)+'</button>').join('')+'</div><p role="status" id="como-feedback"></p><button id="como-back">Ga terug</button></div>';
+ $('leave').onclick=closePrompt;$('como-back').onclick=closePrompt;
+ let pending=false;
+ $('card').querySelectorAll('[data-como]').forEach((el,i)=>el.onclick=async()=>{
+  if(pending)return;
+  if(schoolMode){
+   pending=true;
+   try{
+    const response=await fetch('/school/api/como-puzzle',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,choice:i})});
+    const result=await response.json();
+    if(mode!=='puzzle'||!el.isConnected)return;
+    if(!response.ok){$('como-feedback').textContent=result.error||'De opdracht is nu niet beschikbaar.';return;}
+    if(!result.correct){$('como-feedback').textContent=result.feedback;el.disabled=true;return;}
+    schoolPlay=result.play;closePrompt();sync();scan();
+    showToast('Puzzel opgelost! +'+result.earned+' dukaten.');
+   }catch{if(mode==='puzzle'&&el.isConnected)$('como-feedback').textContent='De schoolserver is niet bereikbaar. Probeer opnieuw.';}
+   finally{pending=false;}
+   return;
+  }
+  if(i!==source.correct){$('como-feedback').textContent='Niet goed. Het hek blijft dicht. Probeer het nog een keer.';el.disabled=true;return;}
+  try{wallet=restoreWerfState(JSON.parse(storage.getItem(WERF_KEY)||'null'));}catch{}
+  const before=JSON.stringify(wallet);
+  if(!canDoComo(wallet.como??{},id)){closePrompt();return;}
+  const earned=creditComo(wallet,id);
+  if(!persistWallet(before)){$('como-feedback').textContent='Opslaan lukt niet. Probeer opnieuw.';return;}
+  cityEntry.textContent=cityStatus();closePrompt();sync();scan();
+  const result=id===COMO_GATE_IDS.at(-1)?'Ruïnesleutel verdiend!':id==='boothuis'?'Boothuissleutel verdiend!':id==='ruine'||id==='steiger'?'Puzzel opgelost!':'Het berghek gaat open!';
+  showToast(result+(earned?' +'+earned+' dukaten.':''));
+ });
+ $('card').querySelector('[data-como]')?.focus();
+}
 function target(){
  const local=pickAddress(player.x,player.z,lesson===streetLesson,state);
  if(local)return local;
  const zones=[['pc',...stopPositions.pc,1.58],['wall',...stopPositions.wall,1.26],['bus',...stopPositions.bus,1.55],['teacher',-10,-2.75,1.55],['gate',0,-18.05,3],['pole',RADAR_POST.x,RADAR_POST.z,1.4],['werf',SHOP_APPROACH.x,SHOP_APPROACH.z,1.65]];
+ if(!schoolMode)zones.push(['erfpoort',CITY_PORTAL.x,CITY_PORTAL.z,1.10]);
+ if(inComoDistrict(player.x,player.z)){
+  for(const r of w.como.people)zones.push([r.id,r.node.position.x,r.node.position.z,1.42]);
+  for(const [id,x,z] of comoSpots) if(!comoProgress()[id])zones.push([id,x,z,id==='boothuis'?1.5:1.55]);
+  for(const shop of COMO_SHOPS)if((shop.id!==comoShop.id||!schoolMode)&&(player.x-shop.doorX)*shop.inward>.64)zones.push([shop.id,shop.counterX,shop.z,1.21]);
+ }
  for(const [id,r] of residentsById)if(r.node.visible&&(r.id!=='sam'||gatePassable()))zones.push([id,r.node.position.x,r.node.position.z,r.seated?1.64:1.48]);
  for(const r of w.canal.residents())zones.push(['bewoner:'+r.id,r.node.position.x,r.node.position.z,1.64]);
  if(lesson===streetLesson){
-  if(!schoolMode)for(const s of w.canal.parisShops())zones.push([s.id,s.x,s.z,1.22]);
+  if(!schoolMode)for(const s of branches())zones.push([s.id,s.x,s.z,1.22]);
   for(const o of parkObjects())zones.push([o.id,o.x,o.z,o.kind==='gate'?1.56:1.04]);
   for(const h of w.canal.waterlintHomes())zones.push([h.door.id,h.door.x,h.door.z,.90]);
   for(const o of waterlintObjects())zones.push([o.id,o.x,o.z,1.02]);
@@ -482,7 +559,11 @@ async function schoolFactoryAction(id){
 function use(){
  if(mode!=='play')return;
  const selected=target();
- const branch=!schoolMode&&parisShopById(selected);
+ if(selected===comoShop.id){openWorkshop(comoShop);return;}
+ if(selected==='como-alimentari'){parkCard('Alimentari','Op de toonbank staan olijfolie en citroenen uit de streek. Loop voor het uitzicht op het meer naar Piazza Cavour.');return;}
+ if(selected==='como-libreria'){parkCard('Libreria','Een oud reisboek vertelt over het slingerpad naar Monte del Campanile. De route begint achter De Bouwdoos.');return;}
+ if(typeof selected==='string'&&Object.hasOwn(COMO_TASKS,selected)){openComoTask(selected);return;}
+ const branch=!schoolMode&&branchById(selected);
  if(branch){openWorkshop(branch);return;}
  const trail=getParkObject(selected);
  if(trail){if(schoolMode)void interactSchoolPark(trail);else interactPark(trail);return;}
@@ -579,6 +660,8 @@ function use(){
  case 'stash':if(recover(state)){saveLessonState();sync();showToast('Sleutel terug! Ga naar de wijkpoort.');}break;
  case 'pole':scan();break;
  case 'districtSummary':finish();break;
+ case 'erfpoort':
+  travelToYard($('werf-to-yard').href);break;
  case 'werf':
   openWorkshop();
   break;
@@ -644,7 +727,7 @@ function prompt(){
    const reward = claimCityReward();
    if (reward === 'earned') shopNudgePending = true;
 const money = reward === 'earned'
-  ? ` Eenmalige stadsbeloning: +${CITY_QUEST_REWARD} dukaten. Je kunt nu bij De Steenwerf iets kopen.`
+  ? ` Eenmalige stadsbeloning: +${CITY_QUEST_REWARD} dukaten. Je kunt nu bij De Bouwdoos iets kopen.`
   : reward === 'already'
     ? ' De eenmalige stadsbeloning was al ontvangen.'
     : reward === 'storage-error'
@@ -694,11 +777,18 @@ function titleScreen(){
  }
 
  if(devMenu)devMenu.hidden=!canOpenDevPrototypes(location);
+ const startsAtYard=(resume)=>shouldStartAtYard({wallet,resume,skip:Boolean(comoProof)||canOpenDevPrototypes(location)});
  const updateStart=()=>{
   const saved=(!profiles.enabled||profiles.current)?loadRouteSave(storage,streetLesson):null;
   const resume=hasResumableProgress(saved);
+  const yardFirst=startsAtYard(resume);
   startButton.textContent=resume?'Ga verder':'Spelen';
-  $('start-context').textContent=resume?'Je hervat je bewaarde voortgang in de stad.':'Je begint in de Bibliotheekstraat.';
+  $('start-context').textContent=resume?'Je hervat je bewaarde voortgang in de stad.':yardFirst?'Je begint op je eigen erf.':'Je begint in de Bibliotheekstraat.';
+  $('card').querySelector('.welcome-copy').textContent=yardFirst
+   ?'Bouw iets op je eigen plek. Daarna verken je de stad en verdien je dukaten voor jouw volgende idee.'
+   :'Ontdek de Bibliotheekstraat. Vind aanwijzingen, los opdrachten op en open de wijkpoort.';
+  $('card').querySelector('.mission-card strong').textContent=yardFirst?'Kies je eigen poort':'Ga naar de pc in de bibliotheek';
+  $('card').querySelector('.mission-card small').textContent=yardFirst?'Je eerste bouwpakket staat klaar.':'Los daar je eerste opdracht op.';
   startButton.disabled=profiles.enabled&&!profiles.current;
  };
  if(profiles.enabled){
@@ -706,7 +796,7 @@ function titleScreen(){
   section.innerHTML='<strong>Lokale testspeler</strong><p>Alleen fictieve testnamen. Geen account of wachtwoord.</p><div class="test-login-buttons"><button type="button" data-name="Pim">Pim</button><button type="button" data-name="Noor">Noor</button></div><form><label>Andere testnaam <input maxlength="24" autocomplete="off"></label><button type="submit">Kies naam</button></form><p class="test-profile-current" role="status"></p></section>';
   const card=$('card');card.querySelector('.mission-card').before(section);
   const update=()=>{const current=profiles.current;section.querySelector('.test-profile-current').textContent=current?`Actieve testspeler: ${current.name}`:'Kies een testspeler om te beginnen.';updateStart();};
-  const choose=name=>{if(!profiles.selectName(name)){section.querySelector('.test-profile-current').textContent='Gebruik 1–24 letters, cijfers, spaties, streepjes of _. ';return;}wallet=restoreProfileWallet(profiles,{key:WERF_KEY,restore:restoreWerfState,grant:grantLocalTestDukaten,hostname:location.hostname});cityEntry.textContent=cityStatus();update();if(location.hash.startsWith('#les='))openHash();};
+  const choose=name=>{if(!profiles.selectName(name)){section.querySelector('.test-profile-current').textContent='Gebruik 1–24 letters, cijfers, spaties, streepjes of _. ';return;}wallet=restoreProfileWallet(profiles,{key:WERF_KEY,restore:restoreWerfState,grant:testBudget,hostname:location.hostname});cityEntry.textContent=cityStatus();update();if(location.hash.startsWith('#les='))openHash();};
   section.querySelectorAll('[data-name]').forEach(b=>b.onclick=()=>choose(b.dataset.name));
   section.querySelector('form').onsubmit=e=>{e.preventDefault();choose(section.querySelector('input').value);};
   const farm=document.createElement('button');farm.type='button';farm.textContent='Open Boerderijproef';section.querySelector('.test-login-buttons').append(farm);
@@ -717,10 +807,15 @@ function titleScreen(){
     farm.disabled=false;section.querySelector('.test-profile-current').textContent='De boerderij kon niet worden geopend: '+error.message;
    }
   };
-  if(profiles.hasLegacyData()){const old=document.createElement('details');old.className='legacy-profile';old.innerHTML='<summary>Oude lokale voortgang</summary><button type="button">Open deze voortgang</button>';old.querySelector('button').onclick=()=>{profiles.selectLegacy();wallet=restoreProfileWallet(profiles,{key:WERF_KEY,restore:restoreWerfState,grant:grantLocalTestDukaten,hostname:location.hostname});cityEntry.textContent=cityStatus();update();};section.append(old);}
+  if(profiles.hasLegacyData()){const old=document.createElement('details');old.className='legacy-profile';old.innerHTML='<summary>Oude lokale voortgang</summary><button type="button">Open deze voortgang</button>';old.querySelector('button').onclick=()=>{profiles.selectLegacy();wallet=restoreProfileWallet(profiles,{key:WERF_KEY,restore:restoreWerfState,grant:testBudget,hostname:location.hostname});cityEntry.textContent=cityStatus();update();};section.append(old);}
   update();
  } else updateStart();
- $('start').onclick=()=>start();$('teacherMode').onclick=()=>{change('teacher');showTeacher($('card'),start,titleScreen);};$('joinMode').onclick=()=>{change('join');showJoin($('card'),start,titleScreen);};
+ $('start').onclick=()=>{
+  if(startsAtYard(hasResumableProgress(loadRouteSave(storage,streetLesson)))){
+   location.href='./steenwerf.html?from=city&eerste=1';return;
+  }
+  start();
+ };$('teacherMode').onclick=()=>{change('teacher');showTeacher($('card'),start,titleScreen);};$('joinMode').onclick=()=>{change('join');showJoin($('card'),start,titleScreen);};
 }
 const openHash=()=>{if(location.hash==='#spelers'){titleScreen();return;}if(location.hash.startsWith('#les=')&&(!profiles.enabled||profiles.current)){change('join');showJoin($('card'),start,titleScreen);}};
 titleScreen();if(!schoolMode){openHash();addEventListener('hashchange',openHash);}else{void updateSchool();setInterval(()=>void updateSchool(),2200);setInterval(tickSchoolTime,250);}
@@ -750,8 +845,15 @@ function purchaseCityPart(part) {
   const control=document.querySelector(`[data-shop-part="${part.id}"] button:not([disabled])`);
   if(control)control.focus({preventScroll:true});else $('werf-to-yard').focus({preventScroll:true});
 }
+let openShopBranch=null;
 function openWorkshop(branch) {
-  $('werf-title').textContent=branch?'De Steenwerf · '+branch.name:'Welkom bij De Steenwerf';
+  openShopBranch=branch??null;
+  const guide=schoolMode?null:shopkeeperFor(branch?.id??'werf');
+  $('werf-title').textContent=branch?'De Bouwdoos · '+branch.name:'De Bouwdoos';
+  $('shopkeeper').hidden=!guide;
+  $('shopkeeper-name').textContent=guide?.name??'';
+  $('shopkeeper-answer').textContent=guide?.greeting??'';
+  if(guide){if(branch)branch.object?.greet();else w.vendor?.userData.actor.greet();}
   try { wallet=restoreWerfState(JSON.parse(storage.getItem(WERF_KEY) || 'null')); } catch {}
   refreshWorkshop();
   cityClock.setMenuOpen(true);
@@ -776,9 +878,23 @@ function saveCityReturn() {
     return false;
   }
 }
+let activeTravelPortal=null;
+let vendorWelcomed=false;
+const travelToYard=mountPortalTravel({save:saveCityReturn,heading:'Op weg naar Mijn erf',onStart:()=>{
+  const portal=workshopDialog.open&&openShopBranch?openShopBranch.object?.portal:w.erfpoort;
+  activeTravelPortal=portal?.userData.activate()?portal:null;
+  return Boolean(activeTravelPortal);
+}});
 $('werf-to-yard').addEventListener('click', e => {
-  if (!saveCityReturn()) e.preventDefault();
+  e.preventDefault();
+  if(!travelToYard(e.currentTarget.href))$('werf-task').textContent='Je vertrekplek kon niet worden bewaard. Probeer het opnieuw.';
 });
+for(const button of $('shopkeeper').querySelectorAll('[data-shop-help]')){
+  button.addEventListener('click',()=>{
+    if(openShopBranch)openShopBranch.object?.greet();else w.vendor?.userData.actor.greet();
+    $('shopkeeper-answer').textContent=shopAdvice(button.dataset.shopHelp,wallet,{canBuy:cityShopUnlocked(wallet,location.hostname)}).text;
+  });
+}
 $('scan').onclick=scan;$('pause').onclick=pause;$('use').onclick=use;
 const controls=['w','a','s','d','arrowleft','arrowright','arrowup','arrowdown','e','r','i','m','escape'];
 const cityPad=connectGamepad(source=>{if(source==='gamepad'){input.clear();dragging=null;}});
@@ -860,8 +976,13 @@ surface.addEventListener('pointerdown',e=>{cityClock.activity();if(mode!=='play'
 surface.addEventListener('pointermove',e=>{if(mode!=='play'||!dragging)return;player.yaw-=(e.clientX-dragging.x)*.006;player.pitch=Math.max(-.55,Math.min(.55,player.pitch-(e.clientY-dragging.y)*.004));dragging={x:e.clientX,y:e.clientY};});
 for(const type of ['pointerup','pointercancel','lostpointercapture'])surface.addEventListener(type,()=>dragging=null);
 function canWalk(x,z,gate=gatePassable(),liveDoors=true){
- if(!cityAllowsPoint(x,z,gate)){if(!w.canal.allows(x,z,gate,factoryProgress(),liveDoors?openWaterlintHomes:undefined))return false;}
- if(x<w.canal.entryX&&!w.canal.allows(x,z,gate,factoryProgress(),liveDoors?openWaterlintHomes:undefined))return false;
+ const isComo=inComoDistrict(x,z);
+ if(isComo){if(!comoAllows(x,z,comoProgress()))return false;}
+ else {
+  const allowsCanal=()=>w.canal.allows(x,z,gate,factoryProgress(),liveDoors?openWaterlintHomes:undefined);
+  if(!cityAllowsPoint(x,z,gate)){if(!allowsCanal())return false;}
+  else if(x<w.canal.entryX&&!allowsCanal())return false;
+ }
  if(CITY_ADDRESSES.some(a=>doorBlocks(a.door,x,z,liveDoors&&openAddresses.has(a.id))))return false;
  return !w.walls.some(b=>Math.abs(x-b.x)<b.a/2+.24&&Math.abs(z-b.z)<b.c/2+.24) &&
    !w.roundObstacles.some(obstacle=>isRoundObstacle(x,z,obstacle));
@@ -878,7 +999,7 @@ function gameplay(dt,live=true,pad=null){
  const x=player.x+(-Math.sin(player.yaw)*f+Math.cos(player.yaw)*t)*speed;
  const z=player.z+(-Math.cos(player.yaw)*f-Math.sin(player.yaw)*t)*speed;
  if(canWalk(x,player.z))player.x=x;if(canWalk(player.x,z))player.z=z;
- player.y=spawn.y+parisHeight(player.x,player.z);
+ player.y=spawn.y+(inComoDistrict(player.x,player.z)?comoHeight(player.x,player.z):parisHeight(player.x,player.z));
  if(live&&!state.hit&&dist(w.thief.position.x,w.thief.position.z)<1.65&&npcClearSegment(w.thief.position,player,(x,z)=>canWalk(x,z))){
   const result=theft(state);saveLessonState();sync();scan();showToast(result==='key'?'Sleutel gestolen! Je kunt hem terugpakken bij het bankje.':'Zakkenroller! Je verliest maximaal 10 B-punten.');
  }
@@ -897,13 +1018,14 @@ function gameplay(dt,live=true,pad=null){
  if(lesson!==streetLesson)w.canal.alleyTargets(state,false);
  if(live)rememberCityPosition();
  const q=w.canal.quarterAt(player.x,player.z);
- const district=q?'hof:'+q.name:player.x<w.canal.entryX?'lindengracht':cityDistrict(player.z);
+ const district=inComoDistrict(player.x,player.z)?'como':q?'hof:'+q.name:player.x<w.canal.entryX?'lindengracht':cityDistrict(player.z);
  const stroken=w.canal.loaded().join(',');if($('world').dataset.wijkstroken!==stroken)$('world').dataset.wijkstroken=stroken;
  if(district!==currentDistrict){
   currentDistrict=district;
-  $('routeTag').textContent=q?'03 / '+q.name.toUpperCase():district==='lindengracht'?'03 / LINDENGRACHT':district==='tramremise'?'02 / TRAMREMISE':lesson===streetLesson?'01 / DE BIBLIOTHEEKSTRAAT':'GROEP '+lesson.group+' · CA. '+lesson.minutes+' MIN';
+  $('routeTag').textContent=q?'03 / '+q.name.toUpperCase():district==='lindengracht'?'03 / LINDENGRACHT':district==='tramremise'?'02 / TRAMREMISE':district==='como'?'COMO · ITALIA':lesson===streetLesson?'01 / DE BIBLIOTHEEKSTRAAT':'GROEP '+lesson.group+' · CA. '+lesson.minutes+' MIN';
   sync();scan();
   if(district==='lindengracht')showToast('Lindengracht · Steek over via de brug en volg de kade.');
+  if(district==='como')showToast('Como · Van Porta Torre naar de kade, of volg het bergpad.');
   if(district==='tramremise')showToast('Welkom bij de Tramremise. Je kunt via dezelfde poort terug.');
  }
  w.canal.syncFactories(factoryProgress());
@@ -912,7 +1034,11 @@ function gameplay(dt,live=true,pad=null){
  w.canal.syncHomeDoors(openWaterlintHomes);
  const k=target(), button=$('use');
  let caption=k?labels[k]:null, routeHint=false;
- if(!schoolMode&&parisShopById(k))caption='Open De Steenwerf';
+ if(k===comoShop.id)caption='Open De Bouwdoos · Como';
+ if(k==='como-alimentari'||k==='como-libreria')caption='Bekijk de toonbank';
+ if(typeof k==='string'&&Object.hasOwn(COMO_TASKS,k))caption=k==='boothuis'?'Lees het havenbord':k==='ruine'?'Los de ruïnepuzzel op':k==='steiger'?'Kies een aanlegplek':'Beantwoord de vraag bij berghek '+(COMO_GATE_IDS.indexOf(k)+1);
+
+ if(!schoolMode&&branchById(k))caption='Open De Bouwdoos';
  const parkObject=getParkObject(k);if(parkObject)caption=parkCaption(parkObject,factoryProgress()?.parklus);
  const home=getWaterlintHomeDoor(k);
  if(home)caption=(openWaterlintHomes.has(home.id)?'Sluit ':'Open ')+home.name;
@@ -950,7 +1076,7 @@ function map(){
  const on=mode==='play'&&now<radarUntil;$('radar').hidden=!on;if(!on)return;
  const scale=7.6;g.clearRect(0,0,228,228);g.save();g.beginPath();g.arc(114,114,111,0,Math.PI*2);g.clip();g.fillStyle='#182a30';g.fillRect(0,0,228,228);
  g.translate(114,114);g.rotate(player.yaw);g.scale(scale,scale);g.translate(-player.x,-player.z);
- for(const {kind,color,points} of [...CITY_MAP_SURFACES,...w.canal.surfaces()]){
+ for(const {kind,color,points} of [...CITY_MAP_SURFACES,...COMO_SURFACES,...w.canal.surfaces()]){
   if(kind==='rail'||kind==='klinker'||kind==='band'||kind==='markering'||(kind==='plaza'&&points[2][0]-points[0][0]<1))continue;
   g.fillStyle=color;g.beginPath();g.moveTo(...points[0]);
   for(const p of points.slice(1))g.lineTo(...p);
@@ -1042,15 +1168,31 @@ function frame(ms){
  handleCityPad(rawPad);
  updatePadHints();
  cityClock.setPlaying(mode==='play');
+ if(mode==='play'){
+  if(w.vendor){
+   const distance=dist(w.vendor.position.x,w.vendor.position.z);
+   if(distance>5)vendorWelcomed=false;
+   if(distance<3.12&&!vendorWelcomed&&w.vendor.userData.actor.motion!=='fallback'){
+    vendorWelcomed=true;w.vendor.userData.actor.greet();
+   }
+   w.vendor.userData.actor.update(dt,{distance});
+  }
+  w.tramBranch?.object.update(dt,dist(w.tramBranch.x,w.tramBranch.z));
+  comoShop.object?.update(dt,dist(comoShop.x,comoShop.z));
+ }
  if(mode==='play'&&!$('werf-dialog').open&&!cityPanel.isOpen&&!worldMapDialog.open){
   moveCityPeople(dt);
   const p=w.thief.position;
   w.teacher.userData.actor.update(dt,{distance:dist(w.teacher.position.x,w.teacher.position.z)});
   w.warning.position.set(p.x,p.y+.03,p.z);w.warning.visible=!state.hit;
-  gameplay(dt,true,pad);w.canal.animateNature(player.x,player.z,now);
+  gameplay(dt,true,pad);w.canal.animateNature(player.x,player.z,now,player.yaw);
   if(toastUntil&&now>toastUntil){$('toast').textContent='';toastUntil=0;}
  }
- if(['title','teacher','join'].includes(mode)){w.camera.position.set(-1.6,2.3,7.3);w.camera.lookAt(-1.9,1.65,-9);}
+ const travelling=document.querySelector('.portal-trip[open]');
+ if(travelling&&activeTravelPortal){
+  const {x,y,z}=activeTravelPortal.position,a=activeTravelPortal.rotation.y;w.camera.position.set(x+Math.sin(a)*4.1+Math.cos(a)*.33,y+1.53,z+Math.cos(a)*4.1-Math.sin(a)*.33);w.camera.lookAt(x,y+1.18,z);
+  renderErfpoortFrame(w.renderer,w.camera,activeTravelPortal);requestAnimationFrame(frame);return;
+ }else if(['title','teacher','join'].includes(mode)){w.camera.position.set(-1.6,2.3,7.3);w.camera.lookAt(-1.9,1.65,-9);}
  else if(mode==='pc'){const s=screens[activeStation], f=screenFrame??fitScreen();w.camera.position.set(s.x,s.y,s.z+f.distance);w.camera.lookAt(s.x,s.y,s.z);}
  else{w.camera.position.set(player.x,player.y,player.z);w.camera.rotation.order='YXZ';w.camera.rotation.set(player.pitch,player.yaw,0);}
  for(const [id,leaf] of Object.entries(w.addressLeaves)){
@@ -1058,8 +1200,10 @@ function frame(ms){
  }
  const gy=gatePassable()?3.8:0;w.gate.position.y+=(gy-w.gate.position.y)*Math.min(1,dt*5);
  if(now-lastHUD>.055){map();lastHUD=now;}
- w.horizon(w.camera.position.x);
- w.renderer.render(w.scene,w.camera);requestAnimationFrame(frame);
+ const inComo=inComoDistrict(player.x,player.z);
+ w.horizon(w.camera.position.x,inComo);w.focusShadows(player.x,player.z,inComo||currentDistrict==='hof:Waterlint'||currentDistrict==='hof:Parklus'||currentDistrict==='lindengracht'||(player.x>=PARIS_EXTENT.west&&player.x<=PARIS_EXTENT.east&&player.z>=PARIS_EXTENT.north&&player.z<=PARIS_EXTENT.south));w.scene.fog.near=inComo?35:29;w.scene.fog.far=inComo?180:80;
+ if(inComo)w.como.update(comoProgress(),dt,now,player,(x,z)=>canWalk(x,z));
+ if(!travelling||activeTravelPortal)w.renderer.render(w.scene,w.camera);requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 
@@ -1067,6 +1211,9 @@ function resumeFromYard() {
   if (new URLSearchParams(location.search).get('return') !== 'werf') return;
   try {
     const saved = JSON.parse(tabStorage.getItem(RETURN_KEY) || 'null');
+    if (new URLSearchParams(location.search).get('eerste')==='1'&&!schoolMode&&(!profiles.enabled||profiles.current)) {
+      start();return;
+    }
     if (!saved?.player || !saved?.state) return;
 
     try { wallet=restoreWerfState(JSON.parse(storage.getItem(WERF_KEY)||'null')); } catch {}
@@ -1099,7 +1246,7 @@ function resumeFromYard() {
     now = performance.now() / 1000;
     change('play');
     scan();
-    showToast('Terug bij De Steenwerf. Je staat weer op dezelfde plek in de stad.');
+    showToast('Je bent terug bij je vertrekpunt. Je staat weer op dezelfde plek in de stad.');
     tabStorage.removeItem(RETURN_KEY);
   } catch {}
 }

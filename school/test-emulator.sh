@@ -14,6 +14,6 @@ SLEUTELSTAD_RUN_FIRESTORE=1 node --test school/*.test.mjs
 if [[ -n "${CHROMIUM_PATH:-}" ]]; then
  node school/server.mjs & server=$!
  for i in {1..50}; do if curl -fsS http://127.0.0.1:18770/school/ > /dev/null 2>&1; then break; fi; sleep .1; done
- python tooling/verify-vlieger.py "$CHROMIUM_PATH" "${SLEUTELSTAD_SCREEN_DIR:-$tmp}"
  python tooling/verify-math-lesson.py "$CHROMIUM_PATH" "${SLEUTELSTAD_SCREEN_DIR:-$tmp}"
+ python tooling/verify-vlieger.py "$CHROMIUM_PATH" "${SLEUTELSTAD_SCREEN_DIR:-$tmp}"
 fi

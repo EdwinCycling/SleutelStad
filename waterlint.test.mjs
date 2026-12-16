@@ -88,3 +88,12 @@ test('two house interiors have a real threshold, collision and a school-compatib
   for(const f of h.furniture)assert.ok(homeBlocks(h,f.x,f.z,true));
  }
 });
+
+test('Waterlint stays reachable east of x=-26 without taking over Como’s entrance',async()=>{
+ const {inComoDistrict,COMO_CITY_PATHS}=await import('./dist/como-layout.js');
+ const w=canalChunk(0).waterlint;
+ for(const [x,z] of w.roads.flatMap(r=>r.points))assert.equal(inComoDistrict(x,z),false,[x,z]);
+ for(const h of w.homes)assert.equal(inComoDistrict(h.door.x,h.door.z),false,h.id);
+ for(const [x,z] of COMO_CITY_PATHS.flatMap(p=>p.points).filter(p=>p[1]>12))assert.ok(inComoDistrict(x,z),[x,z]);
+ assert.ok(inComoDistrict(0,12.01));
+});

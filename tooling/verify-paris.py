@@ -122,11 +122,11 @@ with sync_playwright() as pw:
   bought=None
   for i,shop in enumerate(shops):
    checkpoint(shop['x'],shop['z'],0,.02)
-   expect(page.locator('#use')).to_contain_text('Open De Steenwerf')
+   expect(page.locator('#use')).to_contain_text('Open De Bouwdoos')
    if i==0:
-    shot('Parijs-Steenwerf-filiaal.png')
+    shot('Parijs-Bouwdoos-filiaal.png')
    page.keyboard.press('e')
-   dialog=page.get_by_role('dialog',name='De Steenwerf · '+shop['name'])
+   dialog=page.get_by_role('dialog',name='De Bouwdoos · '+shop['name'])
    expect(dialog).to_be_visible()
    balance=dialog.locator('#werf-balance')
    if i==0:

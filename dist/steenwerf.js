@@ -1,4 +1,7 @@
-import {yardZones,expandYard,zoneAt,zoneSnap,yardContains} from './steenwerf-zones.js';
+import {YARD_PORTAL,mountErfpoort,mountPortalTravel,renderErfpoortFrame} from './erfpoort.js';
+import {printWorkshopMachine} from './factory-machine-model.js';
+import {entryGate,entryGateWalkShapes,mountEntryGatePicker} from './steenwerf-poort.js';
+import {yardZones,expandYard,expandLargeYard,zoneAt,zoneSnap,yardContains} from './steenwerf-zones.js';
 import {attachYardExtension} from './steenwerf-erfuitbreiding.js';
 import {mountFarmLandscape,makeYardFountain,makeFarmFlag} from './steenwerf-erfleven.js';
 import {yardDoorInReach,yardMotionAllowed,yardSeatPose} from './steenwerf-interactie.js';
@@ -15,8 +18,8 @@ import { decorateInteriorWall } from './steenwerf-wall-visual.js';
 import { canOpenDevPrototypes } from './route-guidance.js';
 import { catalog } from './catalogus-data.js';
 import {
-  PARTS, CELL, GRID_LIMIT, BUILD_ZONE_HALF, placementLimit, PARCEL, KORENBLOEM_ASSETS, STORAGE_KEY, HOME_LAYOUT, ROOM_ROOF, hasRoomRoofSupports,
-  initialState, restoreState, grantLocalTestDukaten, awardQuest, buyPart, placementIssue, fenceJoints, captureBuildSnapshot, restoreBuildSnapshot, walkCollisionShapes, isWalkBlocked
+  PARTS, CELL, GRID_LIMIT, BUILD_ZONE_HALF, placementLimit, schoolPlacementLimit, PARCEL, KORENBLOEM_ASSETS, STORAGE_KEY, STARTER_STOCK, HOME_LAYOUT, ROOM_ROOF, hasRoomRoofSupports,
+  initialState, restoreState, grantLocalTestDukaten, grantYardStressBudget, grantLargeYardBudget, awardQuest, buyPart, placementIssue, fenceJoints, captureBuildSnapshot, restoreBuildSnapshot, walkCollisionShapes, isWalkBlocked
 } from './steenwerf-core.js';
 import {createActiveClock,mountMyCity,partCard} from './ui/mijn-stad.js';
 import {createLocalTestProfiles,restoreProfileWallet} from './ui/test-profiles.js';
@@ -27,6 +30,10 @@ const $ = selector => document.querySelector(selector);
 const query=new URLSearchParams(location.search);
 const schoolYard=query.get('school')==='1';
 const fromCity=query.get('from')==='city'||schoolYard;
+const firstPlay=!schoolYard&&query.get('eerste')==='1';
+const hasPortal=fromCity&&!schoolYard;
+let arriving=hasPortal&&location.hash==='#erfpoort';
+const testBudget=(state,host)=>!firstPlay&&canOpenDevPrototypes(location)&&grantLocalTestDukaten(state,host);
 let cloudYard=null,cloudBusy=false,cloudFailed=false;
 const memory=new Map();
 const volatileStorage={getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,String(v)),removeItem:k=>memory.delete(k)};
@@ -47,7 +54,7 @@ if(schoolYard){
 }
 
 const profiles=createLocalTestProfiles(), storage=schoolYard?volatileStorage:profiles.storage, tabStorage=schoolYard?volatileStorage:profiles.sessionStorage;
-const farmProfile=!schoolYard&&isFarmProfile(profiles), reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const farmProfile=!schoolYard&&isFarmProfile(profiles), localLarge=!schoolYard&&canOpenDevPrototypes(location), reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const motionKey='sleutelstad:kavel-dierenbeweging:v1',weatherKey='sleutelstad:kavel-wind-water:v1';
 let motionSetting=null,weatherSetting=null;
 try{motionSetting=farmProfile?storage.getItem(motionKey):null;weatherSetting=farmProfile?storage.getItem(weatherKey):null;}catch{}
@@ -56,8 +63,13 @@ const motionAllowed=()=>yardMotionAllowed(motionSetting,reducedMotion.matches);
 if(!schoolYard&&profiles.enabled&&!profiles.current)location.replace('./index.html#spelers');
 if (fromCity) {
   $('#back-link').href = './index.html?return=werf';
-  $('#back-link').textContent = '← Door de poort terug naar de stad';
+  $('#back-link').textContent = '← Terug naar de stad via de Erfpoort';
   $('#reset').hidden = true;
+  if(firstPlay){
+   $('#back-link').href=$('#first-city').href;
+   $('#back-link').textContent='← Naar de stad';
+   $('#yard-intro').hidden=true;
+  }
   if(schoolYard){
    $('#back-link').href='/school/mijn-school.html';
    $('#back-link').textContent='← Terug naar mijn les';
@@ -72,6 +84,14 @@ if (canOpenDevPrototypes(location) && !fromCity) {
 }
 let canvas = $('#yard');
 const scene = new T.Scene();
+let erfpoort=null,showPortalTravel=false;
+if(hasPortal){
+ erfpoort=mountErfpoort(T,scene,YARD_PORTAL);
+ erfpoort.userData.ready.then(ok=>{$('#yard').dataset.erfpoortReady=String(ok);dirty=true;});
+ const travel=mountPortalTravel({heading:'Terug naar de stad',onStart:()=>showPortalTravel=Boolean(erfpoort?.userData.activate())});
+ for(const link of [$('#back-link'),$('#first-city')])link.addEventListener('click',e=>{e.preventDefault();travel(e.currentTarget.href);});
+ $('#walk-erfpoort').onclick=()=>travel($('#back-link').href);
+}
 let farmGarden, farmGrid, farmMarker, farmSkies;
 let renderer = canvasRenderer(canvas);
 let rendererMode = 'canvas';
@@ -109,8 +129,8 @@ for (const [x1,z1,x2,z2] of [
 ]) grid.userData.groundFaces.push(quad(x1,z1,x2,z2,.025));
 scene.add(grid);
 
-let state=schoolYard?restoreState(cloudYard.state):restoreProfileWallet(profiles,{key:STORAGE_KEY,restore:restoreState,grant:grantLocalTestDukaten,hostname:location.hostname});
-if(!schoolYard&&!profiles.enabled){const before=JSON.stringify(state);if(grantLocalTestDukaten(state,location.hostname)){try{storage.setItem(STORAGE_KEY,JSON.stringify(state));}catch{state=restoreState(JSON.parse(before));}}}
+let state=schoolYard?restoreState(cloudYard.state):restoreProfileWallet(profiles,{key:STORAGE_KEY,restore:restoreState,grant:testBudget,hostname:location.hostname});
+if(!schoolYard&&!profiles.enabled){const before=JSON.stringify(state);if(testBudget(state,location.hostname)){try{storage.setItem(STORAGE_KEY,JSON.stringify(state));}catch{state=restoreState(JSON.parse(before));}}}
 let savedRaw = null;
 try {
   savedRaw = storage.getItem(STORAGE_KEY);
@@ -241,45 +261,58 @@ function updateZoneGrid(){
   if(farmGrid)farmGrid.visible=rendererMode==='webgl2'&&!walking&&central;
   for(const [id,g] of extraGrids||[])g.visible=!walking&&id===activeZone;
 }
+function selectZone(z){
+ activeZone=z.id;clearPreview();lastPointer=null;selectedKey=null;hoverKey=null;
+ updateZoneGrid();updateCamera();renderZoneControls();renderUI();
+ if(activeId)void loadPlacementPreview();
+ dirty=true;
+}
 function renderZoneControls(){
-  const container=$('#parcel-zones');
-  container.hidden=!farmProfile;
-  if(!farmProfile)return;
-  const zones=yardZones(state.parcel),list=$('#parcel-zone-buttons');
-  $('#parcel-expand').hidden=zones.length>1;
-  if(zones.length>1){
-    canvas.setAttribute('aria-label','3D-bouwkavel met drie open vakken. Kies een vak en klik op de grond om te bouwen.');
-    $('.hint').textContent='Kies een bouwvak · Klik op een onderdeel om het te kiezen · Sleep om rond te kijken';
-  }
-
-  $('#parcel-area').textContent=zones.length>1?'3 bouwvakken van 24 × 24 m · samen 1.728 m²':'Eerste bouwvak bij de poort: 24 × 24 m.';
-  $('#parcel-zone-summary').textContent=zones.length>1?'Kies een vak om er te bouwen. Te voet volg je het erfpad.':'Breid uit zonder je gebouwen of voorraad te veranderen.';
-  list.replaceChildren();
-  if(zones.length>1)for(const z of zones){
-    const btn=button(z.label,()=>{
-      activeZone=z.id;clearPreview();lastPointer=null;
-      updateZoneGrid();updateCamera();renderZoneControls();
-      list.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
-      if(activeId)void loadPlacementPreview();
-      dirty=true;
-    });
-    btn.classList.add('ss-button');btn.setAttribute('aria-pressed',String(z.id===activeZone));
-    list.append(btn);
-  }
-  updateZoneGrid();
+ const container=$('#parcel-zones'),zones=yardZones(state.parcel),list=$('#parcel-zone-buttons'),large=zones.length>3;
+ container.hidden=!farmProfile&&!localLarge;
+ if(container.hidden)return;
+ $('#parcel-expand').hidden=zones.length>1;
+ $('#parcel-expand-large').hidden=!localLarge||large||zones.length===1;
+ $('#parcel-select-label').hidden=!large;
+ if(zones.length>1){
+  canvas.setAttribute('aria-label','3D-bouwkavel met '+zones.length+' open vakken. Kies een vak en klik op de grond om te bouwen.');
+  $('.hint').textContent='Kies een bouwvak · Klik op een onderdeel om het te kiezen · Sleep om rond te kijken';
+ }
+ $('#parcel-area').textContent=zones.length>1?zones.length+' bouwvakken van 24 × 24 m · samen '+(zones.length*576).toLocaleString('nl-NL')+' m²':'Eerste bouwvak bij de poort: 24 × 24 m.';
+ $('#parcel-zone-summary').textContent=zones.length>1?'Kies een vak om er te bouwen. Te voet volg je het erfpad.':'Breid uit zonder je gebouwen of voorraad te veranderen.';
+ list.replaceChildren();
+ if(large){
+  const picker=$('#parcel-select');
+  picker.replaceChildren(...zones.map(z=>new Option(z.label,z.id)));
+  picker.value=activeZone;
+  picker.onchange=()=>selectZone(zones.find(z=>z.id===picker.value));
+ }else if(zones.length>1)for(const z of zones){
+  const btn=button(z.label,()=>{selectZone(z);list.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});});
+  btn.classList.add('ss-button');btn.setAttribute('aria-pressed',String(z.id===activeZone));list.append(btn);
+ }
+ updateZoneGrid();
 }
 function mountExtension(){
-  if(!extraGrids)extraGrids=attachYardExtension(T,scene,state.parcel);
-  renderZoneControls();
+ if(extraGrids&&extraGrids.size!==yardZones(state.parcel).length-1){
+  const previous=extraGrids.root;
+  previous?.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});
+  if(previous)scene.remove(previous);
+  extraGrids=null;
+ }
+ if(!extraGrids)extraGrids=attachYardExtension(T,scene,state.parcel);
+ renderZoneControls();
 }
-$('#parcel-expand').addEventListener('click',async()=>{
-  if(!farmProfile||walking||busy||yardZones(state.parcel).length!==1||!ensureCurrentSave())return;
-  const original=state.parcel;
-  state.parcel=expandYard(original);
-  if(!await save({type:'extend'})){state.parcel=original;return;}
-  mountExtension();dirty=true;
-  setStatus('Oostweide en Noorderhof zijn open en bewaard. Je bestaande erf is ongewijzigd.');
-});
+async function growYard(large){
+ const n=yardZones(state.parcel).length;
+ if((!farmProfile&&!localLarge)||walking||busy||!ensureCurrentSave()||(large?(!localLarge||n!==3):n!==1))return;
+ const original=state.parcel;
+ state.parcel=large?expandLargeYard(original):expandYard(original);
+ if(!await save({type:large?'extend-large':'extend'})){state.parcel=original;return;}
+ mountExtension();dirty=true;
+ setStatus(large?'25 bouwvakken zijn open. Je bestaande bouwwerken zijn behouden.':'Oostweide en Noorderhof zijn open en bewaard. Je bestaande erf is ongewijzigd.');
+}
+$('#parcel-expand').onclick=()=>void growYard(false);
+$('#parcel-expand-large').onclick=()=>void growYard(true);
 
 function currentPieceRecords() {
   const visible = placed.map(partRecord);
@@ -315,7 +348,10 @@ async function save(operation) {
       balance: state.balance,
       jobDone: state.jobDone,
       cityRewardDone: state.cityRewardDone,
+      ...(state.como?{como:state.como}:{}),
       testDukatenGranted: state.testDukatenGranted,
+      ...(state.stressBudgetGranted?{stressBudgetGranted:true}:{}),
+      ...(state.largeBudgetGranted?{largeBudgetGranted:true}:{}),
       starterKitGranted: true,
       stock: state.stock,
       pieces
@@ -343,9 +379,61 @@ function button(label, onClick, disabled = false) {
   return b;
 }
 
+const stressBudget=farmProfile&&canOpenDevPrototypes(location)&&query.get('bouwstress')==='1'
+ ?button('Voeg 2.000 testdukaten toe',async()=>{
+   if(!ensureCurrentSave())return;
+   const before=state.balance;
+   if(!grantYardStressBudget(state,location.hostname,true))return;
+   if(!await save()){state.balance=before;delete state.stressBudgetGranted;return;}
+   renderUI();setStatus('Testtegoed toegevoegd. Voorraad en bouwwerk zijn ongewijzigd.');
+ }):null;
+if(stressBudget){stressBudget.classList.add('ss-button');$('.balance').append(stressBudget);}
+
+const largeBudget=localLarge&&query.get('bouwstress')==='1'
+ ?button('Vul testtegoed aan tot 9.999',async()=>{
+   if(!ensureCurrentSave())return;
+   const before=state.balance;
+   if(!grantLargeYardBudget(state,location.hostname,true))return;
+   if(!await save()){state.balance=before;delete state.largeBudgetGranted;return;}
+   renderUI();setStatus('Alleen testtegoed aangevuld. Voorraad en bouwwerk zijn ongewijzigd.');
+ }):null;
+if(largeBudget){largeBudget.classList.add('ss-button');$('.balance').append(largeBudget);}
+const skuCells=new Map();
+let optionsSignature='';
+let visiblePieces=[];
+const limitNow=()=>schoolYard?schoolPlacementLimit(state.parcel):placementLimit(state.parcel);
+function partCategory(part){
+ return part.category||(part.layer==='animal'?'Dieren':['wall','roof'].includes(part.layer)||part.id==='parket'||part.id.includes('vloer')?'Huizen':'Erf en inrichting');
+}
+function filterStore(){
+ const text=$('#store-search').value.trim().toLowerCase(),category=$('#store-category').value;
+ for(const {card,part} of skuCells.values())
+   card.hidden=Boolean((category==='starter'?!Object.hasOwn(STARTER_STOCK,part.id):category&&partCategory(part)!==category)||(text&&!part.label.toLowerCase().includes(text)&&!part.id.toLowerCase().includes(text)));
+}
+$('#store-search').addEventListener('input',filterStore);
+$('#store-category').addEventListener('change',filterStore);
+if(firstPlay){
+ const category=$('#store-category');
+ category.add(new Option('Gratis bouwpakket','starter'),1);
+ category.value='starter';
+}
+function cullYard(){
+ if(placed.length<220){
+  for(const a of placed)a.object.visible=true;
+  visiblePieces=placed;return;
+ }
+ const pivot=walking?walkPlayer:currentZone(),radius=walking?42:26;
+ visiblePieces=[];
+ for(const a of placed){
+  const show=Math.abs(a.ix*CELL-pivot.x)<radius&&Math.abs(a.iz*CELL-pivot.z)<radius;
+  a.object.visible=show;if(show)visiblePieces.push(a);
+ }
+}
 function renderUI() {
   cityEntry.textContent = `${state.balance} dukaten · Mijn stad`;
   $('#balance').textContent = `${state.balance} dukaten`;
+  if(stressBudget)stressBudget.disabled=state.stressBudgetGranted===true;
+  if(largeBudget)largeBudget.disabled=state.largeBudgetGranted===true;
   if(fromCity) $('.job').hidden=true;
   $('#job-status').textContent = state.jobDone
     ? 'Opdracht afgerond. De 36 testdukaten zijn al bijgeschreven.'
@@ -356,26 +444,37 @@ function renderUI() {
 
   const store = $('#store');
   const stock = $('#stock');
-  store.replaceChildren();
-  stock.replaceChildren();
-
-  for (const part of PARTS) {
-    const meta = catalogById.get(part.id);
-    const partPlaced = currentPieceRecords().filter(piece => piece.partId === part.id).length;
-    const card=partCard(part, {
-      meta, stock: state.stock[part.id], placed: partPlaced, balance: state.balance, canBuy: state.stock[part.id] < 99,
-      onBuy: () => purchase(part.id),
-      onPlace: () => choosePart(part.id),
-      placeLabel: 'Kies om te plaatsen'
-    });
+  const totals=new Map();
+  for(const piece of placed)totals.set(piece.partId,(totals.get(piece.partId)??0)+1);
+  for(const piece of retainedPieces)totals.set(piece.partId,(totals.get(piece.partId)??0)+1);
+  for(const part of PARTS){
+   let cell=skuCells.get(part.id);
+   if(!cell){
+    const meta=catalogById.get(part.id);
+    const card=partCard(part,{meta,onBuy:()=>purchase(part.id),onPlace:()=>choosePart(part.id)});
     card.dataset.yardPart=part.id;store.append(card);
-    const stockRow = document.createElement('div');
-    stockRow.className = 'stock-row';
-    stockRow.textContent = `${part.label}: ${state.stock[part.id]}`;
-    stock.append(stockRow);
+    const stockRow=document.createElement('div');stockRow.className='stock-row';stock.append(stockRow);
+    const [buy,place]=card.querySelectorAll('.ss-part-actions button');
+    cell={card,stockRow,buy,place,quantity:card.querySelector('.ss-part-count'),part};
+    skuCells.set(part.id,cell);
+   }
+   const amount=state.stock[part.id]??0, used=totals.get(part.id)??0;
+   cell.quantity.textContent=amount+' op voorraad · '+used+' geplaatst';
+   cell.stockRow.textContent=part.label+': '+amount;
+   cell.buy.disabled=amount>=99||state.balance<part.price||busy;
+   cell.place.disabled=amount<1||busy;
+   cell.place.textContent='Kies om te plaatsen · '+amount;
   }
+  filterStore();
+  cullYard();
 
   const selected = placed.find(piece => piece.key === selectedKey);
+  if(firstPlay){
+   $('#first-yard').hidden=!state.parcel.entryGateId;
+   $('#first-path').disabled=busy||!state.stock['erf-klinkers'];
+   $('#first-floor').disabled=busy||!state.stock['vloer-vlonder'];
+   $('#first-path').textContent=totals.has('erf-klinkers')?'Kies een volgend pad':'Leg je eerste pad';
+  }
   const partName=PARTS.find(p=>p.id===(activeId||selected?.partId))?.label;
   $('#selection').textContent = partName || 'Kies een onderdeel uit je voorraad of klik erop in het speelveld.';
   buildDock.hidden=walking||!partName;
@@ -394,20 +493,24 @@ function renderUI() {
   $('#undo').disabled = busy || (schoolYard?!cloudYard.canUndo:undoStack.length===0);
   $('#rotate-left').disabled = $('#rotate').disabled = busy || (!activeId && !selected);
   $('#remove').disabled = busy || !selected || !!activeId;
-    const list = $('#placed-parts');
-  list.replaceChildren(new Option('Selecteer een bouwdeel', ''));
-  for (const piece of placed) {
-    const name = PARTS.find(p => p.id === piece.partId).label;
-    list.add(new Option(name, piece.key));
+  const list=$('#placed-parts'),z=currentZone();
+  const options=placed.length<220?placed:visiblePieces.filter(p=>Math.abs(p.ix-z.ix)<=9&&Math.abs(p.iz-z.iz)<=9||p.key===selectedKey);
+  const signature=options.map(p=>p.key).join('|');
+  if(signature!==optionsSignature){
+   optionsSignature=signature;
+   list.replaceChildren(new Option('Selecteer een bouwdeel',''),...options.map(p=>new Option(PARTS.find(a=>a.id===p.partId).label,p.key)));
   }
-  list.value = selectedKey || '';
-  $('#part-count').textContent = placed.length + ' geplaatst';
+  list.value=selectedKey||'';
+  $('#part-count').textContent=placed.length+' geplaatst';
+  $('#part-count').title='Limiet: '+limitNow().toLocaleString('nl-NL')+' onderdelen';
   $('#cancel').disabled = busy || (!activeId && !selected);
   syncFenceJoints();
-  const canWalk = walkingDoors().length > 0;
+  const canWalk = Boolean(gateObject) || walkingDoors().length > 0;
   $('#walk-enter').disabled = busy || !canWalk;
+  $('#walk-in-zone').hidden=!(localLarge&&yardZones(state.parcel).length>3);
+  $('#walk-in-zone').disabled=busy;
   $('#walk-gate-note').textContent = canWalk
-    ? 'Loop op ooghoogte en gebruik E om je deur te openen.'
+    ? 'Loop op ooghoogte over je bouwplaats. Met E bedien je deuren.'
     : 'Plaats eerst een Korenbloemdeur met scharnieren om Rondlopen te starten.';
   dirty = true;
 }
@@ -423,6 +526,9 @@ async function purchase(id) {
   setStatus('Onderdeel gekocht en aan je voorraad toegevoegd.');
   if(yardPad.mode==='gamepad')controllerFocus($('#store [data-yard-part="'+CSS.escape(id)+'"] .ss-button-primary:not(:disabled)'));
 }
+
+$('#first-path').onclick=()=>choosePart('erf-klinkers');
+$('#first-floor').onclick=()=>choosePart('vloer-vlonder');
 
 function choosePart(id) {
   if (state.stock[id] < 1) return;
@@ -516,16 +622,27 @@ function resetDoorSwings() {
   dirty = true;
 }
 
-function enterWalkMode() {
+function enterWalkMode(inZone=false,fromPortal=false) {
+  inZone=inZone===true&&localLarge&&yardZones(state.parcel).length>3;
   const doors = walkingDoors();
-  if (!doors.length) {
+  if (!doors.length && !gateObject&&!inZone) {
     setStatus('Plaats eerst een Korenbloemdeur met scharnieren om Rondlopen te starten.');
     return;
   }
   resetDoorSwings();
   scene.updateMatrixWorld(true);
-  const shapes = walkCollisionShapes(currentPieceRecords(), catalogById);
-  let spawn = farmProfile&&!isWalkBlocked(FARM_START.x,FARM_START.z,WALK_RADIUS,shapes)?FARM_START:null;
+  const shapes = walkCollisionShapes(currentPieceRecords(), catalogById).concat(activeGateShapes());
+  let spawn = fromPortal&&gateObject?{x:YARD_PORTAL.x,z:YARD_PORTAL.z,yaw:Math.PI}:!inZone&&farmProfile&&!isWalkBlocked(FARM_START.x,FARM_START.z,WALK_RADIUS,shapes)?FARM_START:null;
+  if(inZone){
+   const z=currentZone();
+   for(const [dx,dz] of [[0,9.20],[0,-9.20],[9.2,0],[-9.2,0],[0,0],[3.6,3.6],[-3.6,3.6],[-6,6],[6,6]]){
+    const x=z.x+dx,v=z.z+dz;
+    if(yardContains(state.parcel,x,v,WALK_RADIUS)&&!isWalkBlocked(x,v,WALK_RADIUS,shapes)){
+     spawn={x,z:v,yaw:Math.atan2(dx,dz)};break;
+    }
+   }
+   if(!spawn){setStatus('Er is geen vrije wandelplek in dit vak. Maak een stukje pad vrij.');return;}
+  }
   for (const piece of doors) {
     if(spawn)break;
     const center = piece.object.localToWorld(new T.Vector3(0, 0, 0.144));
@@ -540,6 +657,10 @@ function enterWalkMode() {
     }
     if (spawn) break;
   }
+  if(!spawn&&gateObject){
+    const {x,z}=PARCEL.gate;
+    if(!isWalkBlocked(x,z-2,WALK_RADIUS,shapes))spawn={x,z:z-2,yaw:Math.PI};
+  }
   if (!spawn) {
     setStatus('Er is geen vrije startplek bij de deur. Verplaats de Korenbloemdeur naar een vrije rand.');
     return;
@@ -548,7 +669,7 @@ function enterWalkMode() {
   walkPlayer = { ...spawn, pitch: 0 };
   drag = null;
   walking = true;sitting=null;walkRecords=currentPieceRecords();walkShapeKey=null;
-  if(farmProfile){updateZoneGrid();if(farmMarker)farmMarker.visible=false;}
+  if(farmProfile||localLarge){updateZoneGrid();if(farmMarker)farmMarker.visible=false;}
   walkKeys.clear();
   builderPanel.hidden = true;
   $('.topbar').hidden = true;
@@ -566,7 +687,7 @@ function exitWalkMode() {
   if (!walking) return;
   walking = false;sitting=null;walkRecords=null;walkShapeKey=null;walkShapes=[];
   for(const piece of placed)if(piece.object.userData.erfdier)setPieceTransform(piece.object,piece);
-  if(farmProfile){updateZoneGrid();if(farmMarker)farmMarker.visible=true;}
+  if(farmProfile||localLarge){updateZoneGrid();if(farmMarker)farmMarker.visible=true;}
   drag = null;
   walkKeys.clear();
   resetDoorSwings();
@@ -615,16 +736,20 @@ function toggleSeat(target=nearbySeat()){
   walkKeys.clear();updateCamera();updateWalkPrompt();dirty=true;
 }
 function useWalkTarget(){
+  if(nearYardPortal()){$('#walk-erfpoort').click();return;}
   if(sitting)toggleSeat();
   else if(closestWalkDoor())toggleWalkDoor();
   else if(nearbySeat())toggleSeat();
   else toggleWalkDoor();
 }
+function nearYardPortal(){return hasPortal&&!sitting&&Math.hypot(walkPlayer.x-YARD_PORTAL.x,walkPlayer.z-YARD_PORTAL.z)<1.02;}
 function updateWalkPrompt() {
-  const nearby = sitting?null:closestWalkDoor();
+  const portal=nearYardPortal();
+  $('#walk-erfpoort').hidden=!portal;
+  const nearby = sitting||portal?null:closestWalkDoor();
   const swing = nearby && doorSwings.get(nearby.key);
   const useKey=yardKey('E','A'),look=yardKey('links slepen of ←/→ kijken','rechter stick: kijken');
-  const hint = !nearby ? yardKey('WASD lopen','linker stick: lopen')+' · '+look+' · '+useKey+' bij de deur'
+  const hint = portal?'Erfpoort · '+useKey+' om terug te reizen':!nearby ? yardKey('WASD lopen','linker stick: lopen')+' · '+look+' · '+useKey+' bij de deur'
     : swing?.target
       ? (openDoorKeys.has(nearby.key) ? 'Deur open · '+useKey+' om te sluiten' : 'Deur opent…')
       : 'Deur dicht · '+useKey+' om te openen';
@@ -654,9 +779,9 @@ function updateWalkPrompt() {
     if(motionButton.getAttribute('aria-pressed')!==String(enabled))motionButton.setAttribute('aria-pressed',String(enabled));
   }
   const {x,z}=walkPlayer;
-  if(farmProfile){canvas.dataset.walkX=x.toFixed(3);canvas.dataset.walkZ=z.toFixed(3);}
+  if(farmProfile||gateObject){canvas.dataset.walkX=x.toFixed(3);canvas.dataset.walkZ=z.toFixed(3);}
   const sector=zoneAt(state.parcel,x,z);
-  if(farmProfile)canvas.dataset.walkZone=sector?.id??'';
+  if(farmProfile||localLarge)canvas.dataset.walkZone=sector?.id??'';
   const place=farmProfile?(sector&&sector.id!=='poortvak'?sector.label:z>3.1?'Weides':z<-3.94&&x<-3.65?'Woonhuis':z<-3.94&&x>3.65?'Schuur':'Binnenplaats'):'';
   const display = sitting?'Je zit · '+look+' · '+useKey+' om op te staan':(place?place+' · ':'')+(nearby ? hint + ' · '+look : hint);
   const status = $('#walk-status');
@@ -692,11 +817,13 @@ function toggleWalkDoor(piece = closestWalkDoor()) {
 
 function walkingCollision() {
   const key=JSON.stringify([...openDoorKeys].sort());
-  if(walkShapeKey!==key){walkShapeKey=key;walkShapes=walkCollisionShapes(walkRecords||currentPieceRecords(),catalogById,openDoorKeys);}
+  if(walkShapeKey!==key){walkShapeKey=key;walkShapes=walkCollisionShapes(walkRecords||currentPieceRecords(),catalogById,openDoorKeys).concat(activeGateShapes());}
   return walkShapes;
 }
 function canWalkTo(x, z, shapes) {
-  return yardContains(state.parcel,x,z,WALK_RADIUS) &&
+  const gate=PARCEL.gate;
+  const approach=gateObject&&Math.abs(x-gate.x)+WALK_RADIUS<=1.30&&z-WALK_RADIUS>=gate.z-2.7&&z+WALK_RADIUS<=gate.z+1;
+  return (approach||yardContains(state.parcel,x,z,WALK_RADIUS)) &&
     !isWalkBlocked(x, z, WALK_RADIUS, shapes);
 }
 
@@ -754,9 +881,11 @@ function markGateAndPlot() {
   marker.add(boxPart(24, .045, .09, amber, 0, .035, -12));
   marker.add(boxPart(.09, .045, 24, amber, -12, .035, 0));
   marker.add(boxPart(.09, .045, 24, amber, 12, .035, 0));
-  marker.add(boxPart(.18, 2.1, .18, wood, -1.3, 1.05, PARCEL.gate.z));
-  marker.add(boxPart(.18, 2.1, .18, wood, 1.3, 1.05, PARCEL.gate.z));
-  marker.add(boxPart(2.7, .16, .18, amber, 0, 2.14, PARCEL.gate.z));
+  if(schoolYard){
+    marker.add(boxPart(.18, 2.1, .18, wood, -1.3, 1.05, PARCEL.gate.z));
+    marker.add(boxPart(.18, 2.1, .18, wood, 1.3, 1.05, PARCEL.gate.z));
+    marker.add(boxPart(2.7, .16, .18, amber, 0, 2.14, PARCEL.gate.z));
+  }
   scene.add(marker);
   if(farmProfile)farmMarker=marker;
 }
@@ -861,6 +990,28 @@ function makeBuiltin(part) {
       group.add(boxPart(.063,h,.066,0x886141,x,h*.5,z));
     }
     for(const x of [-.16,0,.16])group.add(boxPart(.074,.36,.038,0xa6764c,x,.66,-.251));
+  } else if(part.builtin==='factory-machine'){
+    const rod=new T.CylinderGeometry(1,1,1,12),ring=new T.TorusGeometry(1,.13,7,18),ellipsoid=new T.SphereGeometry(1,9,7);
+    const shadowTint=new T.MeshStandardMaterial({color:'#dbc593',emissive:'#ffdfa2',emissiveIntensity:.19});
+    const mats=new Map(),material=c=>{
+      if(typeof c!=='string')return c;
+      if(!mats.has(c))mats.set(c,new T.MeshStandardMaterial({color:c,roughness:.84}));
+      return mats.get(c);
+    };
+    const cast=(x,y,z,w,h,d,c)=>{const o=boxPart(w,h,d,c,x,y,z);o.castShadow=false;group.add(o);return o;};
+    const along=(a,b,r,c)=>{const A=new T.Vector3(...a),d=new T.Vector3(...b).sub(A),o=new T.Mesh(rod,material(c));
+      o.position.copy(A).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.clone().normalize());
+      o.scale.set(r,d.length(),r);group.add(o);return o;};
+    const orb=(x,y,z,w,h,d,c,geo=ellipsoid)=>{const o=new T.Mesh(geo,material(c));o.position.set(x,y,z);o.scale.set(w,h,d);group.add(o);return o;};
+    printWorkshopMachine({...part.machine,x:0,z:0,width:1.55,depth:.9},{cast,along,orb,ring,shadowTint});
+  } else if(part.builtin==='factory-open-bay'){
+    for(const side of [-1,1]){
+     group.add(boxPart(.45,3.2,.36,0xa16650,side*.975,1.6,.02));
+     group.add(boxPart(.10,2.50,.11,0x44615a,side*.794,1.24,.212));
+     for(const y of [.13,1.15,2.47])group.add(boxPart(.047,.054,.047,0xab9a73,side*.794,y,.272));
+    }
+    group.add(boxPart(1.53,.61,.36,0xa16650,0,2.895,.02));
+    group.add(boxPart(1.68,.105,.401,0xc0ad8e,0,2.585,.02));
   } else if(part.builtin==='farm-path'){
     // Shared layer so the path joins flush at a two-cell snap.
     const shades=['#a88c76','#b19a83','#927969','#b39178','#9e826b'];
@@ -898,15 +1049,19 @@ function makeBuiltin(part) {
   return group;
 }
 
+const staticBuiltinModels=new Map();
 async function modelFor(id) {
   const part = PARTS.find(item => item.id === id);
-  if (part?.builtin) return makeBuiltin(part);
+  if(part?.builtin){
+   if(!staticBuiltinModels.has(id))staticBuiltinModels.set(id,makeBuiltin(part));
+   return staticBuiltinModels.get(id).clone(true);
+  }
   if(part?.activity){
     const high=Boolean(farmProfile&&rendererMode==='webgl2'&&part.fullPath);
     try{return await makeYardAnimal(part,high);}
     catch(e){if(!high)throw e;return makeYardAnimal(part);}
   }
-  if (part?.modelPath) return nativePiece(part.modelPath);
+  if(part?.modelPath)return nativePiece(rendererMode==='webgl2'&&part.fullPath&&part.id.startsWith('fabriek.')?part.fullPath:part.modelPath);
 
   const meta = catalogById.get(id);
   const variant = meta?.variants?.lite || meta?.variants?.full;
@@ -984,7 +1139,7 @@ function placePreviewAt(ix, iz) {
   setPieceTransform(previewObject, candidate);
   previewObject.visible = true;
   const issue=buildIssue(candidate,moveKey)||
-    (!moveKey && placed.length+retainedPieces.length>=placementLimit(state.parcel)?'Je bouwplaats is vol.':null);
+    (!moveKey && placed.length+retainedPieces.length >=limitNow()?'Je bouwplaats is vol.':null);
   tintPreview(!issue);
   showBuildFeedback(issue?`Past niet. ${issue}`:yardKey('Past hier. Klik om neer te zetten.','Past hier. Druk op A om neer te zetten.'),issue?'no':'yes');
 }
@@ -1068,23 +1223,26 @@ async function undoLastBuild() {
   moveKey = null;
 
   try {
-    const restored = [];
-    const retained = [];
-    for (const record of descriptors) {
-      try {
-        const object = await modelFor(record.partId);
-        setPieceTransform(object, record);
-        object.userData.steenwerfKey = record.key;
-        restored.push({ ...record, object });
-      } catch {
-        retained.push({ ...record });
-      }
+    const restored=[],retained=[],freshObjects=[],old=new Map(placed.map(p=>[p.key,p]));
+    for(const record of descriptors){
+     const prior=old.get(record.key);
+     try{
+      const object=prior?.partId===record.partId?prior.object:await modelFor(record.partId);
+      if(prior?.object===object)old.delete(record.key);
+      else freshObjects.push(object);
+      restored.push({...record,object});
+     }catch{retained.push({...record});}
     }
-
-    if (!ensureCurrentSave()) return;
-    for (const piece of placed) scene.remove(piece.object);
-    placed = restored;
-    retainedPieces = retained;
+    if(!ensureCurrentSave())return;
+    for(const piece of old.values())scene.remove(piece.object);
+    for(const piece of restored){
+     const {object}=piece;
+     object.userData.steenwerfKey=piece.key;
+     setPieceTransform(object,piece);
+    }
+    for(const object of freshObjects)scene.add(object);
+    placed=restored;
+    retainedPieces=retained;
     state.stock = trial.stock;
     undoStack.pop();
 
@@ -1102,7 +1260,7 @@ async function placeAt(ix, iz) {
   const spec = PARTS.find(part => part.id === activeId);
   const movingKey = moveKey;
   if (!movingKey && state.stock[spec.id] < 1) return;
-  if (!movingKey && placed.length + retainedPieces.length >= placementLimit(state.parcel)) {
+  if (!movingKey && placed.length + retainedPieces.length >= limitNow()) {
     setStatus('De bouwplaats is vol. Haal eerst een onderdeel weg.');
     return;
   }
@@ -1148,13 +1306,13 @@ async function placeAt(ix, iz) {
     scene.add(object);
     placed.push({ ...candidate, object });
     state.stock[spec.id] -= 1;
-    selectedKey = candidate.key;
-    activeId = null;
-    activeTurn = 0;
-    moveKey = null;
-    clearPreview();
-    if (!await save({type:'place',...candidate})) return;
-    setStatus('Geplaatst. Je kunt het selecteren, draaien, verplaatsen of ongedaan maken.');
+    const repeat=$('#keep-placing').checked&&state.stock[spec.id]>0;
+    selectedKey=repeat?null:candidate.key;
+    if(!repeat){activeId=null;activeTurn=0;clearPreview();}
+    moveKey=null;
+    if(!await save({type:'place',...candidate}))return;
+    if(repeat){previewSpot=null;if(lastPointer)updatePreviewFromEvent(lastPointer);}
+    setStatus(repeat?'Geplaatst. Klik opnieuw om hetzelfde onderdeel neer te zetten.':'Geplaatst. Je kunt het selecteren, draaien, verplaatsen of ongedaan maken.');
   } catch {
     setStatus('Het onderdeel kon niet worden geladen; je voorraad is niet aangepast.');
   } finally {
@@ -1232,7 +1390,7 @@ function aimAtPointer(event) {
 
 }
 function pickPiece() {
-  return socketKeyFromHit(raycaster.intersectObjects(placed.map(p => p.object),true)[0]);
+  return socketKeyFromHit(raycaster.intersectObjects(visiblePieces.map(p => p.object),true)[0]);
 }
 function syncBuildOutline() {
   const key=selectedKey||hoverKey;
@@ -1388,6 +1546,7 @@ function wireRendererComparison(preferred) {
     if (rendererMode !== choice.mode) resetMeasurement();
     rendererMode = choice.mode;
     canvas.dataset.renderer=rendererMode;choice.canvas.dataset.renderer=rendererMode;
+    if(erfpoort)erfpoort.userData.ready.then(ok=>{canvas.dataset.erfpoortReady=String(ok);});
     if(farmProfile){
       if(farmGarden){prune(farmGarden);scene.remove(farmGarden);}
       farmGarden=new T.Group();scene.add(farmGarden);
@@ -1448,6 +1607,7 @@ function handleYardPad(frame,dt) {
   if(keys.size||motion)activeClock.activity();
   yardPadCursor.hidden=true;
   if(!usingPad)return;
+  if(gatePicker?.dialog.open){driveGamepadMenu(gatePicker.dialog,frame);return;}
   if(cityPanel.isOpen){
     if(keys.has('back')||keys.has('city')||keys.has('menu'))cityPanel.close();
     else driveGamepadMenu(cityPanel.dialog,frame);
@@ -1492,6 +1652,14 @@ function handleYardPad(frame,dt) {
 }
 let animalFrame=-Infinity,erfTime=0,dierTime=0;
 function drawLoop() {
+  if($('.portal-trip[open]')){
+    if(showPortalTravel){
+      camera.position.set(YARD_PORTAL.x+.60,1.56,YARD_PORTAL.z+4.40);
+      camera.lookAt(YARD_PORTAL.x,1.15,YARD_PORTAL.z);
+      renderErfpoortFrame(renderer,camera,erfpoort);
+    }
+    requestAnimationFrame(drawLoop);return;
+  }
   activeClock.setPlaying(true);
   const now = performance.now();
   const dt = Math.min(0.05, Math.max(0, (now - previousFrameTime) / 1000));
@@ -1499,7 +1667,7 @@ function drawLoop() {
   const pad=yardPad.poll();
   const wasWalking=walking;
   handleYardPad(pad,dt);
-  if (walking) updateWalkMode(dt,wasWalking&&yardPad.mode==='gamepad'?pad:null);
+  if (walking) {updateWalkMode(dt,wasWalking&&yardPad.mode==='gamepad'?pad:null);cullYard();}
   else if(hoverPointer && !drag && !activeId && !selectedKey && !busy && now-lastHoverTime>55){
     lastHoverTime=now;
     aimAtPointer(hoverPointer);hoverPointer=null;
@@ -1514,10 +1682,10 @@ function drawLoop() {
     if(farmProfile&&weatherAllowed()){
       erfTime=now/1000;farmSkies?.(erfTime);
       if(farmGarden)animateGarden(farmGarden,walkPlayer.x,walkPlayer.z,erfTime*1.35,rendererMode==='webgl2');
-      for(const piece of placed){piece.object.userData.water?.(erfTime);piece.object.userData.flag?.(erfTime);}
+      for(const piece of visiblePieces){piece.object.userData.water?.(erfTime);piece.object.userData.flag?.(erfTime);}
       active=true;
     }
-    if(motionAllowed()) for(const piece of placed){
+    if(motionAllowed()) for(const piece of visiblePieces){
       dierTime=now/1000;
       if(!piece.object.userData.erfdier)continue;
       if(walking&&Math.hypot(walkPlayer.x-piece.x,walkPlayer.z-piece.z)>22)continue;
@@ -1561,7 +1729,8 @@ $('#yard-animal-motion').addEventListener('click',()=>{
   try{storage.setItem(motionKey,motionSetting);}catch{}
   updateWalkPrompt();dirty=true;canvas.focus({preventScroll:true});
 });
-$('#walk-enter').addEventListener('click', enterWalkMode);
+$('#walk-enter').addEventListener('click',()=>enterWalkMode());
+$('#walk-in-zone').addEventListener('click',()=>enterWalkMode(true));
 $('#walk-exit').addEventListener('click', exitWalkMode);
 $('#placed-parts').onchange = event => {
   if (busy) return;
@@ -1613,7 +1782,7 @@ $('#cancel').addEventListener('click', () => {
   canvas.focus({preventScroll:true});
 });
 $('#reset').addEventListener('click', () => {
-  if (confirm('Alleen De Steenwerf-proef op dit apparaat opnieuw beginnen?')) {
+  if (confirm('Alleen de proef van Mijn erf op dit apparaat opnieuw beginnen?')) {
     try {
       if (!updateLocalSave(storage, STORAGE_KEY, savedRaw, null)) { setStatus(STALE_KAVEL); return; }
       location.reload();
@@ -1686,7 +1855,7 @@ bindCanvasInput();
 
 window.addEventListener('keydown', event => {
   activeClock.activity();
-  if (busy || event.target?.matches?.('input,textarea,select,[contenteditable="true"]')) return;
+  if (gatePicker?.dialog.open || busy || event.target?.matches?.('input,textarea,select,[contenteditable="true"]')) return;
   const key = event.key.toLowerCase();
   if (walking) {
     if (key === 'escape') { event.preventDefault(); if(sitting)toggleSeat();else exitWalkMode(); return; }
@@ -1715,6 +1884,51 @@ window.addEventListener('keyup', event => walkKeys.delete(event.key.toLowerCase(
 window.addEventListener('blur', () => { walkKeys.clear(); drag = null; });
 window.addEventListener('resize', resize);
 
+let gateObject=null, gatePicker=null;
+const activeGateShapes=()=>gateObject?entryGateWalkShapes(PARCEL.gate):[];
+async function loadEntryGate(id){
+  const gate=entryGate(id);
+  const object=await nativePiece(gate.path);
+  object.position.set(PARCEL.gate.x,0,PARCEL.gate.z);
+  object.rotation.y=Math.PI;
+  const board=gate.boards.find(b=>b.node==='Maker');
+  if(board){
+    const c=document.createElement('canvas');c.width=640;c.height=100;
+    const g=c.getContext('2d');
+    g.fillStyle='#322315';g.fillRect(0,0,c.width,c.height);
+    g.strokeStyle='#d5a848';g.lineWidth=4;g.strokeRect(4,4,c.width-8,c.height-8);
+    g.fillStyle='#f6d477';g.font='bold 59px Georgia';g.textAlign='center';g.textBaseline='middle';
+    g.fillText('Stadsbouwer',320,50,612);
+    const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;
+    const sign=new T.Mesh(new T.PlaneGeometry(...board.safeSize),new T.MeshBasicMaterial({map}));
+    sign.position.set(...board.text);sign.position.z+=.004;object.add(sign);
+  }
+  return object;
+}
+function showEntryGate(obj){
+  if(gateObject)scene.remove(gateObject);
+  gateObject=obj;scene.add(obj);walkShapeKey=null;dirty=true;
+}
+async function initializeGatePicker(){
+  if(schoolYard)return;
+  const read=()=>({id:state.parcel.entryGateId,balance:state.balance});
+  const changeButton=$('#gate-change'); changeButton.hidden=false;
+  gatePicker=mountEntryGatePicker({dialog:$('#gate-picker'),changeButton,read,commit:async(id,cost)=>{
+    if(!ensureCurrentSave())throw Error(STALE_KAVEL);
+    let obj;
+    try{obj=await loadEntryGate(id);}catch{throw Error('Deze poort kon niet laden. Probeer nog eens of kies een andere.');}
+    if(!ensureCurrentSave())throw Error(STALE_KAVEL);
+    if(cost>state.balance)throw Error('Je hebt niet genoeg dukaten.');
+    const before=state;
+    state={...state,parcel:{...state.parcel,entryGateId:id},balance:state.balance-cost};
+    if(!await save()){state=before;throw Error('Opslaan lukte niet. Je poort en dukaten zijn niet gewijzigd.');}
+    showEntryGate(obj);renderUI();
+  }});
+  if(!read().id){gatePicker.open(true);return;}
+  try{showEntryGate(await loadEntryGate(read().id));renderUI();}
+  catch{setStatus('Je poort is bewaard maar kon niet worden getoond. Vernieuw om opnieuw te proberen.');}
+}
+
 async function boot() {
   const data = await catalog();
   catalogById = new Map(data.items.map(item => [item.id, item]));
@@ -1740,16 +1954,24 @@ async function boot() {
     }
   }
   if(farmProfile){farmSkies=mountFarmLandscape(T,scene);wireRendererComparison('webgl2');}
+  else if(hasPortal){mountFarmLandscape(T,scene);}
   await restorePlaced();
-  if(farmProfile){mountExtension();}
+  if(farmProfile||localLarge){mountExtension();}
   if(farmProfile)canvas.dataset.animalDetail=placed.filter(p=>p.object.userData.erfdier?.detail==='full').length;
   renderUI();
   setStatus(schoolYard?'Je eigen schoolkavel is geladen.':retainedPieces.length ? 'Kavel geladen. Sommige bewaarde delen zijn niet zichtbaar maar blijven bewaard.' : 'Kavel geladen. Je tegoed, voorraad en huis worden alleen lokaal bewaard.');
   resize();
-  if (!farmProfile) { if (schoolYard) wireRendererComparison('webgl2'); else if (localComparisonEnabled(location)) wireRendererComparison(); }
+  if (!farmProfile) { if (schoolYard||localLarge||firstPlay||hasPortal) wireRendererComparison('webgl2'); else if (localComparisonEnabled(location)) wireRendererComparison(); }
+  await initializeGatePicker();
+  function arriveAtErf(){
+   if(!arriving||!gateObject)return;
+   arriving=false;history.replaceState(null,'',location.pathname+location.search);
+   enterWalkMode(false,true);
+  }
+  if(gatePicker?.dialog.open)gatePicker.dialog.addEventListener('close',arriveAtErf,{once:true});else arriveAtErf();
   requestAnimationFrame(drawLoop);
 }
 
 boot().catch(error => {
-  setStatus(`De Steenwerf kon niet laden: ${error.message}`);
+  setStatus(`Mijn erf kon niet laden: ${error.message}`);
 });

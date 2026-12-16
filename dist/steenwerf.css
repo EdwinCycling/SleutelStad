@@ -269,3 +269,29 @@ body:has(.panel.collapsed) #build-dock { left: 50%; max-width: calc(100vw - 190p
     left: 50%; bottom: auto; top: 54px; max-width: calc(100vw - 16px);
   }
 }
+
+#gate-picker { width:min(940px,94vw); max-height:90dvh; padding:24px;
+  color:#183935; background:#fff9e8; border:2px solid #e4c57c; border-radius:24px; box-shadow:0 15px 65px #0007; }
+#gate-picker::backdrop { background:#102a29be; }
+.gate-heading small { font-weight:800; letter-spacing:.12em; color:#526861; }
+.gate-heading h2 { margin:.25rem 0 1rem; font-size:clamp(1.55rem,4vw,2.4rem); }
+.gate-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:10px; }
+.gate-cards button { display:flex; flex-direction:column; gap:5px; padding:5px 5px 9px;
+  text-align:left; color:inherit; border:2px solid #c8d3c7; background:#fff; border-radius:13px; cursor:pointer; font:inherit; }
+.gate-cards button[aria-pressed=true] { border-color:#216b56; box-shadow:inset 0 0 0 2px #216b56; background:#ecf6e8; }
+.gate-cards img { width:100%; aspect-ratio:16/10; object-fit:cover; border-radius:8px; }
+.gate-cards span { padding:0 4px; font-size:.94rem; font-weight:700; }
+.gate-cards button:focus-visible,.gate-actions button:focus-visible { outline:3px solid #2459b1; outline-offset:2px; }
+.gate-status { min-height:1em; margin:.6rem 0; color:#923521; }
+.gate-actions { display:flex; justify-content:flex-end; gap:10px; position:sticky; bottom:0; background:#fff9e8; padding-top:5px; }
+.gate-actions button { padding:10px 15px; border-radius:12px; font:inherit; border:1px solid #86a498; }
+.gate-actions button[data-gate-submit] { background:#28634d; color:#fff; }
+.gate-actions button:disabled { opacity:.55; cursor:not-allowed; }
+.store-filters {display:grid;gap:8px;margin:.6rem 0;}
+.store-filters label,#parcel-select-label {display:grid;gap:4px;}
+.store-filters input,.store-filters select,#parcel-select {width:100%;min-height:36px;font:inherit;}
+.repeat-build {display:flex;align-items:center;gap:7px;margin:.4rem 0;}
+#store [hidden],#parcel-select-label[hidden],#parcel-expand-large[hidden]{display:none}
+#first-yard:not([hidden]){display:grid;gap:.45rem}
+#first-yard p{margin:0}
+#first-city{display:block;color:inherit;text-underline-offset:.2em;margin-top:.25rem}

@@ -1,8 +1,11 @@
+import {factoryDetailVariant} from './kanaal-industrie.js';
+import {mountFactoryDress} from './factory-dress.js';
+import {woonFinish} from './woonkwaliteit.js';
 import {factoryBlocks} from './city-factories.js';
 import {factoryRouteActions} from './factory-route.js';
 
 const clip=(v,a,b)=>Math.max(a,Math.min(v,b));
-export function mountFactory(p,{T,group,owned,box,sign,loadModel,gl,brickMat}){
+export function mountFactory(p,{T,group,owned,box,sign,loadModel,gl,brickMat,mat}){
  const b=(x,y,z,w,h,d,color)=>box(x,y,z,w,h,d,color,false,group);
  const variations=new Map(),brickMaps=new Map();
  function neutralBrick(source){
@@ -34,13 +37,24 @@ export function mountFactory(p,{T,group,owned,box,sign,loadModel,gl,brickMat}){
   return variations.get(material);
  }
  const host=new T.Group();host.name=p.label;group.add(host);
- function piece({name,x,y,z,yaw=0,scale=1}){
-  loadModel('fabriek/'+name+'-Lite.glb').then(model=>{
+ const levels=[];
+ function piece(spec){
+  const level={spec,cur:null,fine:null,inFlight:null};
+  levels.push(level);request(level,factoryDetailVariant(spec.name,Infinity,gl));
+ }
+ function request(level,filename){
+  const {name,x,y,z,yaw=0,scale=1}=level.spec;
+  level.inFlight=filename;
+  loadModel('fabriek/'+filename).then(model=>{
    if(!model||!group.parent)return;
+   level.inFlight=null;
    model.position.set(x,y+.07,z);model.rotation.y=yaw;model.scale.multiplyScalar(scale);
-   model.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=true;o.userData.renderRealGeometry=true;o.material=Array.isArray(o.material)?o.material.map(m=>tint(m,name)):tint(o.material,name);}});
+   const full=!filename.endsWith('-Lite.glb');
+   model.traverse(o=>{if(o.isMesh){o.castShadow=gl&&(full||name==='schoorsteen');o.receiveShadow=true;o.userData.renderRealGeometry=true;o.material=Array.isArray(o.material)?o.material.map(m=>tint(m,name)):tint(o.material,name);}});
+   if(full){level.fine=model;if(level.cur)host.remove(level.cur);}
+   else level.cur=model;
    host.add(model);
-  }).catch(error=>{if(group.parent)console.warn('Fabrieksdeel niet geladen:',name,error);});
+  }).catch(error=>{level.inFlight=null;if(group.parent)console.warn('Fabrieksdeel niet geladen:',name,error);});
  }
  for(const block of p.blocks)piece(block);
  for(const stack of p.stacks)piece({...stack,name:'schoorsteen',y:0});
@@ -72,7 +86,8 @@ export function mountFactory(p,{T,group,owned,box,sign,loadModel,gl,brickMat}){
  if(p.route){
   const {walls,door,key}=p.route;
   for(const wall of walls){
-   b(wall.x,1.53,wall.z,wall.width,2.92,.20,entryMat);
+   const masonry=b(wall.x,1.53,wall.z,wall.width,2.92,.20,entryMat);
+   if(gl)woonFinish(T,mat,masonry,p.brick,'baksteen');
    b(wall.x,.51,wall.z,wall.width,.90,.235,'#536865');
    b(wall.x,1.02,wall.z,wall.width,.065,.253,'#c8af7c');
   }
@@ -110,7 +125,8 @@ export function mountFactory(p,{T,group,owned,box,sign,loadModel,gl,brickMat}){
  }
  for(const s of [p.station,...(p.route?.stations??[])]){
  const deskZ=s.z+.64,device=s===p.station?p.device:(s.label==='oude computer'?'pc':'boek');
- b(s.x,.88,deskZ,1.28,.075,.63,'#7e5740');
+ const top=b(s.x,.88,deskZ,1.28,.075,.63,'#7e5740');
+ if(gl)woonFinish(T,mat,top,'#896849','wood');
  for(const dx of [-.54,.54])for(const dz of [-.23,.23])b(s.x+dx,.46,deskZ+dz,.066,.83,.066,'#435151');
  const displayColors=['#325b59','#48636b','#536846','#765f45'];
  const c=displayColors[p.index%displayColors.length];
@@ -180,6 +196,8 @@ export function mountFactory(p,{T,group,owned,box,sign,loadModel,gl,brickMat}){
   }
   b(x+side*.79,.035,z+.34,.74,.071,.40,'#8e775d');
  }
+ const dress=mountFactoryDress(p,{T,group,owned,box,mat,gl});
+ let detailFrame=0;
  const running=p.stacks.filter(s=>s.smoking);
  const smoke=[];
  if(gl&&running.length){
@@ -188,7 +206,7 @@ export function mountFactory(p,{T,group,owned,box,sign,loadModel,gl,brickMat}){
   d.addColorStop(0,'rgba(239,234,222,.83)');d.addColorStop(.42,'rgba(233,231,223,.52)');d.addColorStop(1,'rgba(234,230,220,0)');
   ctx.fillStyle=d;ctx.fillRect(0,0,64,64);
   const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;owned.push(tex);
-  for(const stack of running)for(let i=0;i<6;i++){
+  for(const stack of running)for(let i=0;i<8;i++){
    const material=new T.SpriteMaterial({map:tex,transparent:true,opacity:0,depthWrite:false,color:'#8b9292'});owned.push(material);
    const sprite=new T.Sprite(material);group.add(sprite);smoke.push({stack,i,sprite});
   }
@@ -199,13 +217,23 @@ export function mountFactory(p,{T,group,owned,box,sign,loadModel,gl,brickMat}){
    if(archiveDoor)archiveDoor.position.x=state?.letterpers==='open'?1.55:0;
    if(keyModel)keyModel.visible=factoryRouteActions(p.route,state).includes(p.route.key);
   },
-  animate(t){
+  animate(t,x,z){
+   dress?.animate(x,z);
+   if(gl&&++detailFrame%6===1){
+    const choices=[];
+    for(const level of levels){
+     const d=Math.hypot(x-level.spec.x,z-level.spec.z)+level.spec.y*.36;
+     if(level.fine&&d>21){host.remove(level.fine);level.fine=null;if(level.cur)host.add(level.cur);}
+     if(!level.fine&&level.cur&&!level.inFlight&&d<13)choices.push({level,d});
+    }
+    for(const {level,d} of choices.sort((a,b)=>a.d-b.d).slice(0,7))request(level,factoryDetailVariant(level.spec.name,d,gl));
+   }
    if(keyModel?.visible){keyModel.rotation.y=t*1.25;keyModel.position.y=1.15+Math.sin(t*2.7)*.035;}
    for(const {stack,i,sprite} of smoke){
-    const age=((t*.17+i/6)%1+1)%1;
-    sprite.position.set(stack.x+age*2.9+Math.sin(age*7+t*.7)*age*.46,.13+stack.scale*9.9+age*3.13,stack.z+age*.64);
-    sprite.scale.setScalar(.43+age*1.72);
-    sprite.material.opacity=.39*clip(age*8,0,1)*(1-age)**1.25;
+    const age=((t*.125+i/8)%1+1)%1;
+    sprite.position.set(stack.x+age*4.0+Math.sin(age*6+t*.47)*age*.75,.13+stack.scale*9.9+age*3.7,stack.z+age*.64);
+    sprite.scale.setScalar(.38+age*2.08);
+    sprite.material.opacity=.44*clip(age*10,0,1)*(1-age)**1.25;
    }
   }
  };
