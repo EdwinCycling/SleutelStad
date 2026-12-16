@@ -1,3 +1,4 @@
+import {horseJumpTuck} from './steenwerf-springen.js';
 import {farmAnimalRoute,farmAnimalPose} from './steenwerf-erfleven.js';
 import { AnimationMixer } from './vendor/three.module.min.js';
 import { GLTFLoader } from './vendor/addons/loaders/GLTFLoader.js';
@@ -32,6 +33,10 @@ export async function makeYardAnimal(part, high=false){
  const idle=animations.find(a=>a.name==='Idle');
  if(idle)mixer.clipAction(idle).setEffectiveWeight(0).play();
  scene.userData.erfdier={small:part.smallAnimal===true,wheel:part.smallWheel===true,stride:part.smallStride,speed:part.smallSpeed,detail:high&&part.fullPath?'full':'lite',mixer,duration:clip.duration,feed:mixer.clipAction(clip),idle:idle?mixer.clipAction(idle):null,walk:walk?mixer.clipAction(walk):null};
+ if(part.horseRide){
+  const limb=(...names)=>names.map(name=>scene.getObjectByName(name)).filter(Boolean);
+  scene.userData.erfdier.jumpLegs={front:limb('VL','VR'),rear:limb('AL','AR')};
+ }
  return scene;
 }
 export function animateYardAnimal(piece,t){
@@ -108,9 +113,18 @@ export function animateSmallKit(pieces,t,blocked=()=>false){
 
 // The horse's transform belongs to its yard cell or to the rider. Only its
 // skeleton moves here, so idle and grazing can't lead it through a fence.
-export function animateYardHorse(piece,moving,distance,stride,ambientTime=null){
+export function animateYardHorse(piece,moving,distance,stride,ambientTime=null,jumpProgress=0){
  const a=piece.object.userData.erfdier;
  if(!a)return false;
+ if(jumpProgress>0&&jumpProgress<1&&a.jumpLegs){
+  sample(a,a.idle??a.feed,0);
+  const pose=horseJumpTuck(jumpProgress);
+  a.jumpBase??=Object.entries(a.jumpLegs).flatMap(([side,bones])=>
+    bones.map(bone=>({side,bone,rest:bone.quaternion.clone()})));
+  for(const {side,bone,rest} of a.jumpBase){bone.quaternion.copy(rest);bone.rotateX(pose[side]);}
+  return true;
+ }
+ a.jumpBase=null;
  const clip=moving&&a.walk?a.walk:(ambientTime!==null&&(ambientTime+piece.ix*.79)%14>8?a.feed:a.idle??a.feed);
  const time=moving&&a.walk?distance/Math.max(.15,stride)*clip.getClip().duration:ambientTime??0;
  sample(a,clip,time);

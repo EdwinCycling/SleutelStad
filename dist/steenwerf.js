@@ -18,7 +18,9 @@ import { WALL_FINISHES, canFinishWall, savedWallFinish } from './steenwerf-finis
 import { decorateInteriorWall } from './steenwerf-wall-visual.js';
 import { canOpenDevPrototypes } from './route-guidance.js';
 import {makeSmallFarmShowcase} from './steenwerf-kleine-proef.js';
-import {makeHorseTrial} from './steenwerf-paarden-proef.js';
+import {makeHorseTrial,SPRING_COURSE,SPRING_PROPS} from './steenwerf-paarden-proef.js';
+import {planHorseJump,advanceHorseJump,springCourseShapes} from './steenwerf-springen.js';
+import {mountSpringCourse,mountSpringRider} from './steenwerf-springbeeld.js';
 import { catalog } from './catalogus-data.js';
 import {
   PARTS, CELL, GRID_LIMIT, BUILD_ZONE_HALF, placementLimit, schoolPlacementLimit, PARCEL, KORENBLOEM_ASSETS, STORAGE_KEY, STARTER_STOCK, HOME_LAYOUT, ROOM_ROOF, hasRoomRoofSupports,
@@ -37,6 +39,8 @@ const schoolYard=query.get('school')==='1'||onlineDemo;
 const visitId=onlineDemo?query.get('visit'):(schoolYard?query.get('bezoek'):null);
 const showcase=!schoolYard&&query.get('dieren')==='1';
 const horseTrial=!schoolYard&&!showcase&&query.get('paarden')==='1';
+const trialSpringShapes=horseTrial?springCourseShapes(SPRING_COURSE,SPRING_PROPS):[];
+let springRider=null;
 const fromCity=!horseTrial&&(query.get('from')==='city'||schoolYard);
 const firstPlay=!schoolYard&&!showcase&&!horseTrial&&query.get('eerste')==='1';
 const hasPortal=fromCity&&!schoolYard;
@@ -672,11 +676,9 @@ function yardHorseFit(horse){
 }
 function gearPose(object,horse){
   const bone=partSpec.get(horse.partId).horseRide;
-  const {x,y,z}=horse.object.position,angle=horse.object.rotation.y;
-  const [ax,ay,az]=bone.anchor;
-  const c=Math.cos(angle),s=Math.sin(angle);
-  object.position.set(x+ax*c+az*s,y+ay,z-ax*s+az*c);
-  object.rotation.set(0,angle,0);
+  const joint=new T.Vector3(...bone.anchor).applyEuler(horse.object.rotation).add(horse.object.position);
+  object.position.copy(joint);
+  object.rotation.copy(horse.object.rotation);
   object.scale.set(...bone.gearScale);
 }
 function syncHorseGear(){
@@ -726,42 +728,92 @@ function checkHorse(horse){
 }
 function switchHorse(horse=nearbyHorse()){
   if(ride){
+    if(ride.jump)return;
     const shapes=walkingCollision();
     const spot=safeDismountPoint(ride,(x,z)=>canWalkTo(x,z,shapes)&&ridingBoundary({x,z},ride.polygon).inside);
     if(!spot){horseNotice='Hier kun je niet afstappen. Rijd een stukje naar een open plek.';updateWalkPrompt();return;}
     Object.assign(walkPlayer,spot,{yaw:ride.yaw+Math.PI,pitch:0});
-    ride=null;horseNotice=null;
+    ride=null;springRider?.hide();horseNotice=null;
   }else if(horse&&!busy&&!visiting){
     const result=checkHorse(horse);
     if(!result.allowed){updateWalkPrompt();return;}
     const {x,z}=horse.object.position,yaw=horse.object.rotation.y,gear=yardHorseFit(horse);
     const radius=partSpec.get(horse.partId).bounds.size[2]/2+.06;
-    ride={horse,gear,x,z,yaw,polygon:result.polygon,radius,distance:0};
+    ride={horse,gear,x,z,yaw,polygon:result.polygon,radius,distance:0,jump:null,y:0,forward:0};
+    syncSpringRider(0);
     Object.assign(walkPlayer,{x,z,yaw:yaw+Math.PI,pitch:0});horseNotice=null;
   }else return;
   walkKeys.clear();updateCamera();updateWalkPrompt();dirty=true;
 }
+function syncSpringRider(progress){
+  if(springRider&&ride){
+    const horse=ride.horse;
+    springRider.place(horse,progress,partSpec.get(horse.partId).horseRide);
+  }
+}
+function forwardRideInput(pad){
+  return pad?-pad.moveY:Number(walkKeys.has('w')||walkKeys.has('arrowup'))-Number(walkKeys.has('s')||walkKeys.has('arrowdown'));
+}
+function ridePathClear(x,z,shapes,ignoreRail=null){
+  const pos=ridingBoundary({x,z},ride.polygon),r=ride.radius;
+  if(!pos.inside||pos.clearanceM<Math.max(r,RIDE_RULES.minEdgeClearanceM)||!yardContains(state.parcel,x,z,r))return false;
+  for(const collider of shapes){
+    if(ignoreRail&&collider.key===ignoreRail&&collider.kind==='spring-rail')continue;
+    // In a centered jump the horse's width, not its length, has to fit between the two posts.
+    const width=ignoreRail&&collider.key===ignoreRail&&collider.kind==='spring-post'?.46:r;
+    const dx=Math.max(collider.minX-x,0,x-collider.maxX),dz=Math.max(collider.minZ-z,0,z-collider.maxZ);
+    if(dx*dx+dz*dz<=width*width)return false;
+  }
+  return !visiblePieces.some(p=>p!==ride.horse&&partSpec.get(p.partId)?.horseRide&&Math.hypot(x-p.object.position.x,z-p.object.position.z)<r+.65);
+}
+function availableJump(forward,shapes=walkingCollision()){
+  if(!ride||ride.jump||!horseTrial||visiting)return null;
+  const closed=!openDoorKeys.size&&![...doorSwings.values()].some(swing=>swing.target||swing.angle>.001);
+  return planHorseJump(ride,SPRING_COURSE,{forward,trial:horseTrial,visitor:visiting,closed,
+    canTraverse:(x,z,ignoredRail)=>ridePathClear(x,z,shapes,ignoredRail)});
+}
+function requestRideJump(){
+  if(!ride||ride.jump||!horseTrial)return;
+  const forward=yardPad.mode==='gamepad'?ride.forward:forwardRideInput(null);
+  const plan=availableJump(forward);
+  if(!plan){
+    ride.springMessageUntil=performance.now()+1700;
+    updateWalkPrompt();return;
+  }
+  ride.jump={plan,elapsed:0};
+  ride.springReady=null;ride.springMessageUntil=0;
+  updateWalkPrompt();dirty=true;
+}
 function updateRide(dt,pad){
   const down=(...keys)=>keys.some(key=>walkKeys.has(key));
-  const forward=pad?-pad.moveY:Number(down('w','arrowup'))-Number(down('s','arrowdown'));
+  const forward=forwardRideInput(pad);
   const turn=pad?-pad.moveX:Number(down('a','arrowleft'))-Number(down('d','arrowright'));
   const shapes=walkingCollision(),oldX=ride.x,oldZ=ride.z,oldYaw=ride.yaw,wasMoving=ride.moving;
-  const move=advanceHorseRide(ride,{forward,turn},dt,{canMove:(x,z)=>{
-    const pos=ridingBoundary({x,z},ride.polygon),r=ride.radius;
-    return pos.inside&&pos.clearanceM>=Math.max(r,RIDE_RULES.minEdgeClearanceM)&&
-      yardContains(state.parcel,x,z,r)&&!isWalkBlocked(x,z,r,shapes)&&
-      !visiblePieces.some(p=>p!==ride.horse&&partSpec.get(p.partId)?.horseRide&&Math.hypot(x-p.object.position.x,z-p.object.position.z)<r+.65);
-  }});
-  Object.assign(ride,move);
+  const oldY=ride.y;
+  ride.forward=forward;
+  let progress=0,pitch=0;
+  if(ride.jump){
+    const jump=ride.jump;jump.elapsed+=dt;
+    const pose=advanceHorseJump(jump.plan,jump.elapsed);
+    Object.assign(ride,{x:pose.x,y:pose.y,z:pose.z,yaw:pose.yaw,moving:true});
+    progress=pose.progress;pitch=pose.pitch;
+    if(pose.done){ride.jump=null;ride.springLast=jump.plan.number;}
+  }else{
+    const move=advanceHorseRide(ride,{forward,turn},dt,{canMove:(x,z)=>ridePathClear(x,z,shapes)});
+    Object.assign(ride,move,{y:0});
+    ride.springReady=availableJump(forward,shapes);
+  }
   ride.distance+=Math.hypot(ride.x-oldX,ride.z-oldZ);
-  ride.horse.object.position.set(ride.x,ride.horse.object.position.y,ride.z);
-  ride.horse.object.rotation.y=ride.yaw;
+  const animal=ride.horse.object;
+  animal.position.set(ride.x,ride.y,ride.z);
+  animal.rotation.order='YXZ';
+  animal.rotation.set(pitch,ride.yaw,0);
   Object.assign(walkPlayer,{x:ride.x,z:ride.z,yaw:ride.yaw+Math.PI});
-  animateYardHorse(ride.horse,ride.moving,ride.distance,partSpec.get(ride.horse.partId).horseRide.stride);
-  gearPose(ride.gear.object,ride.horse);
+  animateYardHorse(ride.horse,ride.moving,ride.distance,partSpec.get(ride.horse.partId).horseRide.stride,null,progress);
+  gearPose(ride.gear.object,ride.horse);syncSpringRider(progress);
   if(forward||turn)horseNotice=null;
   updateCamera();updateWalkPrompt();
-  if(ride.x!==oldX||ride.z!==oldZ||ride.yaw!==oldYaw||ride.moving!==wasMoving)dirty=true;
+  if(ride.x!==oldX||ride.z!==oldZ||ride.yaw!==oldYaw||ride.y!==oldY||ride.moving!==wasMoving)dirty=true;
 }
 
 function walkingDoors() {
@@ -789,7 +841,7 @@ function enterWalkMode(inZone=false,fromPortal=false) {
   }
   resetDoorSwings();
   scene.updateMatrixWorld(true);
-  const shapes = walkCollisionShapes(currentPieceRecords(), catalogById).concat(activeGateShapes());
+  const shapes = walkCollisionShapes(currentPieceRecords(), catalogById).concat(activeGateShapes(),trialSpringShapes);
   let spawn = horseTrial?{x:.60,z:6.25,yaw:0}:fromPortal&&gateObject&&!isWalkBlocked(YARD_PORTAL.x,YARD_PORTAL.z+1.6,WALK_RADIUS,shapes)?{x:YARD_PORTAL.x,z:YARD_PORTAL.z+1.6,yaw:0}:!inZone&&farmProfile&&!isWalkBlocked(FARM_START.x,FARM_START.z,WALK_RADIUS,shapes)?FARM_START:null;
   if(inZone){
    const z=currentZone();
@@ -925,8 +977,14 @@ function updateWalkPrompt() {
     const label=(swing?.target?'Sluit ':'Open ')+what+' · '+useKey;
     if(doorButton.textContent!==label)doorButton.textContent=label;
   }
-  const horseButton=$('#walk-horse');
+  const horseButton=$('#walk-horse'),springButton=$('#walk-spring');
   horseButton.hidden=!ride&&!horseCheck?.allowed;
+  horseButton.disabled=Boolean(ride?.jump);
+  springButton.hidden=!ride?.springReady||!!ride?.jump;
+  if(ride?.springReady){
+    const label='Spring over '+ride.springReady.number+' · '+yardKey('Spatie','X');
+    if(springButton.textContent!==label)springButton.textContent=label;
+  }
   if(ride||horseCheck?.allowed){
     const label=(ride?'Stap af':'Stap op')+' · '+useKey;
     if(horseButton.textContent!==label)horseButton.textContent=label;
@@ -958,6 +1016,12 @@ function updateWalkPrompt() {
   const walkTitle=$('#walk-hud strong .ss-icon-label'),title=ride?'Paardrijden':'Rondlopen';
   if(walkTitle.textContent!==title){walkTitle.textContent=title;$('#walk-hud').setAttribute('aria-label',title);}
   if(canvas.dataset.riding!==(ride?.horse.partId??''))canvas.dataset.riding=ride?.horse.partId??'';
+  if(horseTrial){
+    canvas.dataset.ridingYaw=ride?ride.yaw.toFixed(3):'';
+    canvas.dataset.jumping=ride?.jump?.plan?.id??'';
+    canvas.dataset.jumpHeight=(ride?.y??0).toFixed(3);
+    canvas.dataset.lastJump=ride?.springLast??'';
+  }
   const walkingHint=(place?place+' · ':'')+hint+(nearby?' · '+look:'');
   let display=walkingHint;
   if(sitting)display='Je zit · '+look+' · '+useKey+' om op te staan';
@@ -965,11 +1029,15 @@ function updateWalkPrompt() {
     ?useKey+' om op te stappen':HORSE_HINT[horseCheck.reason]??'Hier kun je nog niet opstappen.');
   if(ride)display=yardKey('WASD of pijltjes: stapvoets rijden','Linker stick: stapvoets rijden')
     +' · Laat los om stil te staan · '+useKey+': afstappen';
+  if(ride?.jump)display='Sprong '+ride.jump.plan.number+' · Je landt vanzelf';
+  else if(ride?.springReady)display='Hindernis '+ride.springReady.number+' · '+yardKey('Spatie: spring','X: spring');
+  else if(ride?.springMessageUntil>performance.now())display='Rijd rustig en recht naar het midden van een balk. Spring pas bij het seintje.';
   if(horseNotice)display=horseNotice;
   const status = $('#walk-status');
   if (status.textContent !== display) status.textContent = display;
   const exit=$('#walk-exit'),exitText=(ride?'Afstappen · ':'Terug naar bouwen · ')+yardKey('Esc','B');
   if(exit.textContent!==exitText)exit.textContent=exitText;
+  exit.disabled=Boolean(ride?.jump);
 }
 
 function toggleWalkDoor(piece = closestWalkDoor()) {
@@ -1000,7 +1068,7 @@ function toggleWalkDoor(piece = closestWalkDoor()) {
 
 function walkingCollision() {
   const key=JSON.stringify([...openDoorKeys].sort());
-  if(walkShapeKey!==key){walkShapeKey=key;walkShapes=walkCollisionShapes(walkRecords||currentPieceRecords(),catalogById,openDoorKeys).concat(activeGateShapes());}
+  if(walkShapeKey!==key){walkShapeKey=key;walkShapes=walkCollisionShapes(walkRecords||currentPieceRecords(),catalogById,openDoorKeys).concat(activeGateShapes(),trialSpringShapes);}
   return walkShapes;
 }
 function canWalkTo(x, z, shapes) {
@@ -1643,8 +1711,9 @@ function updateCamera() {
   if (walking) {
     if(ride){
       const dx=Math.sin(ride.yaw),dz=Math.cos(ride.yaw),height=partSpec.get(ride.horse.partId).horseRide.anchor[1];
-      camera.position.set(ride.x-dx*3.1-dz*.43,height+1.05,ride.z-dz*3.1+dx*.43);
-      camera.lookAt(ride.x+dx*1.3,height-.24,ride.z+dz*1.3);
+      const back=horseTrial?3.7:3.1,side=horseTrial?.55:.43,look=horseTrial?1.55:1.3;
+      camera.position.set(ride.x-dx*back-dz*side,height+1.05+ride.y*.48,ride.z-dz*back+dx*side);
+      camera.lookAt(ride.x+dx*look,height-.24+ride.y*.27,ride.z+dz*look);
       return;
     }
     camera.position.set(walkPlayer.x, sitting?sitting.target.pose.eye:1.62, walkPlayer.z);
@@ -1824,6 +1893,7 @@ function handleYardPad(frame,dt) {
   }
   if(walking){
     if(keys.has('back')||keys.has('menu'))exitWalkMode();
+    else if(ride&&horseTrial&&keys.has('radar'))requestRideJump();
     else if(menuStep(keys))driveGamepadMenu($('#walk-hud'),frame,{prefer:$('#walk-door')});
     else if(keys.has('confirm')){
       const control=document.activeElement;
@@ -1927,6 +1997,7 @@ for (const answer of document.querySelectorAll('[data-answer]')) {
   });
 }
 
+$('#walk-spring').addEventListener('click',()=>{requestRideJump();canvas.focus({preventScroll:true});});
 $('#walk-horse').addEventListener('click',()=>{if(walking){switchHorse();canvas.focus({preventScroll:true});}});
 $('#walk-seat').addEventListener('click',()=>{if(walking){toggleSeat();canvas.focus({preventScroll:true});}});
 $('#walk-weather').addEventListener('click',()=>{
@@ -2071,6 +2142,7 @@ window.addEventListener('keydown', event => {
   if (gatePicker?.dialog.open || busy || event.target?.matches?.('input,textarea,select,[contenteditable="true"]')) return;
   const key = event.key.toLowerCase();
   if (walking) {
+    if ((key===' '||event.code==='Space')&&ride&&horseTrial) {event.preventDefault();if(!event.repeat)requestRideJump();return;}
     if (key === 'escape') { event.preventDefault(); if(sitting)toggleSeat();else exitWalkMode(); return; }
     if (key === 'e' && !event.repeat) { event.preventDefault(); useWalkTarget(); return; }
     if (['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(key)) {
@@ -2173,6 +2245,12 @@ async function boot() {
   if(farmProfile){farmSkies=mountFarmLandscape(T,scene);wireRendererComparison('webgl2');}
   else if(hasPortal||horseTrial){mountFarmLandscape(T,scene);}
   await restorePlaced();
+  if(horseTrial){
+    mountSpringCourse(scene,SPRING_COURSE,SPRING_PROPS,()=>{dirty=true;});
+    springRider=mountSpringRider(scene,()=>{
+      syncSpringRider(ride?.jump?.elapsed/ride?.jump?.plan?.duration||0);dirty=true;
+    });
+  }
   if(farmProfile||largeView){mountExtension();}
   if(farmProfile)canvas.dataset.animalDetail=placed.filter(p=>p.object.userData.erfdier?.detail==='full').length;
   renderUI();
@@ -2200,7 +2278,7 @@ async function boot() {
    $('#back-link').href='/';$('#back-link').textContent='← Terug naar start';
    $('#class-yard-tools').hidden=false;$('#class-yard-tools > a').hidden=true;$('#class-yard-share').hidden=true;
    $('#reset').hidden=true;
-   $('#class-yard-feedback').textContent='Paardenweide · Open de weidepoort, loop naar binnen en sluit de poort. Met een passend zadel kun je opstappen.';
+   $('#class-yard-feedback').textContent='Paardenweide · Sluit de poort achter je. Rijd rustig naar het midden van een lage hindernis en spring bij het seintje.';
    setStatus('Dit is een oefenerf. Wijzigingen blijven alleen in dit tabblad.');
   }
   if(showcase){

@@ -1,0 +1,110 @@
+[
+  {
+    "id": "springparcours.grondbalk",
+    "naam": "Grondbalk",
+    "versie": "1.0.0",
+    "categorie": "Kinderboerderij / Paardenweide",
+    "bron": "grondbalk.blend",
+    "bestand": "grondbalk.glb",
+    "assen": {
+      "boven": "+Y",
+      "voor": "+Z"
+    },
+    "bytes": 14572,
+    "driehoeken": 684,
+    "sha256": "3d2634efacc1bad98da6626bd06eb215e9f3f235684e31c7559fcc57b99b0081",
+    "breedteM": 2.4,
+    "botsing": "spring-prop"
+  },
+  {
+    "id": "springparcours.opstapblok",
+    "naam": "Houten opstapblok",
+    "versie": "1.0.0",
+    "categorie": "Kinderboerderij / Paardenweide",
+    "bron": "opstapblok.blend",
+    "bestand": "opstapblok.glb",
+    "assen": {
+      "boven": "+Y",
+      "voor": "+Z"
+    },
+    "bytes": 121644,
+    "driehoeken": 3752,
+    "sha256": "8bed44e1339fd907d30d759ea50a2f460aedf9fb45ed8f3c8bfdbe917f65a9b9",
+    "hoogteM": 0.43,
+    "botsing": "spring-prop"
+  },
+  {
+    "id": "springparcours.ruiter",
+    "naam": "Springruiter",
+    "versie": "1.0.0",
+    "categorie": "Kinderboerderij / Paardenweide",
+    "bron": "ruiter.blend",
+    "bestand": "ruiter.glb",
+    "assen": {
+      "boven": "+Y",
+      "voor": "+Z"
+    },
+    "bytes": 282084,
+    "driehoeken": 14906,
+    "sha256": "f3d60eccf6335046b760aadcc689a07e9fcb14d3b22d08bb99c7aece99fef884",
+    "anker": "zadelzit",
+    "clips": [
+      "Sit",
+      "Jump"
+    ]
+  },
+  {
+    "id": "springparcours.spring-hoog",
+    "naam": "Blauwe oefensprong",
+    "versie": "1.0.0",
+    "categorie": "Kinderboerderij / Paardenweide",
+    "bron": "sprong-3.blend",
+    "bestand": "spring-hoog.glb",
+    "assen": {
+      "boven": "+Y",
+      "voor": "+Z"
+    },
+    "bytes": 266472,
+    "driehoeken": 9900,
+    "sha256": "a66550176f3acbb04efc2f75e849a2e3a00d335b0bee6da594216a1d49369ea4",
+    "hartBalkM": 0.5,
+    "staanderAfstandM": 2.4,
+    "botsing": "spring-rail + spring-post"
+  },
+  {
+    "id": "springparcours.spring-laag",
+    "naam": "Groene lage sprong",
+    "versie": "1.0.0",
+    "categorie": "Kinderboerderij / Paardenweide",
+    "bron": "sprong-1.blend",
+    "bestand": "spring-laag.glb",
+    "assen": {
+      "boven": "+Y",
+      "voor": "+Z"
+    },
+    "bytes": 234816,
+    "driehoeken": 9036,
+    "sha256": "f77245b806762d9f71f872fd6be56b268dfdecd44095bdc50f378ed0ab768c57",
+    "hartBalkM": 0.2,
+    "staanderAfstandM": 2.4,
+    "botsing": "spring-rail + spring-post"
+  },
+  {
+    "id": "springparcours.spring-midden",
+    "naam": "Rode middelste sprong",
+    "versie": "1.0.0",
+    "categorie": "Kinderboerderij / Paardenweide",
+    "bron": "sprong-2.blend",
+    "bestand": "spring-midden.glb",
+    "assen": {
+      "boven": "+Y",
+      "voor": "+Z"
+    },
+    "bytes": 251364,
+    "driehoeken": 9468,
+    "sha256": "c84af24c4f9ea1a1f1bebb0b845a90c7df3eebf10eb9214d813ad9c5cbb28ef8",
+    "hartBalkM": 0.35,
+    "staanderAfstandM": 2.4,
+    "botsing": "spring-rail + spring-post"
+  }
+]

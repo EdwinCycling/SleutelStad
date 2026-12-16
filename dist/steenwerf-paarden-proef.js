@@ -1,5 +1,15 @@
 import {canPlace,PARTS,CELL,initialState} from './steenwerf-core.js';
 
+export const SPRING_COURSE=Object.freeze([
+  Object.freeze({id:'spring-1',number:1,x:3.8,z:-2.9,width:2.4,height:.20}),
+  Object.freeze({id:'spring-2',number:2,x:0,z:-2.9,width:2.4,height:.35}),
+  Object.freeze({id:'spring-3',number:3,x:-3.8,z:-2.9,width:2.4,height:.50})
+]);
+export const SPRING_PROPS=Object.freeze([
+  Object.freeze({id:'opstapblok',x:3.9,z:3.45,yaw:0}),
+  Object.freeze({id:'grondbalk',x:0,z:-5.28,yaw:0})
+]);
+
 // A temporary practice yard, not a player save or a separate game.
 export function makeHorseTrial(){
  const state=initialState(),parts=new Map(PARTS.map(part=>[part.id,part]));
@@ -27,10 +37,10 @@ export function makeHorseTrial(){
  add('erf-voederbak',5,-4,3);
  add('paard-fries',-3,0);
  add('zadel-paard',-3,0);
- add('paard-haflinger',3,-3,1);
+ add('paard-haflinger',4,0,1);
  add('pony-bont',2,1,1);
  add('zadel-pony',2,1,1);
- add('pony-shetland',-3,-3,2);
+ add('pony-shetland',-4,2,2);
  for(const id of ['zadel-paard','zadel-pony','dekje-paard','dekje-pony'])state.stock[id]=2;
  state.balance=200;state.testDukatenGranted=true;
  return state;
