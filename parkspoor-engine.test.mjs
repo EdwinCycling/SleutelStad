@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {instantiatePorts,connectPorts,openEnds,routeEdges,canReverse,grantBlock,advanceTrain,advanceRailTrain,poseOnTrack,centeredCarPose,validateTrackPlacement,snapToSocket} from './dist/parkspoor-engine.js';
-import manifest from '../miniatuurspoor-astra/models/manifest.json' with {type:'json'};
+import manifest from './dist/models/parkspoor/manifest.json' with {type:'json'};
 import {initialState,buyPart,restoreParkspoor,grantLocalTestDukaten} from './dist/steenwerf-core.js';
 import {SPRINTER_MODELS,SPRINTER_PARTS} from './dist/parkspoor-sprinter-data.js';
 const piece=(id,x,z,yaw=0,state)=>({id:id+'-'+x+'-'+z,partId:id,x,z,yaw,...(state?{state}:{})});
