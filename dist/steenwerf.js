@@ -13,7 +13,8 @@ import * as T from './vendor/three.module.min.js';
 import { nativePiece } from './props.js';
 import {PARKSPOOR_MANIFEST as PARKSPOOR_BASE_MANIFEST,PARKSPOOR_PARTS as PARKSPOOR_BASE_PARTS} from './parkspoor-data.js';
 import {SPRINTER_MODELS,SPRINTER_PARTS} from './parkspoor-sprinter-data.js';
-import {buildTrackGraph,openEnds,portsForPiece,snapToSocket,validateTrackPlacement,routeFromTrack,poseOnTrack,centeredCarPose,advanceRailTrain,canReverse,reverseTrain,grantBlock} from './parkspoor-engine.js';
+import {buildTrackGraph,snapToSocket,validateTrackPlacement,poseOnTrack} from './parkspoor-engine.js';
+import {PARK_COACH,canCoupleParkCoach,parkCoachIsRideable,parkTrainStopped,parkConsist,parkRouteAt,parkStepAt,parkCarPoses,parkFootprint,parkFits,parkHasFreeFootprint,parkCanStart,reverseParkConsist,locateParkSpawn,advanceParkConsist} from './parkspoor-train.js';
 import { canvasRenderer } from './fallback.js';
 import { chooseStreetRenderer, localComparisonEnabled } from './straat-compare.js';
 import { summarizeFrameTimes } from './steenwerf-frame-times.js';
@@ -21,6 +22,7 @@ import { WALL_FINISHES, canFinishWall, savedWallFinish } from './steenwerf-finis
 import { decorateInteriorWall } from './steenwerf-wall-visual.js';
 import { canOpenDevPrototypes } from './route-guidance.js';
 import {loadBouwstadExample} from './steenwerf-bouwstad.js';
+import {bouwstadParkspoor,BOUWSTAD_STATION,BOUWSTAD_STATION_ID} from './steenwerf-bouwstad-parkspoor.js';
 import {makeSmallFarmShowcase} from './steenwerf-kleine-proef.js';
 import {makeHorseTrial,SPRING_COURSE,SPRING_PROPS} from './steenwerf-paarden-proef.js';
 import {planHorseJump,advanceHorseJump,springCourseShapes} from './steenwerf-springen.js';
@@ -196,7 +198,7 @@ let activeId = null;
 let activeTurn = 0;
 let selectedKey = null, hoverKey = null, hoverPointer = null, lastHoverTime = -Infinity;
 let railTool=null, railObjects=new Map(), railVehicles=new Map(), railSelectedTrain=null, railRunning=false, railLastFrame=0;
-let railSelectedSwitch=null;
+let railEditBusy=false;
 let railControlsSignature='',railStatusUntil=0;
 const buildDock=$('#build-dock'), buildFeedback=$('#build-feedback'), outline=$('#build-outline');
 const jointGroup=new T.Group();
@@ -299,21 +301,34 @@ function renderRailwayPanel(message=''){
  for(const track of state.railway.tracks){const model=PARKSPOOR_MANIFEST.models[track.partId];if(!model)continue;for(const edge of graph.edges.filter(e=>e.pieceId===track.id)){const n=Math.max(2,Math.ceil(edge.length/.08));railCtx.strokeStyle=track.partId.includes('wissel')?'#8a653d':'#473f36';railCtx.lineWidth=track.partId==='spoor-halte'?9:6;railCtx.beginPath();for(let i=0;i<=n;i++){const p=poseOnTrack(track,edge,edge.length*i/n,PARKSPOOR_MANIFEST);if(i===0)railCtx.moveTo(px(p.x),pz(p.z));else railCtx.lineTo(px(p.x),pz(p.z));}railCtx.stroke();}}
  for(const port of graph.openEnds){railCtx.fillStyle='#d84335';railCtx.beginPath();railCtx.arc(px(port.point.x),pz(port.point.z),5,0,Math.PI*2);railCtx.fill();}
  for(const signal of state.railway.tracks.filter(t=>PARKSPOOR_MANIFEST.models[t.partId]?.category==='sein')){railCtx.fillStyle=signal.state?.aspect==='groen'?'#20864c':'#d84335';railCtx.beginPath();railCtx.arc(px(signal.x),pz(signal.z),4,0,Math.PI*2);railCtx.fill();}
- for(const tr of state.railway.trains){const t=railVehicles.get(tr.id);if(t){railCtx.fillStyle='#f5cb31';railCtx.beginPath();railCtx.arc(px(t.position.x),pz(t.position.z),6,0,Math.PI*2);railCtx.fill();}}
+ for(const t of railVehicles.values())for(const [pose,color] of [[t.position,'#f5cb31'],[t.tailPosition,'#1989ac']]){
+  if(!pose)continue;railCtx.fillStyle=color;railCtx.beginPath();railCtx.arc(px(pose.x),pz(pose.z),6,0,Math.PI*2);railCtx.fill();
+ }
  const tools=$('#parkspoor-tools'),trains=$('#parkspoor-trains'),kind=$('#parkspoor-train-kind'),switchSelect=$('#parkspoor-switch-kind'),signalSelect=$('#parkspoor-signal-kind'),switches=state.railway.tracks.filter(t=>t.partId.includes('wissel')),signals=state.railway.tracks.filter(t=>PARKSPOOR_MANIFEST.models[t.partId]?.category==='sein');
- const signature=JSON.stringify([railTool,railSelectedTrain,state.stock,state.railway.tracks.map(t=>[t.id,t.partId,t.state?.branch,t.state?.aspect]),state.railway.trains.map(t=>[t.id,t.partId])]);
- if(signature!==railControlsSignature){railControlsSignature=signature;tools.replaceChildren();for(const part of [...railParts('track'),...railParts('trackProp')]){const b=document.createElement('button'),qty=state.stock[part.id]||0;b.textContent=`${part.label} · ${qty} op voorraad`;b.disabled=!qty;b.className=railTool===part.id?'is-selected':'';b.onclick=()=>{railTool=part.id;renderRailwayPanel(part.layer==='trackProp'?'Klik vlak naast een spoor om een sein te plaatsen.':'Klik op een rood spooreinde om aan te sluiten.');};tools.append(b);}trains.replaceChildren();for(const item of state.railway.trains){const b=document.createElement('button'),v=railVehicles.get(item.id);b.dataset.trainId=item.id;b.textContent=`${item.label}${v?` · ${v.speed.toFixed(1)} m/s`:''}`;b.setAttribute('aria-pressed',String(item.id===railSelectedTrain));b.onclick=()=>{railSelectedTrain=item.id;renderRailwayPanel();};trains.append(b);}const oldKind=kind.value;kind.replaceChildren(...railParts('railVehicle').filter(p=>(state.stock[p.id]||0)>0).map(p=>new Option(`${p.label} · ${state.stock[p.id]} op voorraad`,p.id)));if([...kind.options].some(o=>o.value===oldKind))kind.value=oldKind;const oldSwitch=switchSelect.value;switchSelect.replaceChildren(...switches.map(t=>new Option(`${PARKSPOOR_PARTS.find(p=>p.id===t.partId)?.label||'Wissel'} · ${t.state?.branch?'afbuigend':'recht'}`,t.id)));if(switches.some(t=>t.id===oldSwitch))switchSelect.value=oldSwitch;else if(switches[0])switchSelect.value=switches[0].id;const oldSignal=signalSelect.value;signalSelect.replaceChildren(...signals.map(t=>new Option(`${t.state?.aspect==='groen'?'Groen':'Rood'} · ${PARKSPOOR_PARTS.find(p=>p.id===t.partId)?.label||'sein'}`,t.id)));if(signals.some(t=>t.id===oldSignal))signalSelect.value=oldSignal;else if(signals[0])signalSelect.value=signals[0].id;}
- for(const b of trains.querySelectorAll('[data-train-id]')){const v=railVehicles.get(b.dataset.trainId),item=state.railway.trains.find(t=>t.id===b.dataset.trainId);if(item)b.textContent=`${item.label}${v?` · ${v.speed.toFixed(1)} m/s${v.stopReason==='station'?' · halte':v.stopReason==='openEnd'?' · spoor eindigt':v.stopReason==='blockedBlock'?' · '+(v.railExplanation||'wacht'):''}`:''}`;}
- if(message){railStatusUntil=performance.now()+2400;$('#parkspoor-status').textContent=message;}else if(performance.now()>railStatusUntil)$('#parkspoor-status').textContent=`${state.railway.tracks.length} railstukken · ${graph.openEnds.length} open aansluitingen${graph.openEnds.length?' (rood)':''}.`;
- $('#parkspoor-drive').disabled=!state.railway.trains.length||!graph.edges.length;
- $('#parkspoor-stop').disabled=!railRunning;$('#parkspoor-reverse').disabled=!railSelectedTrain||!canReverse(railVehicles.get(railSelectedTrain)||{speed:1});
- const selectedSwitch=switches.find(t=>t.id===switchSelect.value),switchOccupied=selectedSwitch&&[...railVehicles.values()].some(v=>v.route?.steps?.slice(v.segment,Math.min(v.segment+3,v.route.steps.length)).some(s=>s.edge.pieceId===selectedSwitch.id));
- $('#parkspoor-switch').disabled=railRunning||!selectedSwitch||switchOccupied;$('#parkspoor-switch').title=switchOccupied?'Een trein is nog op of vlak voor de wissel.':'Stop de trein om de wissel te bedienen.';
- $('#parkspoor-signal').disabled=!signals.length||railRunning;
+ const signature=JSON.stringify([railTool,railSelectedTrain,state.stock,state.railway.tracks.map(t=>[t.id,t.partId,t.state?.branch,t.state?.aspect]),state.railway.trains.map(t=>[t.id,t.partId,t.coachId])]);
+ if(signature!==railControlsSignature){railControlsSignature=signature;tools.replaceChildren();for(const part of [...railParts('track'),...railParts('trackProp')]){const b=document.createElement('button'),qty=state.stock[part.id]||0;b.textContent=`${part.label} · ${qty} op voorraad`;b.disabled=!qty;b.className=railTool===part.id?'is-selected':'';b.onclick=()=>{railTool=part.id;renderRailwayPanel(part.layer==='trackProp'?'Klik vlak naast een spoor om een sein te plaatsen.':'Klik op een rood spooreinde om aan te sluiten.');};tools.append(b);}trains.replaceChildren();for(const item of state.railway.trains){const b=document.createElement('button'),v=railVehicles.get(item.id);b.dataset.trainId=item.id;b.textContent=`${item.label}${v?` · ${v.speed.toFixed(1)} m/s`:''}`;b.setAttribute('aria-pressed',String(item.id===railSelectedTrain));b.onclick=()=>{railSelectedTrain=item.id;renderRailwayPanel();};trains.append(b);}const oldKind=kind.value;kind.replaceChildren(...railParts('railVehicle').filter(p=>p.id!==PARK_COACH&&(state.stock[p.id]||0)>0).map(p=>new Option(`${p.label} · ${state.stock[p.id]} op voorraad`,p.id)));if([...kind.options].some(o=>o.value===oldKind))kind.value=oldKind;const oldSwitch=switchSelect.value;switchSelect.replaceChildren(...switches.map(t=>new Option(`${PARKSPOOR_PARTS.find(p=>p.id===t.partId)?.label||'Wissel'} · ${t.state?.branch?'afbuigend':'recht'}`,t.id)));if(switches.some(t=>t.id===oldSwitch))switchSelect.value=oldSwitch;else if(switches[0])switchSelect.value=switches[0].id;const oldSignal=signalSelect.value;signalSelect.replaceChildren(...signals.map(t=>new Option(`${t.state?.aspect==='groen'?'Groen':'Rood'} · ${PARKSPOOR_PARTS.find(p=>p.id===t.partId)?.label||'sein'}`,t.id)));if(signals.some(t=>t.id===oldSignal))signalSelect.value=oldSignal;else if(signals[0])signalSelect.value=signals[0].id;}
+ const selected=railVehicles.get(railSelectedTrain),coachReady=selected&&canCoupleParkCoach(selected.partId)&&!selected.coachId;
+ const reasons={station:'halte',openEnd:'spoor eindigt',occupied:'wacht op trein',signal:'rood sein',invalidTrack:'past niet op de rails'};
+ for(const b of trains.querySelectorAll('[data-train-id]')){
+  const v=railVehicles.get(b.dataset.trainId),item=state.railway.trains.find(t=>t.id===b.dataset.trainId);
+  if(item)b.textContent=item.label+(item.coachId?' + open wagon':'')+(v?` · ${v.speed.toFixed(1)} m/s`+(reasons[v.stopReason]?' · '+reasons[v.stopReason]:''):'');
+ }
+ if(message){railStatusUntil=performance.now()+3600;$('#parkspoor-status').textContent=message;}
+ else if(performance.now()>railStatusUntil)$('#parkspoor-status').textContent=`${state.railway.tracks.length} railstukken · ${graph.openEnds.length} open aansluitingen${graph.openEnds.length?' (rood)':''}.`;
+ $('#parkspoor-place-train').disabled=railEditBusy||!kind.value||railRunning;
+ $('#parkspoor-drive').disabled=railEditBusy||!selected||selected.partId===PARK_COACH||!parkTrainStopped(selected)||!selected.route;
+ $('#parkspoor-stop').disabled=!railRunning;$('#parkspoor-reverse').disabled=railEditBusy||!selected?.route||!parkTrainStopped(selected)||selected.partId===PARK_COACH;
+ const attach=$('#parkspoor-attach-coach'),unplace=$('#parkspoor-return-legacy-coach');
+ attach.hidden=!coachReady;attach.disabled=railEditBusy||railRunning||!coachReady||!(state.stock[PARK_COACH]>0);
+ attach.title=state.stock[PARK_COACH]>0?'Gebruik een open wagon uit je voorraad.':'Koop eerst een open zitwagen bij De Bouwdoos.';
+ unplace.hidden=selected?.partId!==PARK_COACH;unplace.disabled=railEditBusy||railRunning||state.stock[PARK_COACH]>=99;
+ const selectedSwitch=switches.find(t=>t.id===switchSelect.value),switchOccupied=selectedSwitch&&turnoutLocked(selectedSwitch.id);
+ $('#parkspoor-switch').disabled=railEditBusy||railRunning||!selectedSwitch||switchOccupied;$('#parkspoor-switch').title=switchOccupied?'De trein of zijn wagon staat nog op deze wissel.':'Stop de trein om de wissel te bedienen.';
+ $('#parkspoor-signal').disabled=railEditBusy||!signals.length||railRunning;
 }
 function railCanvasPoint(event){const r=railMap.getBoundingClientRect(),z=railZone(),half=12,scale=Math.min(r.width,r.height)/(half*2);return{x:z.x+(event.clientX-r.left-r.width/2)/scale,z:z.z+(event.clientY-r.top-r.height/2)/scale};}
 railMap.addEventListener('click',async event=>{
- if(!railTool)return;const part=PARKSPOOR_PARTS.find(p=>p.id===railTool);if(!part||!(state.stock[part.id]>0))return;
+ if(visiting||railEditBusy||railRunning||!railTool||!ensureCurrentSave())return;const part=PARKSPOOR_PARTS.find(p=>p.id===railTool);if(!part||!(state.stock[part.id]>0))return;
  const p=railCanvasPoint(event),graph=railGraph();let candidate={id:`rail-${Date.now()}`,partId:part.id,x:p.x,z:p.z,y:.0565,yaw:0,state:{branch:0}};
  if(part.layer==='trackProp'){let best=null,bestDist=Infinity;for(const edge of graph.edges){const track=state.railway.tracks.find(t=>t.id===edge.pieceId);for(let d=0;d<=edge.length;d+=.08){const pose=poseOnTrack(track,edge,d,PARKSPOOR_MANIFEST),distance=Math.hypot(pose.x-p.x,pose.z-p.z);if(distance<bestDist){bestDist=distance;best={pose,edge};}}}if(!best||bestDist>.65){renderRailwayPanel('Plaats een sein vlak naast de spoorlijn.');return;}candidate={...candidate,x:best.pose.x,z:best.pose.z,y:.0565,yaw:best.pose.yaw,state:{aspect:part.id==='sein-groen'?'groen':'rood'},edgeId:best.edge.id};state.railway.tracks.push(candidate);state.stock[part.id]--;if(!await save()){state.railway.tracks.pop();state.stock[part.id]++;renderRailwayPanel('Niet opgeslagen; sein en voorraad zijn teruggezet.');return;}railTool=null;await syncRailwayObjects();renderRailwayPanel('Sein geplaatst. Rood houdt de trein vóór dit baanvak tegen.');renderUI();return;}
  if(!state.railway.tracks.length){if(!yardContains(state.parcel,candidate.x,candidate.z,.2)){renderRailwayPanel('Dit spoorstuk valt buiten je bouwvak.');return;}state.railway.tracks.push(candidate);state.stock[part.id]--;if(!await save()){state.railway.tracks.pop();state.stock[part.id]++;renderRailwayPanel('Niet opgeslagen; rail en voorraad zijn teruggezet.');return;}railTool=null;await syncRailwayObjects();renderRailwayPanel('Eerste rail ligt. Klik op een rood spooreinde om verder te bouwen.');renderUI();return;}
@@ -324,41 +339,187 @@ railMap.addEventListener('click',async event=>{
  if(!await save()){state.railway.tracks.pop();state.stock[part.id]++;renderRailwayPanel('Niet opgeslagen; rail en voorraad zijn teruggezet.');return;}
  railTool=null;await syncRailwayObjects();renderRailwayPanel('Rail aangesloten. Open einden zijn rood; verder bouwen kan gewoon.');renderUI();
 });
+const allRailVehicles=()=>[...railVehicles.values()];
+const turnoutLocked=id=>allRailVehicles().some(v=>parkFootprint(v,PARKSPOOR_MANIFEST).has(id)||(v.reserved||[]).includes(id));
+const railCanEdit=()=>!railEditBusy&&!railRunning&&!visiting&&!schoolYard&&ensureCurrentSave();
+const railModelId=t=>PARKSPOOR_MANIFEST.models[t.partId]?.category==='sein'?(t.state?.aspect==='groen'?'sein-groen':'sein-rood'):t.partId;
+function paintRailVehicle(v){
+ const poses=parkCarPoses(v,v.route,v.distance,state.railway.tracks,PARKSPOOR_MANIFEST);
+ if(!poses)return false;
+ const set=(object,p)=>{object.position.set(p.x,p.y,p.z);object.rotation.y=p.yaw*Math.PI/180;};
+ v.position=poses.lead;v.tailPosition=poses.tail;set(v.object,v.position);
+ if(v.tailObject&&v.tailPosition)set(v.tailObject,v.tailPosition);
+ return true;
+}
+function railSavedAnchor(v){
+ const a=parkStepAt(v.route,v.distance);
+ return a?{edgeId:a.edge.id,railDirection:a.railDirection,distance:a.distance,direction:v.direction||1,x:v.position.x,z:v.position.z,yaw:v.position.yaw}:null;
+}
+function railStationPoints(v){
+ const assembly=parkConsist(v,PARKSPOOR_MANIFEST);
+ return v.route.steps.flatMap((step,i)=>step.edge.partId==='spoor-halte'?[{
+  edgeId:step.edge.id,distance:v.route.offsets[i]+step.edge.length*.50+(parkCoachIsRideable(v)&&v.direction!==-1?assembly.spacing:0),
+ }]:[]).filter(s=>v.route.closed||s.distance<v.route.total-assembly.front-.08)
+ .map(s=>({...s,distance:v.route.closed?s.distance%v.route.total:s.distance}));
+}
+function refreshRailRoute(v,graph){
+ const current=parkStepAt(v.route,v.distance);
+ if(!current)return false;
+ const route=parkRouteAt(graph,current.edge.id,current.railDirection,current.distance);
+ if(!parkFits(v,route,route?.distance,PARKSPOOR_MANIFEST))return false;
+ v.route=route;v.distance=route.distance;v.stations=railStationPoints(v);return true;
+}
 async function syncRailwayObjects(){
- const wanted=new Map([...state.railway.tracks,...state.railway.trains.map(t=>({...t,layer:'railVehicle'}))].map(x=>[x.id,x]));
- for(const [id,obj] of [...railObjects])if(!wanted.has(id)){scene.remove(obj);railObjects.delete(id);}
- for(const t of state.railway.tracks){const current=railObjects.get(t.id),wantedModel=PARKSPOOR_MANIFEST.models[t.partId]?.category==='sein'?(t.state?.aspect==='groen'?'sein-groen':'sein-rood'):t.partId;if(current&&current.userData.railModel!==wantedModel){scene.remove(current);railObjects.delete(t.id);}}
- for(const [id,obj] of [...railVehicles])if(!wanted.has(id)){scene.remove(obj.object);railVehicles.delete(id);}
- for(const t of state.railway.tracks){if(railObjects.has(t.id))continue;try{const displayId=PARKSPOOR_MANIFEST.models[t.partId]?.category==='sein'?(t.state?.aspect==='groen'?'sein-groen':'sein-rood'):t.partId,obj=await modelFor(displayId);obj.position.set(t.x,t.y??.0565,t.z);obj.rotation.y=(t.yaw||0)*Math.PI/180;obj.userData.railModel=displayId;scene.add(obj);railObjects.set(t.id,obj);}catch{}}
- for(const tr of state.railway.trains){if(railVehicles.has(tr.id))continue;try{const object=await modelFor(tr.partId),route=tr.edgeId?routeFromTrack(railGraph(),tr.edgeId.split(':')[0],{direction:tr.direction||1}):null,v={object,...tr,position:{x:tr.x||0,z:tr.z||0,yaw:tr.yaw||0},speed:0,distance:tr.distance||0,segment:0,targetSpeed:0,route};object.position.set(v.position.x,.0665,v.position.z);object.rotation.y=v.position.yaw*Math.PI/180;if(tr.partId==='parkspoor-sprinter'){v.tailObject=await nativePiece('parkspoor/parkspoor-sprinter-staart.glb');const d=(route?.steps?.slice(0,v.segment).reduce((n,s)=>n+s.edge.length,0)||0)+v.distance,rear=sprinterPose(route,d-1.1);if(rear){v.tailObject.position.set(rear.x,rear.y,rear.z);v.tailObject.rotation.y=(rear.yaw+180)*Math.PI/180;}else{const yaw=v.position.yaw*Math.PI/180;v.tailObject.position.set(v.position.x-Math.sin(yaw)*1.1,.0665,v.position.z-Math.cos(yaw)*1.1);v.tailObject.rotation.y=yaw+Math.PI;}scene.add(v.tailObject);}scene.add(object);railVehicles.set(tr.id,v);}catch{}}
+ const keep=new Set(state.railway.tracks.map(t=>t.id)),graph=railGraph();
+ for(const [id,obj] of railObjects)if(!keep.has(id)||obj.userData.railModel!==railModelId(state.railway.tracks.find(t=>t.id===id))){scene.remove(obj);railObjects.delete(id);}
+ const trains=new Set(state.railway.trains.map(t=>t.id));
+ for(const [id,v] of railVehicles)if(!trains.has(id)){scene.remove(v.object);if(v.tailObject)scene.remove(v.tailObject);railVehicles.delete(id);}
+ for(const t of state.railway.tracks){
+  if(railObjects.has(t.id))continue;
+  const displayId=railModelId(t),obj=await modelFor(displayId);
+  obj.position.set(t.x,t.y??.0565,t.z);obj.rotation.y=(t.yaw||0)*Math.PI/180;obj.userData.railModel=displayId;scene.add(obj);railObjects.set(t.id,obj);
+ }
+ for(const rec of state.railway.trains){
+  const existing=railVehicles.get(rec.id);
+  if(existing){if(parkTrainStopped(existing))refreshRailRoute(existing,graph);continue;}
+  const route=parkRouteAt(graph,rec.edgeId,rec.railDirection||rec.direction,rec.distance);
+  const draft={...rec,direction:rec.railDirection?rec.direction:1,route,distance:route?.distance??0,speed:0,targetSpeed:0,reserved:[],position:{x:rec.x,y:.0665,z:rec.z,yaw:rec.yaw},_positionSaved:true};
+  const v=parkFits(draft,route,draft.distance,PARKSPOOR_MANIFEST)&&parkHasFreeFootprint(draft,allRailVehicles(),PARKSPOOR_MANIFEST)?draft:!rec.railDirection?locateParkSpawn(draft,graph,allRailVehicles(),PARKSPOOR_MANIFEST):null;
+  if(!v&&rec.partId!==PARK_COACH)continue;
+  const runtime=v??{...draft,route:null};
+  runtime.object=await modelFor(rec.partId);
+  const c=parkConsist(runtime,PARKSPOOR_MANIFEST);
+  if(c?.tail)runtime.tailObject=c.tail.id==='parkspoor-sprinter-staart'?await nativePiece('parkspoor/parkspoor-sprinter-staart.glb'):await modelFor(c.tail.id);
+  if(!paintRailVehicle(runtime)){
+   runtime.object.position.set(rec.x,.0665,rec.z);runtime.object.rotation.y=rec.yaw*Math.PI/180;
+  }
+  if(runtime.route)runtime.stations=railStationPoints(runtime);
+  scene.add(runtime.object);if(runtime.tailObject)scene.add(runtime.tailObject);railVehicles.set(rec.id,runtime);
+ }
+ if(!railVehicles.has(railSelectedTrain))railSelectedTrain=railVehicles.keys().next().value||null;
  dirty=true;
 }
-function sprinterPose(route,distance){return centeredCarPose(route,state.railway.tracks,PARKSPOOR_MANIFEST,distance,.65);}
-$('#parkspoor-place-train').onclick=async()=>{if(state.railway.trains.length>=2){renderRailwayPanel('Er kunnen nu maximaal twee treinen op je baan.');return;}const part=railParts('railVehicle').find(p=>p.id===$('#parkspoor-train-kind').value);if(!part||!(state.stock[part.id]>0)){renderRailwayPanel('Koop eerst een locomotief of zitwagen in De Bouwdoos.');return;}const occupied=new Set(state.railway.trains.map(t=>t.edgeId));const edge=railGraph().edges.find(e=>!occupied.has(e.id));if(!edge){renderRailwayPanel('Er is geen vrij baanvak meer om de trein veilig neer te zetten.');return;}const id=`trein-${Date.now()}`,pos=poseOnTrack(state.railway.tracks.find(t=>t.id===edge.pieceId),edge,0,PARKSPOOR_MANIFEST);state.stock[part.id]--;const record={id,partId:part.id,label:part.label,rideable:part.rideable===true,edgeId:edge.id,x:pos.x,z:pos.z,yaw:pos.yaw,length:part.trainLength||Math.max(.7,part.bounds.size[2]),frontClearance:part.bounds.size[2]/2};state.railway.trains.push(record);railSelectedTrain=id;if(!await save()){state.railway.trains.pop();state.stock[part.id]++;renderRailwayPanel('Niet opgeslagen; trein en voorraad zijn teruggezet.');return;}await syncRailwayObjects();renderRailwayPanel(`${part.label} op een vrij baanvak gezet${part.rideable?' · meerijdbaar':''}.`);renderUI();};
-function saveRailVehiclePositions(){for(const v of railVehicles.values()){const record=state.railway.trains.find(t=>t.id===v.id);if(record&&v.position){record.edgeId=v.route?.steps?.[v.segment]?.edge?.id||record.edgeId;record.x=v.position.x;record.z=v.position.z;record.yaw=v.position.yaw;record.direction=v.direction||1;record.distance=v.distance||0;record.length=v.length||record.length;v._positionSaved=true;}}void save();}
-$('#parkspoor-drive').onclick=()=>{
- const v=railVehicles.get(railSelectedTrain);
- if(!v){renderRailwayPanel('Kies eerst de trein die je wilt laten rijden.');return;}
- const current=v.route?.steps?.[v.segment];
- const graph=railGraph(),trackId=current?.edge?.pieceId||v.edgeId?.split(':')[0]||state.railway.tracks[0]?.id;
- const currentDistance=v.distance||0;
- if(v.speed<=.015){
-  const route=routeFromTrack(graph,trackId,{direction:current?.direction||v.direction||1});
-  if(!route.steps.length){renderRailwayPanel('Deze trein staat niet op aangesloten spoor.');return;}
-  if(v.partId==='parkspoor-sprinter'&&route.steps.reduce((n,step)=>n+step.edge.length,0)<v.length+.2){renderRailwayPanel('De Sprinter heeft minstens 2,4 m aaneengesloten spoor nodig. Kies een andere trein of leg meer rails.');return;}
-  v.route=route;v.segment=0;v.distance=Math.min(currentDistance,route.steps[0].edge.length);
- }
- if(v.stationHold)v.leaveStation=v.route.steps[v.segment]?.edge.id;
- v._positionSaved=false;v.stationHold=false;v.stopReason=null;v.targetSpeed=.65;railRunning=true;
- renderRailwayPanel(v.label+' vertrekt. Bij een open einde, rood sein of bezet spoor remt deze trein.');
+$('#parkspoor-place-train').onclick=async()=>{
+ if(!railCanEdit())return;
+ if(state.railway.trains.length>=2){renderRailwayPanel('Er kunnen maximaal twee treinen op je baan.');return;}
+ const part=railParts('railVehicle').find(p=>p.id===$('#parkspoor-train-kind').value&&p.id!==PARK_COACH);
+ if(!part||!state.stock[part.id])return;
+ const draft={id:'trein-'+Date.now(),partId:part.id,label:part.label,direction:1},graph=railGraph(),others=allRailVehicles();
+ const readyForCoach=canCoupleParkCoach(part.id)&&state.stock[PARK_COACH]>0?locateParkSpawn({...draft,coachId:PARK_COACH},graph,others,PARKSPOOR_MANIFEST):null;
+ const candidate=readyForCoach?{...readyForCoach,coachId:undefined}:locateParkSpawn(draft,graph,others,PARKSPOOR_MANIFEST);
+ if(!candidate){renderRailwayPanel('Geen vrij, lang genoeg spoor voor de hele trein. Leg meer rails.');return;}
+ railEditBusy=true;
+ try{
+  const {id,partId,label}=candidate;
+  const pos=parkCarPoses(candidate,candidate.route,candidate.distance,state.railway.tracks,PARKSPOOR_MANIFEST).lead;
+  const record={id,partId,label,...railSavedAnchor({...candidate,position:pos})};
+  state.stock[partId]--;state.railway.trains.push(record);
+  if(!await save()){state.railway.trains.pop();state.stock[partId]++;renderRailwayPanel('Niet opgeslagen; trein en voorraad zijn teruggezet.');return;}
+  railSelectedTrain=id;await syncRailwayObjects();renderRailwayPanel(label+' staat op vrij spoor.');renderUI();
+ }catch{renderRailwayPanel('De trein kon niet worden getoond. Herlaad het erf.');}
+ finally{railEditBusy=false;renderRailwayPanel();}
 };
-$('#parkspoor-stop').onclick=()=>{railRunning=false;for(const v of railVehicles.values())v.targetSpeed=0;saveRailVehiclePositions();renderRailwayPanel('Stop: de treinen remmen af.');};
-$('#parkspoor-reverse').onclick=()=>{const v=railVehicles.get(railSelectedTrain);if(!v)return;const result=reverseTrain(v);if(!result.ok){renderRailwayPanel(result.reason);return;}const old=v.route?.steps?.[v.segment],trackId=old?.edge?.pieceId||state.railway.tracks[0]?.id;v.direction=result.train.direction;v.route=routeFromTrack(railGraph(),trackId,{direction:(old?.direction||v.direction)*-1});v.segment=0;if(old)v.distance=Math.max(0,old.edge.length-v.distance);const edge=v.route.steps[0]?.edge,track=edge&&state.railway.tracks.find(t=>t.id===edge.pieceId),pose=v.partId==='parkspoor-sprinter'?sprinterPose(v.route,v.distance):track&&poseOnTrack(track,edge,v.distance,PARKSPOOR_MANIFEST,v.route.steps[0]?.direction||1);if(pose){v.position=pose;v.object.position.set(pose.x,pose.y,pose.z);v.object.rotation.y=pose.yaw*Math.PI/180;if(v.tailObject){const rear=sprinterPose(v.route,v.distance-1.1);if(rear){v.tailObject.position.set(rear.x,rear.y,rear.z);v.tailObject.rotation.y=(rear.yaw+180)*Math.PI/180;}}}saveRailVehiclePositions();renderRailwayPanel('Rijrichting omgekeerd terwijl de trein stilstond.');};
-$('#parkspoor-switch').onclick=async()=>{const sw=state.railway.tracks.find(t=>t.id===$('#parkspoor-switch-kind').value);if(!sw||railRunning){renderRailwayPanel('Stop eerst de trein en kies een wissel.');return;}const occupied=[...railVehicles.values()].some(v=>v.route?.steps?.slice(v.segment,Math.min(v.segment+3,v.route.steps.length)).some(s=>s.edge.pieceId===sw.id));if(occupied){renderRailwayPanel('Wacht tot de hele trein voorbij de wissel is.');return;}const prior=sw.state?.branch||0;sw.state={...sw.state,branch:prior?0:1};if(!await save()){sw.state.branch=prior;renderRailwayPanel('Wissel niet opgeslagen; stand teruggezet.');return;}renderRailwayPanel(sw.state.branch?'Wissel staat afbuigend.':'Wissel staat recht.');};
-$('#parkspoor-signal').onclick=async()=>{const signal=state.railway.tracks.find(t=>t.id===$('#parkspoor-signal-kind').value);if(!signal||railRunning)return;const prior=signal.state?.aspect||'rood';signal.state={...signal.state,aspect:prior==='groen'?'rood':'groen'};if(!await save()){signal.state.aspect=prior;renderRailwayPanel('Sein niet opgeslagen; stand teruggezet.');return;}await syncRailwayObjects();renderRailwayPanel(signal.state.aspect==='groen'?'Sein staat groen.':'Sein staat rood en houdt de trein vóór dit baanvak tegen.');};
-$('#parkspoor-gap').onclick=()=>{const ends=railGraph().openEnds;renderRailwayPanel(ends.length?`Proefcontrole: ${ends.length} losse spooreinden, rood op de kaart. Een trein stopt er vóór.`:'Alle aansluitingen passen. Je kunt op een zijspoor verder bouwen.');};
-const blockTrain=v=>({...v,route:v.route?.steps?.map(s=>s.edge.pieceId)||[],routeClosed:v.route?.closed===true,routeStepLengths:v.route?.steps?.map(s=>s.edge.length)||[]});
-function stepRailway(dt){if(!railVehicles.size)return;let moved=false;const all=[...railVehicles.values()].filter(v=>v.route?.steps?.length);for(const v of all){const step=v.route.steps[v.segment],current=step?.edge;if(!current)continue;const nextStep=v.route.steps[v.segment+1],decision=grantBlock(blockTrain(v),all.map(blockTrain),{segmentLength:current.length});const redSignal=state.railway.tracks.some(t=>t.edgeId===nextStep?.edge.id&&t.state?.aspect!=='groen');const blocked=!decision.ok||Boolean(redSignal);v.railExplanation=redSignal?'rood sein':!decision.ok?'bezet spoor':null;if(v.leaveStation&&v.leaveStation!==current.id)v.leaveStation=null;const atStation=current.partId==='spoor-halte'&&v.leaveStation!==current.id&&v.distance>=(current.length||1.2)*.55;if(atStation)v.stationHold=true;const wanted=(railRunning&&!v.stationHold)?v.targetSpeed:0;v.reserved=decision.ok&&!redSignal&&wanted>.01?decision.reserved:[];const next=advanceRailTrain(v,v.route,dt,{targetSpeed:wanted,blocked});if(v.stationHold&&next.speed<.015)next.stopReason='station';moved ||= next.distance!==v.distance||next.segment!==v.segment;Object.assign(v,next);if(v.speed>.01)v._positionSaved=false;const travelled=v.route.steps.slice(0,v.segment).reduce((n,s)=>n+s.edge.length,0)+v.distance,edge=v.route.steps[v.segment]?.edge,track=edge&&state.railway.tracks.find(t=>t.id===edge.pieceId),pose=v.partId==='parkspoor-sprinter'?sprinterPose(v.route,travelled):track&&poseOnTrack(track,edge,v.distance,PARKSPOOR_MANIFEST,v.route.steps[v.segment]?.direction||1);if(pose){v.position=pose;v.object.position.set(pose.x,pose.y,pose.z);v.object.rotation.y=pose.yaw*Math.PI/180;if(v.tailObject){const rear=sprinterPose(v.route,travelled-1.1);if(rear){v.tailObject.position.set(rear.x,rear.y,rear.z);v.tailObject.rotation.y=(rear.yaw+180)*Math.PI/180;}}if(parkRide?.vehicle===v){walkPlayer.x=pose.x;walkPlayer.z=pose.z;walkPlayer.yaw=pose.yaw*Math.PI/180;updateCamera();}}}railRunning=all.some(v=>v.speed>=.015||v.targetSpeed>.01&&!v.stationHold);if(!railRunning&&all.length&&all.every(v=>v.speed<.015)&&all.some(v=>!v._positionSaved))saveRailVehiclePositions();if(railDialog.open&&performance.now()-railLastFrame>125){railLastFrame=performance.now();renderRailwayPanel();}if(moved)dirty=true;}
+$('#parkspoor-attach-coach').onclick=async()=>{
+ if(!railCanEdit())return;
+ const v=railVehicles.get(railSelectedTrain);
+ if(!v?.route||!canCoupleParkCoach(v.partId)||v.coachId||!state.stock[PARK_COACH])return;
+ const record=state.railway.trains.find(t=>t.id===v.id);
+ const candidate=v.direction===-1?reverseParkConsist(v,railGraph(),PARKSPOOR_MANIFEST):{...v};
+ if(!record||!candidate)return;
+ candidate.coachId=PARK_COACH;
+ if(!parkCanStart(candidate,allRailVehicles(),PARKSPOOR_MANIFEST)){
+  renderRailwayPanel('Achter de locomotief is te weinig vrij spoor. Rijd een stukje vooruit en stop.');return;
+ }
+ railEditBusy=true;
+ try{
+  const wagon=await modelFor(PARK_COACH),anchor=railSavedAnchor(candidate),before={...record};
+  Object.assign(record,anchor,{coachId:PARK_COACH});state.stock[PARK_COACH]--;
+  if(!await save()){Object.assign(record,before);delete record.coachId;state.stock[PARK_COACH]++;renderRailwayPanel('Niet opgeslagen; wagon blijft in je voorraad.');return;}
+  Object.assign(v,candidate,{tailObject:wagon});v.stations=railStationPoints(v);paintRailVehicle(v);scene.add(wagon);dirty=true;
+  renderRailwayPanel('Open wagon aangekoppeld. Loop naar de wagon om op te stappen.');renderUI();
+ }catch{renderRailwayPanel('De wagon kon niet worden geladen. Je voorraad is niet aangepast.');}
+ finally{railEditBusy=false;renderRailwayPanel();}
+};
+$('#parkspoor-return-legacy-coach').onclick=async()=>{
+ if(!railCanEdit()||state.stock[PARK_COACH]>=99)return;
+ const i=state.railway.trains.findIndex(t=>t.id===railSelectedTrain&&t.partId===PARK_COACH);
+ if(i<0)return;
+ const [coach]=state.railway.trains.splice(i,1);state.stock[PARK_COACH]++;
+ if(!await save()){state.railway.trains.splice(i,0,coach);state.stock[PARK_COACH]--;return;}
+ await syncRailwayObjects();renderRailwayPanel('De losse wagon ligt weer in je voorraad. Kies een locomotief om hem aan te koppelen.');renderUI();
+};
+function saveRailVehiclePositions(){
+ if(visiting)return;
+ const pending=allRailVehicles().filter(v=>!v._positionSaved&&parkTrainStopped(v));
+ for(const v of pending){
+  const record=state.railway.trains.find(t=>t.id===v.id),anchor=railSavedAnchor(v);
+  if(record&&anchor)Object.assign(record,anchor);
+  v._positionSaved=true;
+ }
+ if(pending.length)void save();
+}
+function startRailVehicle(v){
+ if(!v||v.partId===PARK_COACH||railEditBusy||!parkTrainStopped(v))return 'Kies een locomotief of de Sprinter.';
+ if(!refreshRailRoute(v,railGraph())||!parkCanStart(v,allRailVehicles(),PARKSPOOR_MANIFEST))return 'Niet genoeg vrij spoor voor de hele trein.';
+ const previous=v.stationHold;
+ if(previous)v.leaveStation=previous;v.stationHold=null;v.stopReason=null;v.targetSpeed=.65;v._positionSaved=false;railRunning=true;
+ return null;
+}
+$('#parkspoor-drive').onclick=()=>{
+ const v=railVehicles.get(railSelectedTrain),error=startRailVehicle(v);
+ renderRailwayPanel(error||v.label+' vertrekt. De trein remt voor een open einde, rood sein of bezet spoor.');
+};
+$('#parkspoor-stop').onclick=()=>{
+ for(const v of railVehicles.values())v.targetSpeed=0;
+ renderRailwayPanel('Stop: de treinen remmen af.');
+};
+$('#parkspoor-reverse').onclick=()=>{
+ if(railEditBusy||visiting)return;
+ const v=railVehicles.get(railSelectedTrain),next=v&&reverseParkConsist(v,railGraph(),PARKSPOOR_MANIFEST);
+ if(!next){renderRailwayPanel('Stop eerst. De hele trein moet op aangesloten spoor staan.');return;}
+ Object.assign(v,next);v.stations=railStationPoints(v);v._positionSaved=false;paintRailVehicle(v);dirty=true;
+ saveRailVehiclePositions();renderRailwayPanel('Rijrichting omgekeerd. Locomotief en wagon blijven op hun plek.');
+};
+$('#parkspoor-switch').onclick=async()=>{
+ if(!railCanEdit())return;
+ const sw=state.railway.tracks.find(t=>t.id===$('#parkspoor-switch-kind').value);
+ if(!sw||turnoutLocked(sw.id)){renderRailwayPanel('Wacht tot de hele trein voorbij de wissel is.');return;}
+ const prior=sw.state?.branch||0;sw.state={...sw.state,branch:prior?0:1};
+ if(!await save()){sw.state.branch=prior;renderRailwayPanel('Wissel niet opgeslagen; stand teruggezet.');return;}
+ const graph=railGraph();for(const v of railVehicles.values())refreshRailRoute(v,graph);
+ renderRailwayPanel(sw.state.branch?'Wissel staat afbuigend.':'Wissel staat recht.');
+};
+$('#parkspoor-switch-kind').onchange=()=>renderRailwayPanel();
+$('#parkspoor-signal').onclick=async()=>{
+ if(!railCanEdit())return;
+ const signal=state.railway.tracks.find(t=>t.id===$('#parkspoor-signal-kind').value);if(!signal)return;
+ const prior=signal.state?.aspect||'rood';signal.state={...signal.state,aspect:prior==='groen'?'rood':'groen'};
+ if(!await save()){signal.state.aspect=prior;renderRailwayPanel('Sein niet opgeslagen; stand teruggezet.');return;}
+ await syncRailwayObjects();renderRailwayPanel(signal.state.aspect==='groen'?'Sein staat groen.':'Sein staat rood en houdt de trein vóór dit baanvak tegen.');
+};
+$('#parkspoor-gap').onclick=()=>{
+ const ends=railGraph().openEnds;
+ renderRailwayPanel(ends.length?`Proefcontrole: ${ends.length} losse spooreinden, rood op de kaart. Een trein stopt er vóór.`:'Alle aansluitingen passen.');
+};
+function stepRailway(dt){
+ if(!railVehicles.size)return;
+ if(railRunning){
+  const all=allRailVehicles(),redEdges=new Set(state.railway.tracks.filter(t=>t.edgeId&&t.state?.aspect==='rood').map(t=>t.edgeId));
+  for(const v of all){
+   if(!v.route||parkTrainStopped(v))continue;
+   const before=v.distance,next=advanceParkConsist(v,all,PARKSPOOR_MANIFEST,dt,{redEdges,stations:v.stations});
+   Object.assign(v,next);
+   if(v.leaveStation){
+    const platform=v.stations?.find(t=>t.edgeId===v.leaveStation);
+    if(!platform||Math.min(Math.abs(v.distance-platform.distance),v.route.closed?v.route.total-Math.abs(v.distance-platform.distance):Infinity)>2.6)v.leaveStation=null;
+   }
+   if(v.distance!==before){paintRailVehicle(v);dirty=true;}
+  }
+  railRunning=all.some(v=>!parkTrainStopped(v));
+  saveRailVehiclePositions();
+ }
+ if(railDialog.open&&performance.now()-railLastFrame>125){railLastFrame=performance.now();renderRailwayPanel();}
+}
 railMap.addEventListener('keydown',e=>{if(e.key==='Escape')railDialog.close();});
 $('#parcel-name-input').value = state.parcel?.name || PARCEL.name;
 $('#parcel-meta').textContent = `${PARCEL.width} × ${PARCEL.depth} m · raster ${String(CELL).replace('.', ',')} m`;
@@ -926,7 +1087,7 @@ function resetDoorSwings() {
   dirty = true;
 }
 
-function enterWalkMode(inZone=false,fromPortal=false) {
+function enterWalkMode(inZone=false,fromPortal=false,station=false) {
   inZone=inZone===true&&largeView&&yardZones(state.parcel).length>3;
   const doors = walkingDoors();
   if (!doors.length && !gateObject&&!inZone) {
@@ -937,7 +1098,8 @@ function enterWalkMode(inZone=false,fromPortal=false) {
   scene.updateMatrixWorld(true);
   const shapes = walkCollisionShapes(currentPieceRecords(), catalogById).concat(activeGateShapes(),trialSpringShapes);
   let spawn = horseTrial?{x:.60,z:6.25,yaw:0}:fromPortal&&gateObject&&!isWalkBlocked(YARD_PORTAL.x,YARD_PORTAL.z+1.6,WALK_RADIUS,shapes)?{x:YARD_PORTAL.x,z:YARD_PORTAL.z+1.6,yaw:0}:!inZone&&farmProfile&&!isWalkBlocked(FARM_START.x,FARM_START.z,WALK_RADIUS,shapes)?FARM_START:null;
-  if(inZone){
+  if(station&&bouwstad&&!isWalkBlocked(BOUWSTAD_STATION.x,BOUWSTAD_STATION.z,WALK_RADIUS,shapes))spawn=BOUWSTAD_STATION;
+  if(inZone&&!spawn){
    const z=currentZone();
    for(const [dx,dz] of [[0,9.20],[0,-9.20],[9.2,0],[-9.2,0],[0,0],[3.6,3.6],[-3.6,3.6],[-6,6],[6,6]]){
     const x=z.x+dx,v=z.z+dz;
@@ -990,7 +1152,7 @@ function enterWalkMode(inZone=false,fromPortal=false) {
 function exitWalkMode() {
   if (!walking) return;
   if(ride){switchHorse();return;}
-  parkRide=null;
+  if(parkRide){dismountParkWagon();return;}
   walking = false;sitting=null;walkRecords=null;walkShapeKey=null;walkShapes=[];
   for(const piece of placed)if(piece.object.userData.erfdier)setPieceTransform(piece.object,piece);
   syncHorseGear();
@@ -1043,26 +1205,52 @@ function toggleSeat(target=nearbySeat()){
   walkKeys.clear();updateCamera();updateWalkPrompt();dirty=true;
 }
 function useWalkTarget(){
-  if(parkRide){const v=parkRide.vehicle;if(v.speed>.015){setStatus('Wacht tot de wagon stilstaat voordat je afstapt.');return;}const yaw=v.position.yaw*Math.PI/180;walkPlayer.x=v.position.x-Math.cos(yaw)*.65;walkPlayer.z=v.position.z+Math.sin(yaw)*.65;walkPlayer.yaw=yaw+Math.PI;parkRide=null;updateWalkPrompt();updateCamera();dirty=true;return;}
+  if(parkRide){dismountParkWagon();return;}
   if(ride){switchHorse();return;}
   if(nearYardPortal()){$('#walk-erfpoort').click();return;}
   if(sitting)toggleSeat();
+  else if(nearbyParkWagon()){
+    const vehicle=nearbyParkWagon();
+    if(!parkTrainStopped(vehicle)){$('#walk-status').textContent='Wacht tot de wagon stilstaat om op te stappen.';return;}
+    parkRide={vehicle};walkKeys.clear();updateWalkMode(0);updateWalkPrompt();dirty=true;
+  }
   else if(closestWalkDoor())toggleWalkDoor();
   else if(nearbyHorse())switchHorse();
-  else if(nearbyParkWagon()){
-    const vehicle=nearbyParkWagon();if(vehicle.speed>.015){setStatus('De wagon rijdt. Wacht tot hij stilstaat om op te stappen.');return;}parkRide={vehicle};updateCamera();updateWalkPrompt();dirty=true;
-  }
   else if(nearbySeat())toggleSeat();
   else toggleWalkDoor();
 }
-function nearbyParkWagon(){if(!walkPlayer||!walking||parkRide)return null;let found=null,best=1.25;for(const v of railVehicles.values()){if(!v.rideable)continue;const d=Math.hypot(walkPlayer.x-v.position.x,walkPlayer.z-v.position.z);if(d<best){best=d;found=v;}}return found;}
+function nearbyParkWagon(){
+ if(!walkPlayer||!walking||parkRide||visiting&&!bouwstad)return null;
+ let found=null,best=1.20;
+ for(const v of railVehicles.values()){
+  if(!parkCoachIsRideable(v)||!v.tailPosition)continue;
+  const d=Math.hypot(walkPlayer.x-v.tailPosition.x,walkPlayer.z-v.tailPosition.z);
+  if(d<best){best=d;found=v;}
+ }
+ return found;
+}
+function dismountParkWagon(){
+ if(!parkRide)return;
+ const v=parkRide.vehicle,p=v.tailPosition;
+ if(!parkTrainStopped(v)){
+  $('#walk-status').textContent='Rem eerst en wacht tot de wagon stilstaat.';return;
+ }
+ const yaw=p.yaw*Math.PI/180,shape=walkingCollision();
+ for(const lateral of [.72,-.72,.94,-.94])for(const forward of [0,.28,-.28]){
+  const x=p.x+Math.cos(yaw)*lateral+Math.sin(yaw)*forward,z=p.z-Math.sin(yaw)*lateral+Math.cos(yaw)*forward;
+  if(!canWalkTo(x,z,shape))continue;
+  Object.assign(walkPlayer,{x,z,yaw:yaw+Math.PI,pitch:0});parkRide=null;walkKeys.clear();
+  updateWalkPrompt();updateCamera();dirty=true;return;
+ }
+ $('#walk-status').textContent='Geen vrij pad naast de wagon. Rijd naar een open plek om af te stappen.';
+}
 function nearYardPortal(){return hasPortal&&!sitting&&!ride&&Math.hypot(walkPlayer.x-YARD_PORTAL.x,walkPlayer.z-YARD_PORTAL.z)<1.02;}
 function updateWalkPrompt() {
   const portal=nearYardPortal();
   $('#walk-erfpoort').hidden=!portal;
-  const nearby = sitting||portal||ride||parkRide?null:closestWalkDoor();
-  const horse=nearby||portal||ride||parkRide?null:nearbyHorse();
-  const wagon=nearby||portal||ride||parkRide?null:nearbyParkWagon();
+  const wagon=sitting||portal||ride||parkRide?null:nearbyParkWagon();
+  const nearby = sitting||portal||ride||parkRide||wagon?null:closestWalkDoor();
+  const horse=nearby||portal||ride||parkRide||wagon?null:nearbyHorse();
   const horseCheck=horse&&checkHorse(horse);
   const swing = nearby && doorSwings.get(nearby.key);
   const useKey=yardKey('E','A'),look=yardKey('links slepen of ←/→ kijken','rechter stick: kijken');
@@ -1078,7 +1266,11 @@ function updateWalkPrompt() {
     const label=(swing?.target?'Sluit ':'Open ')+what+' · '+useKey;
     if(doorButton.textContent!==label)doorButton.textContent=label;
   }
-  const horseButton=$('#walk-horse'),springButton=$('#walk-spring');
+  const horseButton=$('#walk-horse'),springButton=$('#walk-spring'),trainButton=$('#walk-park-drive'),reverseButton=$('#walk-park-reverse');
+  reverseButton.hidden=!parkRide;
+  reverseButton.disabled=!!parkRide&&!parkTrainStopped(parkRide.vehicle);
+  trainButton.hidden=!parkRide;
+  if(parkRide)trainButton.textContent=parkTrainStopped(parkRide.vehicle)?'Laat de trein rijden':'Rem de trein';
   horseButton.hidden=!parkRide&&!wagon&&!ride&&!horseCheck?.allowed;
   horseButton.disabled=Boolean(ride?.jump);
   if(parkRide)horseButton.textContent='Stap af wagon · '+useKey;else if(wagon)horseButton.textContent='Stap op wagon · '+useKey;
@@ -1137,7 +1329,7 @@ function updateWalkPrompt() {
   if(horseNotice)display=horseNotice;
   const status = $('#walk-status');
   if (status.textContent !== display) status.textContent = display;
-  const exit=$('#walk-exit'),exitText=(ride?'Afstappen · ':bouwstad?'Terug naar overzicht · ':'Terug naar bouwen · ')+yardKey('Esc','B');
+  const exit=$('#walk-exit'),exitText=(ride||parkRide?'Afstappen · ':bouwstad?'Terug naar overzicht · ':'Terug naar bouwen · ')+yardKey('Esc','B');
   if(exit.textContent!==exitText)exit.textContent=exitText;
   exit.disabled=Boolean(ride?.jump);
 }
@@ -1182,7 +1374,14 @@ function canWalkTo(x, z, shapes) {
 
 function updateWalkMode(dt,pad=null) {
   if(ride){updateRide(dt,pad);return;}
-  if(parkRide){const p=parkRide.vehicle.position;walkPlayer.x=p.x;walkPlayer.z=p.z;walkPlayer.yaw=p.yaw*Math.PI/180;updateCamera();return;}
+  if(parkRide){
+   const v=parkRide.vehicle,p=v.tailPosition,moved=walkPlayer.x!==p.x||walkPlayer.z!==p.z;
+   walkPlayer.x=p.x;walkPlayer.z=p.z;walkPlayer.yaw=p.yaw*Math.PI/180;
+   const b=$('#walk-park-drive'),label=parkTrainStopped(v)?'Laat de trein rijden':'Rem de trein';
+   if(b.textContent!==label)b.textContent=label;
+   $('#walk-park-reverse').disabled=!parkTrainStopped(v);
+   if(moved){updateCamera();dirty=true;}return;
+  }
   const left = walkKeys.has('arrowleft'), right = walkKeys.has('arrowright');
   walkPlayer.yaw += ((left ? 1 : 0) - (right ? 1 : 0) - (pad?.lookX??0)) * WALK_TURN_SPEED * dt;
   walkPlayer.pitch=Math.max(-.65,Math.min(.65,walkPlayer.pitch-(pad?.lookY??0)*1.58*dt));
@@ -1812,7 +2011,7 @@ async function pickOrPlace(event) {
 
 function updateCamera() {
   if (walking) {
-    if(parkRide){const v=parkRide.vehicle,dx=Math.sin(v.position.yaw*Math.PI/180),dz=Math.cos(v.position.yaw*Math.PI/180);camera.position.set(v.position.x-dx*1.45,1.35,v.position.z-dz*1.45);camera.lookAt(v.position.x+dx*.7,.65,v.position.z+dz*.7);return;}
+    if(parkRide){const {vehicle:v}=parkRide,p=v.tailPosition,facing=p.yaw*Math.PI/180+(v.direction===-1?Math.PI:0),dx=Math.sin(facing),dz=Math.cos(facing);camera.position.set(p.x-dx*.38,p.y+1.01,p.z-dz*.38);camera.lookAt(p.x+dx*4,p.y+.74,p.z+dz*4);return;}
     if(ride){
       const dx=Math.sin(ride.yaw),dz=Math.cos(ride.yaw),height=partSpec.get(ride.horse.partId).horseRide.anchor[1];
       const back=horseTrial?3.7:3.1,side=horseTrial?.55:.43,look=horseTrial?1.55:1.3;
@@ -2103,6 +2302,23 @@ for (const answer of document.querySelectorAll('[data-answer]')) {
 }
 
 $('#walk-spring').addEventListener('click',()=>{requestRideJump();canvas.focus({preventScroll:true});});
+$('#walk-park-reverse').addEventListener('click',()=>{
+ if(!walking||!parkRide)return;
+ const v=parkRide.vehicle,next=reverseParkConsist(v,railGraph(),PARKSPOOR_MANIFEST);
+ if(!next){$('#walk-status').textContent='Stop eerst voordat je omkeert.';return;}
+ Object.assign(v,next);v.stations=railStationPoints(v);v._positionSaved=false;paintRailVehicle(v);dirty=true;
+ if(bouwstad&&Math.hypot(v.tailPosition.x-1,v.tailPosition.z-1)<.25)v.leaveStation=BOUWSTAD_STATION_ID;
+ saveRailVehiclePositions();updateCamera();canvas.focus({preventScroll:true});
+});
+$('#walk-park-drive').addEventListener('click',()=>{
+ if(!walking||!parkRide)return;
+ const v=parkRide.vehicle;
+ if(parkTrainStopped(v)){
+  const error=startRailVehicle(v);
+  if(error)$('#walk-status').textContent=error;
+ }else v.targetSpeed=0;
+ canvas.focus({preventScroll:true});
+});
 $('#walk-horse').addEventListener('click',()=>{if(walking){useWalkTarget();canvas.focus({preventScroll:true});}});
 $('#walk-seat').addEventListener('click',()=>{if(walking){toggleSeat();canvas.focus({preventScroll:true});}});
 $('#walk-weather').addEventListener('click',()=>{
@@ -2350,7 +2566,12 @@ async function boot() {
   if(farmProfile){farmSkies=mountFarmLandscape(T,scene);wireRendererComparison('webgl2');}
   else if(hasPortal||horseTrial||bouwstad){mountFarmLandscape(T,scene);}
   await restorePlaced();
+  if(bouwstad&&!retainedPieces.length){
+   const railExample=bouwstadParkspoor(state,catalogById);
+   if(railExample)state.railway=railExample;
+  }
   await syncRailwayObjects();
+  if(bouwstad)for(const v of railVehicles.values())v.leaveStation=BOUWSTAD_STATION_ID;
   if(showcase||schoolYard||horseTrial||visiting)$('#parkspoor-open').hidden=true;
   renderRailwayPanel();
   if(horseTrial){
@@ -2393,6 +2614,11 @@ async function boot() {
    $('#back-link').href='/';$('#back-link').textContent='← Terug naar start';$('#yard-role').textContent='VOORBEELDSTAD';$('#yard-title').textContent='De Bouwstad';cityEntry.remove();$('#reset').disabled=true;$('#reset').hidden=true;
    $('#class-yard-tools').hidden=false;$('#class-yard-tools > a').remove();$('#class-yard-share').remove();
    $('#class-yard-feedback').textContent='De Bouwstad · 3.000 onderdelen in 25 vakken. Kies een vak en klik op Loop in dit vak. Je eigen erf blijft ongewijzigd.';
+   if(railVehicles.size){
+    const station=button('Loop naar het Parkspoor-station',()=>enterWalkMode(false,false,true));
+    station.id='bouwstad-station';station.className='ss-button ss-button-primary';$('#class-yard-tools').append(station);
+    $('#class-yard-feedback').textContent+=' Bij het station kun je meerijden achter de stoomloc.';
+   }
    setStatus('De Bouwstad is geladen. Dit is een bezoek; er wordt niets aan jouw erf opgeslagen.');
   }
   if(smallShowcase){
