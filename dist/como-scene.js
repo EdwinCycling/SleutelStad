@@ -21,6 +21,10 @@ function positionFerryWake(wakes,time){
     });
    }
 }
+function positionGull({bird,wings,phase},time){const a=time*.42+phase;
+    bird.position.set(Math.sin(a)*(13+phase*.28),3.7+.61*Math.sin(a*1.6)+phase*.17,72+Math.cos(a)*7);bird.rotation.y=a+.6;
+    wings.forEach((w,i)=>w.rotation.z=(i===0?-1:1)*(.18+.60*Math.sin(time*7+phase)));
+   }
 export function mountComo(T,scene,box,shape,sign,ground,npc,webgl){
  const group=new T.Group(), proxies=new T.Group();scene.add(group);group.add(proxies);
  const assets=[];
@@ -524,9 +528,9 @@ export function mountComo(T,scene,box,shape,sign,ground,npc,webgl){
   const shade=shape(new T.ConeGeometry(.156,.123,6),0,2.78,.26,1,1,1,'#51524a',g);shade.rotation.y=.27;
  }
  const gulls=Array.from({length:6},(_,i)=>{
-  const bird=new T.Group();group.add(bird);
+  const bird=new T.Group();
   b(0,0,0,.073,.06,.22,'#edecdf',false,bird);
-  const wings=[-1,1].map(side=>{const h=new T.Group();bird.add(h);b(side*.14,0,.01,.28,.025,.095,'#e5e3d6',false,h);b(side*.29,0,.014,.078,.018,.076,'#515f67',false,h);return h;});return {bird,wings,phase:i*1.72};
+  const wings=[-1,1].map(side=>{const h=new T.Group();bird.add(h);b(side*.14,0,.01,.28,.025,.095,'#e5e3d6',false,h);b(side*.29,0,.014,.078,.018,.076,'#515f67',false,h);return h;});const gull={bird,wings,phase:i*1.72};positionGull(gull,0);group.add(bird);return gull;
  });
  const store=COMO_SHOPS.find(s=>s.id==='como-werf');
  const comoBranch={...store,name:'Como',x:store.counterX,z:store.z,yaw:-Math.PI/2,y:comoHeight(store.counterX,store.z)+.03,keepExisting:true};
@@ -545,9 +549,6 @@ export function mountComo(T,scene,box,shape,sign,ground,npc,webgl){
      if(step.speed>0)r.node.rotation.y=Math.atan2(step.dx,step.dz);
      r.node.userData.actor.update(dt,{speed:step.speed,distance:player?Math.hypot(pos.x-player.x,pos.z-player.z):20});
    }
-   for(const {bird,wings,phase} of gulls){const a=time*.42+phase;
-    bird.position.set(Math.sin(a)*(13+phase*.28),3.7+.61*Math.sin(a*1.6)+phase*.17,72+Math.cos(a)*7);bird.rotation.y=a+.6;
-    wings.forEach((w,i)=>w.rotation.z=(i===0?-1:1)*(.18+.60*Math.sin(time*7+phase)));
-   }
+   for(const gull of gulls)positionGull(gull,time);
  }};
 }

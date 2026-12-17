@@ -2,6 +2,19 @@ import {nativePiece} from './props.js';
 import {plantPatches,animate} from './stadsnatuur.js';
 import {COMO_SHORE_PLANTS,COMO_DUCKS,duckPose} from './como-nature-data.js';
 import {COMO_LAKE_Y} from './como-layout.js';
+function positionMallard({d,bird,neck,rings,model},time){
+   const p=duckPose(d,time);bird.position.set(p.x,p.y,p.z);bird.rotation.y=p.yaw;
+   bird.rotation.z=.028*Math.sin(time*3+d.phase);neck.rotation.x=(model?.20:.66)*p.peck+.051*Math.sin(time*2.7+d.phase);
+   neck.rotation.y=(model?.145:.08)*Math.sin(time*1.15+d.phase*3);
+   rings.forEach((sides,i)=>{
+    const trail=duckPose(d,time-(i+1)*.52),a=trail.yaw;
+    sides.forEach((m,j)=>{
+     const side=j?1:-1,q=.15+(i+1)*.103;
+     m.position.set(trail.x-Math.sin(a)*.23+Math.cos(a)*q*side,COMO_LAKE_Y+.010,trail.z-Math.cos(a)*.23-Math.sin(a)*q*side);
+     m.rotation.z=-a+side*.36;
+    });
+   });
+  }
 export function mountComoNature(T,parent,webgl){
  const grove=new T.Group();parent.add(grove);plantPatches(grove,COMO_SHORE_PLANTS,webgl);
  const extraPlantJobs=[],movingPlants=[];
@@ -36,7 +49,7 @@ export function mountComoNature(T,parent,webgl){
  }
  const birdsReady=[];
  const mallards=COMO_DUCKS.map(d=>{
-  const bird=new T.Group(),proxy=new T.Group();parent.add(bird);bird.add(proxy);proxy.scale.setScalar(d.size);
+  const bird=new T.Group(),proxy=new T.Group();bird.add(proxy);proxy.scale.setScalar(d.size);
   const c=d.drake?['#a6a59a','#643a2c','#205a49','#bc9e3b']:['#876b49','#7c6141','#9d8159','#a47838'];
   oval(proxy,c[0],0,.055,-.025,.16,.13,.299);
   oval(proxy,c[1],0,.074,.15,.137,.122,.182);
@@ -59,9 +72,11 @@ export function mountComoNature(T,parent,webgl){
   }
   const rings=Array.from({length:5},(_,i)=>[-1,1].map(side=>{
    const mesh=new T.Mesh(disc,new T.MeshBasicMaterial({color:'#d2e7dc',transparent:true,opacity:.27-i*.035,depthWrite:false,side:T.DoubleSide}));
-   mesh.rotation.x=-Math.PI/2;mesh.scale.set(.12+i*.031,.028,.03);parent.add(mesh);return mesh;
+   mesh.rotation.x=-Math.PI/2;mesh.scale.set(.12+i*.031,.028,.03);return mesh;
   }));
   const item={d,bird,neck,rings,model:false};
+  positionMallard(item,0);parent.add(bird);
+  for(const sides of rings)for(const mesh of sides)parent.add(mesh);
   if(webgl){
    const variant=d.id==='jonge-eend'?'jong':d.id;
    birdsReady.push(nativePiece('como/Fauna/como.'+variant+'.glb').then(model=>{
@@ -85,18 +100,6 @@ export function mountComoNature(T,parent,webgl){
    pivot.rotation.z=.024*Math.sin(time*1.8+pivot.position.x*.16+phase)+.013*Math.sin(time*3.1+phase);
    pivot.rotation.x=.023*Math.cos(time*1.35+phase);
   }
-  for(const {d,bird,neck,rings,model} of mallards){
-   const p=duckPose(d,time);bird.position.set(p.x,p.y,p.z);bird.rotation.y=p.yaw;
-   bird.rotation.z=.028*Math.sin(time*3+d.phase);neck.rotation.x=(model?.20:.66)*p.peck+.051*Math.sin(time*2.7+d.phase);
-   neck.rotation.y=(model?.145:.08)*Math.sin(time*1.15+d.phase*3);
-   rings.forEach((sides,i)=>{
-    const trail=duckPose(d,time-(i+1)*.52),a=trail.yaw;
-    sides.forEach((m,j)=>{
-     const side=j?1:-1,q=.15+(i+1)*.103;
-     m.position.set(trail.x-Math.sin(a)*.23+Math.cos(a)*q*side,COMO_LAKE_Y+.010,trail.z-Math.cos(a)*.23-Math.sin(a)*q*side);
-     m.rotation.z=-a+side*.36;
-    });
-   });
-  }
+  for(const item of mallards)positionMallard(item,time);
  }};
 }

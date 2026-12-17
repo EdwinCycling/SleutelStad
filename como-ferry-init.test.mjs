@@ -18,3 +18,12 @@ test('ferry wake is set before any Como district update is needed',()=>{
  const firstUpdate=source.indexOf('update(progress,dt,time,player,walkable)');
  assert(create>=0&&create<initial&&initial<firstUpdate);
 });
+test('mallards and their ripples enter the scene with a lake pose',()=>{
+ const nature=readFileSync(new URL('./dist/como-nature.js',import.meta.url),'utf8');
+ assert(nature.indexOf('positionMallard(item,0)')>0);
+ assert(nature.indexOf('positionMallard(item,0)')<nature.indexOf('parent.add(bird)'));
+});
+test('gulls first appear over the lake rather than at the origin',()=>{
+ assert(source.indexOf('positionGull(gull,0)')>0);
+ assert(source.indexOf('positionGull(gull,0)')<source.indexOf('group.add(bird)'));
+});
