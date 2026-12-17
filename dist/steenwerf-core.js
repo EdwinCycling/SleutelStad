@@ -4,6 +4,9 @@ import {entryGate} from './steenwerf-poort.js';
 import {YARD_CELL,ZONE_HALF,ZONE_GRID_HALF,EXPANSION_ID,LARGE_EXPANSION_ID,yardZones,placementCell,placementBounds,extensionPathReserved} from './steenwerf-zones.js';
 import {FARM_PARTS} from './steenwerf-erfdelen.js';
 import { savedWallFinish } from './steenwerf-finish.js';
+import {PARKSPOOR_PARTS as PARKSPOOR_BASE_PARTS} from './parkspoor-data.js';
+import {SPRINTER_PARTS} from './parkspoor-sprinter-data.js';
+const PARKSPOOR_PARTS=Object.freeze([...PARKSPOOR_BASE_PARTS,...SPRINTER_PARTS]);
 export const STORAGE_KEY = 'sleutelstad:steenwerf:v1';
 export const CELL = YARD_CELL;
 export const GRID_LIMIT = ZONE_GRID_HALF;
@@ -134,11 +137,11 @@ export const PARTS = [
   { id: 'wegwijzer', label: 'Wegwijzer', version: '1.0.0', price: 4, y: 0, layer: 'prop', solid: true },
   { id: 'erf-stoel', label: 'Houten stoel', version: '1.0.0', price: 4, y: 0, layer: 'prop', solid: true,
     builtin:'farm-chair',bounds:{min:[-.29,0,-.31],max:[.29,.94,.29],size:[.58,.94,.60]} },
-  ...FARM_PARTS, ...SHARED_YARD_PARTS
+  ...FARM_PARTS, ...SHARED_YARD_PARTS, ...PARKSPOOR_PARTS
 ];
 const specs = new Map(PARTS.map(part => [part.id, part]));
 
-const CITY_SHOP_IDS = new Set(['blind', ...Object.keys(KORENBLOEM_ASSETS), ROOM_ROOF.id, 'parket', 'kast', 'leestafel', 'bank', 'plantenbak', ...FARM_PARTS.map(p=>p.id), ...SHARED_YARD_PARTS.map(p=>p.id)]);
+const CITY_SHOP_IDS = new Set(['blind', ...Object.keys(KORENBLOEM_ASSETS), ROOM_ROOF.id, 'parket', 'kast', 'leestafel', 'bank', 'plantenbak', ...FARM_PARTS.map(p=>p.id), ...SHARED_YARD_PARTS.map(p=>p.id), ...PARKSPOOR_PARTS.map(p=>p.id)]);
 export function cityShopParts(state) {
   const placed = new Map();
   for (const piece of state.pieces) placed.set(piece.partId, (placed.get(piece.partId) ?? 0) + 1);
@@ -190,7 +193,7 @@ export function initialState() {
     testDukatenGranted: false,
     starterKitGranted: true,
     stock: Object.fromEntries(PARTS.map(part => [part.id, STARTER_STOCK[part.id] || 0])),
-    pieces: []
+    pieces: [], railway:{version:1,tracks:[],trains:[]}
   };
 }
 
@@ -268,7 +271,15 @@ export function restoreState(raw) {
       ...savedWallFinish(piece.partId, piece.finish)
     }));
 
+  state.railway=restoreParkspoor(raw.railway);
   return state;
+}
+
+export function restoreParkspoor(raw){
+ const known=new Map(PARKSPOOR_PARTS.map(p=>[p.id,p]));
+ const tracks=Array.isArray(raw?.tracks)?raw.tracks.slice(0,600).filter(t=>['track','trackProp'].includes(known.get(t?.partId)?.layer)&&typeof t.id==='string'&&t.id.length<=60&&[t.x,t.z,t.yaw].every(Number.isFinite)&&Math.abs(t.x)<245&&Math.abs(t.z)<245&&t.yaw>=0&&t.yaw<360&&Math.abs(t.yaw/15-Math.round(t.yaw/15))<1e-5).map(t=>{const p=known.get(t.partId);return{id:t.id,partId:t.partId,x:Number(t.x.toFixed(4)),z:Number(t.z.toFixed(4)),yaw:t.yaw,y:.0565,...(p.id.includes('wissel')?{state:{branch:t.state?.branch===1?1:0}}:p.layer==='trackProp'?{state:{aspect:t.state?.aspect==='groen'?'groen':'rood'},...(typeof t.edgeId==='string'?{edgeId:t.edgeId}:{})}:{})};}):[];
+ const trains=Array.isArray(raw?.trains)?raw.trains.slice(0,4).filter(t=>known.get(t?.partId)?.layer==='railVehicle'&&typeof t.id==='string'&&t.id.length<=60&&[t.x,t.z,t.yaw].every(Number.isFinite)).map(t=>{const p=known.get(t.partId);return{id:t.id,partId:t.partId,label:p.label,rideable:p.rideable===true,edgeId:typeof t.edgeId==='string'?t.edgeId:'',x:t.x,z:t.z,yaw:t.yaw,direction:t.direction===-1?-1:1,distance:Number.isFinite(t.distance)?Math.max(0,Math.min(1.2,t.distance)):0,length:Number.isFinite(t.length)?Math.max(.5,Math.min(6,t.length)):p.trainLength||Math.max(.7,p.bounds.size[2]),frontClearance:Number.isFinite(t.frontClearance)?Math.max(.1,Math.min(2,t.frontClearance)):p.bounds.size[2]/2};}):[];
+ return {version:1,tracks,trains};
 }
 
 export function captureBuildSnapshot(pieces, stockDelta = {}) {

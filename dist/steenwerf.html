@@ -20,6 +20,10 @@
   <canvas id="yard" tabindex="0"
     aria-label="3D-bouwkavel van 500 bij 500 meter. Kies een onderdeel uit je voorraad en klik binnen het gemarkeerde poortvak om te plaatsen."></canvas>
 
+  <dialog id="parkspoor-panel" aria-labelledby="parkspoor-title">
+    <header class="parkspoor-heading"><div><small>MIJN ERF · MODELBAAN</small><h2 id="parkspoor-title">Parkspoor</h2></div><button id="parkspoor-close" type="button" aria-label="Sluiten">Sluiten</button></header>
+    <div class="parkspoor-columns"><section><h3>Bouwvak en spoor</h3><canvas id="parkspoor-map" width="360" height="360" aria-label="Spoorplan op dit bouwvak"></canvas><p id="parkspoor-status" role="status" aria-live="polite"></p><div id="parkspoor-tools"></div></section><section><h3>Treinbediening</h3><div id="parkspoor-trains"></div><div class="parkspoor-actions"><label>Voertuig <select id="parkspoor-train-kind"></select></label><button id="parkspoor-place-train" type="button">Zet trein op een vrij baanvak</button><button id="parkspoor-drive" type="button">Rijd geselecteerde trein</button><button id="parkspoor-stop" type="button">Stop</button><button id="parkspoor-reverse" type="button">Keer om</button><label>Wissel <select id="parkspoor-switch-kind"></select></label><button id="parkspoor-switch" type="button">Zet wissel om</button><label>Sein <select id="parkspoor-signal-kind"></select></label><button id="parkspoor-signal" type="button">Zet sein op groen/rood</button><button id="parkspoor-gap" type="button">Controleer aansluitingen</button></div><p class="parkspoor-note">Een open spoor wordt rood gemarkeerd. Treinen remmen veilig voor een open einde, rood sein of bezet baanvak. Stop de trein om een wissel te bedienen. Alleen de open parkzitwagen is meerijdbaar.</p></section></div>
+  </dialog>
   <div id="yard-pad-cursor" aria-hidden="true" hidden></div>
   <div id="build-outline" aria-hidden="true" hidden>
     <i></i><i></i><i></i><i></i><span id="build-outline-name"></span>
@@ -48,6 +52,7 @@
   <aside class="panel" id="builder-panel">
     <div class="panel-tools" aria-label="Zijpaneelbediening">
       <button id="panel-side" type="button" aria-label="Verplaats zijpaneel naar links" title="Zijpaneel naar links">↔</button>
+      <button id="parkspoor-open" type="button">Parkspoor</button>
       <button id="panel-collapse" type="button" aria-expanded="true" aria-controls="builder-panel" aria-label="Klap zijpaneel in">Inklappen</button>
     </div>
     <small id="yard-role" class="eyebrow">MIJN ERF</small>
@@ -128,7 +133,7 @@
       <h2><svg class="ss-icon ss-icon-shop" aria-hidden="true" focusable="false"><use href="./ui/icons.svg#shop"/></svg><span class="ss-icon-label">Winkel</span></h2>
       <p class="test-prices">Prijzen zijn tijdelijke testwaarden.</p>
       <div class="store-filters"><label>Zoek een bouwdeel <input type="search" id="store-search"></label>
-      <label>Soort <select id="store-category"><option value="">Alles</option><option>Huizen</option><option>Fabrieken</option><option>Natuur</option><option>Dieren</option><option>Erf en inrichting</option></select></label></div>
+      <label>Soort <select id="store-category"><option value="">Alles</option><option>Huizen</option><option>Fabrieken</option><option>Natuur</option><option>Dieren</option><option>Erf en inrichting</option><option>Spoor</option></select></label></div>
       <div id="store"></div>
     </section>
 

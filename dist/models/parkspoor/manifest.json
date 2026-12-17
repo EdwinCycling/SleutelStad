@@ -1,0 +1,444 @@
+{
+  "version": 1,
+  "units": "m",
+  "up": "+Y",
+  "forward": "+Z",
+  "gauge": 0.184,
+  "railCenters": 0.196,
+  "groundY": -0.0565,
+  "models": {
+    "parkspoor-accu": {
+      "file": "parkspoor/parkspoor-accu.glb",
+      "sha256": "1df8f1cab37b77015cd7eeb48490db484be457ef0bd5c5e00aeffc49f6e6f194",
+      "triangles": 11404,
+      "bounds": [
+        [
+          -0.149,
+          0,
+          -0.4225
+        ],
+        [
+          0.149,
+          0.3975,
+          0.4225
+        ]
+      ],
+      "category": "voertuig",
+      "couplerOffset": 0.406
+    },
+    "parkspoor-loc": {
+      "file": "parkspoor/parkspoor-loc.glb",
+      "sha256": "07549de58ab692de9641cf9a9a17c58f6ca05853b71f56b3b2f095ccae29cd5c",
+      "triangles": 46840,
+      "bounds": [
+        [
+          -0.177679,
+          -0.004,
+          -0.5755
+        ],
+        [
+          0.177679,
+          0.5065,
+          0.5755
+        ]
+      ],
+      "category": "voertuig",
+      "couplerOffset": 0.557
+    },
+    "parkspoor-zitwagen": {
+      "file": "parkspoor/parkspoor-zitwagen.glb",
+      "sha256": "bd89dd30561ce693b8d463dbca29aad5c4a421ea96e39679136961578fd894f3",
+      "triangles": 31636,
+      "bounds": [
+        [
+          -0.2435,
+          -0.004,
+          -0.6005
+        ],
+        [
+          0.2435,
+          0.429,
+          0.6005
+        ]
+      ],
+      "category": "voertuig",
+      "couplerOffset": 0.582,
+      "seat": [
+        0,
+        0.351,
+        0
+      ],
+      "footrestY": 0.096
+    },
+    "sein-groen": {
+      "file": "parkspoor/sein-groen.glb",
+      "sha256": "51f93a1d7b7e1df6b22fae9b8c82711a0103599c73aa1918fe302112d0c64ff5",
+      "triangles": 1852,
+      "bounds": [
+        [
+          -0.0585,
+          -0.0575,
+          -0.0585
+        ],
+        [
+          0.0585,
+          0.5655,
+          0.085
+        ]
+      ],
+      "category": "sein",
+      "front": "+Z"
+    },
+    "sein-rood": {
+      "file": "parkspoor/sein-rood.glb",
+      "sha256": "d0f17b535ed58b6bb5bf66dfa145338e3fc00d707fa3ccc889db5e41e0f4983e",
+      "triangles": 1852,
+      "bounds": [
+        [
+          -0.0585,
+          -0.0575,
+          -0.0585
+        ],
+        [
+          0.0585,
+          0.5655,
+          0.085
+        ]
+      ],
+      "category": "sein",
+      "front": "+Z"
+    },
+    "spoor-boog-links": {
+      "file": "parkspoor/spoor-boog-links.glb",
+      "sha256": "0b5040c8fa453404b8c9fc6f84486622e2deb880da5fb2880ffd6de23e89b713",
+      "triangles": 6048,
+      "bounds": [
+        [
+          -0.312264,
+          -0.0565,
+          -0.000068
+        ],
+        [
+          0.177034,
+          0,
+          1.269116
+        ]
+      ],
+      "category": "spoor",
+      "entry": [
+        0,
+        0,
+        0
+      ],
+      "exits": [
+        {
+          "position": [
+            -0.1635560338124721,
+            0,
+            1.2423314164920995
+          ],
+          "yawDeg": -15,
+          "length": 1.256637061435917
+        }
+      ],
+      "radius": 4.8
+    },
+    "spoor-boog-rechts": {
+      "file": "parkspoor/spoor-boog-rechts.glb",
+      "sha256": "0ae78a1e0df0a413802a0943262ef62f9436074673ca6052b202dc5d0c84f489",
+      "triangles": 6048,
+      "bounds": [
+        [
+          -0.177034,
+          -0.0565,
+          -0.000068
+        ],
+        [
+          0.312264,
+          0,
+          1.269116
+        ]
+      ],
+      "category": "spoor",
+      "entry": [
+        0,
+        0,
+        0
+      ],
+      "exits": [
+        {
+          "position": [
+            0.1635560338124721,
+            0,
+            1.2423314164920995
+          ],
+          "yawDeg": 15,
+          "length": 1.256637061435917
+        }
+      ],
+      "radius": 4.8
+    },
+    "spoor-halte": {
+      "file": "parkspoor/spoor-halte.glb",
+      "sha256": "dd9fbd476bd19b3d85684684919e1c94d29f2c6e6d98ee04d7d673fb1feb66e0",
+      "triangles": 5036,
+      "bounds": [
+        [
+          -0.177,
+          -0.0565,
+          -0.00005
+        ],
+        [
+          0.66,
+          0.569,
+          1.20005
+        ]
+      ],
+      "category": "spoor",
+      "entry": [
+        0,
+        0,
+        0
+      ],
+      "exits": [
+        {
+          "position": [
+            0,
+            0,
+            1.2
+          ],
+          "yawDeg": 0,
+          "length": 1.2
+        }
+      ],
+      "platformCenter": [
+        0.429,
+        0.056,
+        0.6
+      ],
+      "stopZ": 0.6
+    },
+    "spoor-overweg": {
+      "file": "parkspoor/spoor-overweg.glb",
+      "sha256": "e274401d42a56dbc85f6b5d44a26a66fc105d677bb7487ec32f7bcd27033ca42",
+      "triangles": 8240,
+      "bounds": [
+        [
+          -0.578,
+          -0.0565,
+          -0.009128
+        ],
+        [
+          0.578,
+          0.569435,
+          1.209128
+        ]
+      ],
+      "category": "spoor",
+      "entry": [
+        0,
+        0,
+        0
+      ],
+      "exits": [
+        {
+          "position": [
+            0,
+            0,
+            1.2
+          ],
+          "yawDeg": 0,
+          "length": 1.2
+        }
+      ]
+    },
+    "spoor-recht": {
+      "file": "parkspoor/spoor-recht.glb",
+      "sha256": "7099734575936b59e3c5ae5f0a7d8c898d752041792bbd7e89d25a9bace7b8dd",
+      "triangles": 2808,
+      "bounds": [
+        [
+          -0.177,
+          -0.0565,
+          -0.00005
+        ],
+        [
+          0.177,
+          0,
+          1.20005
+        ]
+      ],
+      "category": "spoor",
+      "entry": [
+        0,
+        0,
+        0
+      ],
+      "exits": [
+        {
+          "position": [
+            0,
+            0,
+            1.2
+          ],
+          "yawDeg": 0,
+          "length": 1.2
+        }
+      ]
+    },
+    "spoor-stootjuk": {
+      "file": "parkspoor/spoor-stootjuk.glb",
+      "sha256": "017776e9ca44bf650d4a81571dd75880911ec800ac6cbf427e8a86e40c286cd1",
+      "triangles": 4344,
+      "bounds": [
+        [
+          -0.177,
+          -0.0565,
+          -0.00005
+        ],
+        [
+          0.177,
+          0.164,
+          1.20005
+        ]
+      ],
+      "category": "spoor",
+      "entry": [
+        0,
+        0,
+        0
+      ],
+      "exits": [],
+      "bufferZ": 0.83
+    },
+    "spoor-wissel-links": {
+      "file": "parkspoor/spoor-wissel-links.glb",
+      "sha256": "ad281e874935fce85258c876f098454fa8067be11ebc5a16b50c94ac5537e0c4",
+      "triangles": 12932,
+      "bounds": [
+        [
+          -0.78317,
+          -0.0565,
+          -0.000068
+        ],
+        [
+          0.307,
+          0.137,
+          2.451821
+        ]
+      ],
+      "category": "spoor",
+      "entry": [
+        0,
+        0,
+        0
+      ],
+      "exits": [
+        {
+          "position": [
+            0,
+            0,
+            2.4
+          ],
+          "yawDeg": 0,
+          "length": 2.4
+        },
+        {
+          "position": [
+            -0.6430780618346942,
+            0,
+            2.3999999999999995
+          ],
+          "yawDeg": -30,
+          "length": 2.513274122871834
+        }
+      ],
+      "radius": 4.8
+    },
+    "spoor-wissel-rechts": {
+      "file": "parkspoor/spoor-wissel-rechts.glb",
+      "sha256": "f61ba5f0f1cf58da6671d4b50d0280a0bd2beb7c75c84dfd359a1d9197bc9b66",
+      "triangles": 12932,
+      "bounds": [
+        [
+          -0.307,
+          -0.0565,
+          -0.000068
+        ],
+        [
+          0.78317,
+          0.137,
+          2.451821
+        ]
+      ],
+      "category": "spoor",
+      "entry": [
+        0,
+        0,
+        0
+      ],
+      "exits": [
+        {
+          "position": [
+            0,
+            0,
+            2.4
+          ],
+          "yawDeg": 0,
+          "length": 2.4
+        },
+        {
+          "position": [
+            0.6430780618346942,
+            0,
+            2.3999999999999995
+          ],
+          "yawDeg": 30,
+          "length": 2.513274122871834
+        }
+      ],
+      "radius": 4.8
+    }
+  },
+  "exampleLoop": {
+    "route": [
+      "spoor-recht",
+      "spoor-recht",
+      "spoor-halte",
+      "spoor-recht",
+      "spoor-recht",
+      "spoor-recht",
+      "spoor-boog-rechts",
+      "spoor-boog-rechts",
+      "spoor-boog-rechts",
+      "spoor-boog-rechts",
+      "spoor-boog-rechts",
+      "spoor-boog-rechts",
+      "spoor-boog-rechts",
+      "spoor-boog-rechts",
+      "spoor-boog-rechts",
+      "spoor-boog-rechts",
+      "spoor-boog-rechts",
+      "spoor-boog-rechts",
+      "spoor-recht",
+      "spoor-recht",
+      "spoor-recht",
+      "spoor-overweg",
+      "spoor-recht",
+      "spoor-recht",
+      "spoor-boog-rechts",
+      "spoor-boog-rechts",
+      "spoor-boog-rechts",
+      "spoor-boog-rechts",
+      "spoor-boog-rechts",
+      "spoor-boog-rechts",
+      "spoor-boog-rechts",
+      "spoor-boog-rechts",
+      "spoor-boog-rechts",
+      "spoor-boog-rechts",
+      "spoor-boog-rechts",
+      "spoor-boog-rechts"
+    ],
+    "length": 44.559289474462005
+  }
+}
