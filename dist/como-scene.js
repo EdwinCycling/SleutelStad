@@ -8,6 +8,19 @@ import {canvasRelief} from './models/como/canvas-relief.js';
 import {nativePiece} from './props.js';
 import {makePatrol,advancePatrol} from './npc-navigation.js';
 import {COMO_ANCHORS as A,COMO_SURFACES,COMO_HILL,COMO_BARRIERS,COMO_SHOPS,COMO_GATE_IDS,comoFerryPose,comoHeight,comoHillGround,comoBarrierOpen} from './como-layout.js';
+function positionFerry(ferry,time){
+   const ship=comoFerryPose(time);
+   ferry.position.set(ship.x,ship.y,ship.z);ferry.rotation.set(.013*Math.sin(time*1.12),ship.yaw,.017*Math.sin(time*.94));
+}
+function positionFerryWake(wakes,time){
+   for(const [i,sides] of wakes.entries()){
+    const past=comoFerryPose(time-(i+3)*.29),vx=Math.sin(past.yaw),vz=Math.cos(past.yaw);
+    sides.forEach((m,j)=>{const side=j?1:-1,d=.68+i*.155;
+     m.position.set(past.x-vx*3.48+vz*d,-.171,past.z-vz*3.48-vx*d);
+     m.rotation.y=past.yaw+(j?-.31:.31)+Math.PI/2;
+    });
+   }
+}
 export function mountComo(T,scene,box,shape,sign,ground,npc,webgl){
  const group=new T.Group(), proxies=new T.Group();scene.add(group);group.add(proxies);
  const assets=[];
@@ -80,7 +93,8 @@ export function mountComo(T,scene,box,shape,sign,ground,npc,webgl){
   [36.8,82.52,'Monte/como.arco',Math.PI,0,1.22]
  ];
  for(const x of frames)mast(...x);
- const ferry=new T.Group();group.add(ferry);
+ // This district animates only nearby; never leave its ferry at the city origin.
+ const ferry=new T.Group();positionFerry(ferry,0);group.add(ferry);
  place('Kade/como.battello',0,0,0,-Math.PI/2,.84,ferry);
  for(let x=-9.2;x<=8.4;x+=2.4)place('Kade/como.riva',x,-.84,62.85);
  place('Kade/como.pontile',-12.5,-.83,65,.05,1);
@@ -163,6 +177,7 @@ export function mountComo(T,scene,box,shape,sign,ground,npc,webgl){
  });
  const wake=new T.Group();group.add(wake);
  const wakes=Array.from({length:12},(_,i)=>[-1,1].map(side=>box(0,0,0,.7,.006,.055,new T.MeshBasicMaterial({color:'#dff4e8',transparent:true,opacity:.46-i*.026,depthWrite:false}),false,wake)));
+ positionFerryWake(wakes,0);
  const waters=new T.Group();group.add(waters);
  const ripple=new T.MeshBasicMaterial({color:'#c6e4df',transparent:true,opacity:.29,depthWrite:false,fog:true});
  for(let i=0;i<(webgl?0:45);i++){const x=-45+(i*57%66),z=69+(i*31%61); const r=b(x,-.183,z,.25+(i*5%17)*.12,.008,.024+(i%3)*.008,ripple,false,waters);r.userData.phase=i*.69;}
@@ -523,15 +538,7 @@ export function mountComo(T,scene,box,shape,sign,ground,npc,webgl){
    const onClimb=player.x>23.1&&player.z>49.2;
    for(const relief of horizonModels.children)if(relief.userData.comoRelief==='brunate'||relief.userData.comoRelief==='ovest')
     relief.visible=!onClimb;
-   const ship=comoFerryPose(time);
-   ferry.position.set(ship.x,ship.y,ship.z);ferry.rotation.set(.013*Math.sin(time*1.12),ship.yaw,.017*Math.sin(time*.94));
-   for(const [i,sides] of wakes.entries()){
-    const past=comoFerryPose(time-(i+3)*.29),vx=Math.sin(past.yaw),vz=Math.cos(past.yaw);
-    sides.forEach((m,j)=>{const side=j?1:-1,d=.68+i*.155;
-     m.position.set(past.x-vx*3.48+vz*d,-.171,past.z-vz*3.48-vx*d);
-     m.rotation.y=past.yaw+(j?-.31:.31)+Math.PI/2;
-    });
-   }
+   positionFerry(ferry,time);positionFerryWake(wakes,time);
    ripple.opacity=.20+.085*Math.sin(time*.7);for(const line of waters.children)line.rotation.y=Math.sin(time*1.8+line.userData.phase)*.18;
    for(const r of people){const pos=r.node.position,step=advancePatrol(r.course,time<(r.pauseUntil??0)?0:dt,walkable);if(!step)continue;
      r.node.position.set(step.x,comoHeight(step.x,step.z)+.04,step.z);
