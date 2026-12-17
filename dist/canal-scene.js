@@ -1,3 +1,5 @@
+import {hoftuinen} from './hoftuinen.js';
+import {batchStreet} from './stadsstraat.js';
 import {mountBouwdoosKraam} from './bouwdoos-kraam.js';
 import {districtBranches} from './bouwdoos-wijken.js';
 import {isDutchCanalWater} from './kanaal-industrie.js';
@@ -147,7 +149,7 @@ export function mountCanal({T,scene,box,sign,mat,loadModel,gl,brickMat}){
    // Leave the actual window and door recess visible in front of this solid shell.
    const shell=b(p.x,height/2,p.z-p.facing*(facadeRecess?facadeRecess/2:index===0?.14:0),
     width,height,depth-(facadeRecess|| (index===0?.18:0)),facade);
-   const polish=gl&&(p.parkHouse||index===0);
+   const polish=gl&&(p.parkHouse||index<3||design?.row);
    if(polish)woonFinish(T,mat,shell,facade,'baksteen');
    const cap=b(p.x,height+.12,p.z,width+.16,.24,depth+.2,'#888071');
    const front=p.z+p.facing*(depth/2+.065);
@@ -200,7 +202,7 @@ export function mountCanal({T,scene,box,sign,mat,loadModel,gl,brickMat}){
     for(let i=1;i<=floors;i++)b(pipeX,i*1.52,pipeZ,.080,.045,.080,'#4e5854').castShadow=false;
     b(p.x,height-.08,front,width+.04,.101,.15,design?.trim??'#b4a08a').castShadow=false;
    }
-   if(polish&&(p.parkHouse||design?.kind)){
+   if(polish&&(p.parkHouse||design?.kind||design?.row)&&!(adventure&&p.facing===-1)){
     const row=(p.houseSlot??0)+(index%5);
     const palette={trim:design?.trim??'#b4a08b',frame:row%3===0?'#556c5d':'#d6cab2',glass:row%4===0?'#6c827f':'#708b88',linen:row%2?'#bfb39b':'#9eab9a'};
     for(let n=0;n<floors;n++){
@@ -466,15 +468,61 @@ export function mountCanal({T,scene,box,sign,mat,loadModel,gl,brickMat}){
   const row=q.kind==='hof'?['raam','deur','raam']:q.kind==='markt'?['pui','raam','pui']:['raam','raam','deur'];
   const roofId=q.kind==='markt'?'mansarde':q.kind==='tuin'?'platdak':'dakpannen';
   const fj=q.z-q.depth-1.18;
+  const hofglas=woonWindows(T,group,owned,mat);
   for(let i=0;i<(index<3?row.length:0);i++){
    const fx=q.x+(i-1)*2.4,upper=q.kind!=='tuin'&&(i!==2||q.kind==='markt');
    const h=upper?6.4:3.2;
    const shell=['#af7661','#ae856b','#c39582'][i];
    // No overlapping front plane: Canvas depth-sorts imported faces individually.
-   if(i===0)b(fx-1.15,h/2,fj-1.94,.10,h,3.54,shell);
-   if(i===row.length-1||upper!==((q.kind!=='tuin')&&(i+1!==2||q.kind==='markt')))
-    b(fx+1.15,h/2,fj-1.94,.10,h,3.54,shell);
-   b(fx,h/2,fj-3.68,2.38,h,.10,'#8e6658');
+   for(const side of [-1,1]){
+    if(side<0&&i!==0)continue;
+    if(side>0&&i!==row.length-1&&!(q.kind==='hof'&&i===1))continue;
+    const xx=fx+side*1.15,sideWall=b(xx,h/2,fj-1.94,.10,h,3.54,shell);
+    if(gl)woonFinish(T,mat,sideWall,shell,'baksteen');
+    const bottom=i===1?3.2:0;
+    for(let y=bottom+1.57;y<h;y+=3.20)for(const dz of [-.79,.79]){
+     if(gl)hofglas.windowAt(xx+side*.065,y,fj-1.931+dz,side*Math.PI/2,.787,1.217,{trim:'#cdbea3',frame:'#e5d7bc',glass:'#526c6e',linen:dz>0?'#b4bba7':'#c9b297'});
+     else {b(xx+side*.055,y,fj-1.931+dz,.078,1.27,.862,'#d1c4ac');b(xx+side*.106,y,fj-1.931+dz,.043,1.128,.72,'#617774');}
+    }
+    b(xx+side*.071,h-.12,fj-1.941,.131,.096,3.59,'#988e78');
+    b(xx+side*.079,(bottom+h)/2,fj-3.51,.082,h-bottom,.082,'#465957');
+   }
+   const wall=b(fx,h/2,fj-3.68,2.40,h,.10,shell);
+   if(gl)woonFinish(T,mat,wall,shell,'baksteen');
+   const rear=fj-3.73,at=group.children.length;
+   const frame=['#325549','#46586b','#86513f'][(i+index)%3],trim='#d6c4a4';
+   const panel=(dx,y,depth,w,hh,d,col)=>b(fx+dx,y,rear-depth,w,hh,d,col);
+   panel(0,.128,.024,2.40,.256,.074,'#726958');
+   panel(0,h-.084,.042,2.401,.128,.168,'#54655f');
+   panel(-1.11,h*.5,.052,.061,h,.069,'#56615a');
+   panel(-.493,1.07,.038,1.025,2.14,.092,trim);
+   panel(-.493,1.021,.098,.872,2.042,.051,frame);
+   panel(-.493,1.632,.136,.683,.506,.034,'#70898a');
+   panel(-.493,1.632,.162,.036,.539,.027,frame);
+   panel(-.174,.985,.163,.123,.04,.071,'#c59b5c');
+   panel(-.493,.067,.133,1.095,.129,.315,'#928476');
+   panel(.524,1.517,.043,.944,1.188,.112,trim);
+   panel(.524,1.517,.112,.804,1.039,.042,i===1?'#a68258':'#536e71');
+   panel(.524,1.517,.154,.042,1.064,.051,trim);
+   panel(.524,1.737,.155,.825,.041,.051,trim);
+   panel(.524,.898,.115,1.014,.076,.235,'#94826b');
+   if(upper){
+    for(const dx of [-.50,.50]){
+     panel(dx,4.67,.044,.817,1.32,.103,trim);panel(dx,4.67,.107,.70,1.20,.045,'#49686c');
+     panel(dx-.174,4.66,.144,.172,1.126,.036,i%2?'#aab4a3':'#c7ae88');
+     panel(dx,4.85,.166,.73,.045,.042,trim);
+    }
+   }
+   panel(.043,2.498,.136,.106,.109,.272,frame);panel(.043,2.399,.242,.157,.18,.158,'#ffda98');panel(.043,2.515,.242,.23,.062,.216,frame);
+   if(gl)batchStreet(T,group,at,owned);
+   plantPatches(group,[{x:fx+.571,y:.024,z:rear-.234,s:.61,id:['salie','margriet','gras'][(i+index)%3],angle:0,seed:331+index*111+i}],gl);
+   if(i===1){
+    const path=area.network.find(n=>n.kind==='hofpad');
+    if(path){
+     const tag=sign(path.name.toUpperCase(),fx-.48,2.33,rear-.091,.91,.205,frame);
+     tag.rotation.y=Math.PI;tag.userData.projectSign=frame;group.add(tag);owned.push(tag.geometry,tag.material,tag.material.map);
+    }
+   }
    const roofProxy=b(fx,h+.07,fj-1.84,2.45,.15,3.84,'#877768');
    const slots=[[row[i],0,fj],[roofId,h,fj-1.80]];
    if(upper)slots.push([i%2?'balkon':'boven',3.2,fj]);
@@ -492,7 +540,13 @@ export function mountCanal({T,scene,box,sign,mat,loadModel,gl,brickMat}){
   if(index===0){
    // Modest rear houses close the long sightline without narrowing either steeg.
    for(const [dx,dz,w,h,c] of [[-7.9,-2.7,3.8,5.3,'#9b826f'],[-11.8,-1.7,3.3,4.6,'#ac8a75'],[7.1,-3.3,3.6,4.9,'#b19178']]){
-    b(q.x+dx,h/2,q.z+dz,w,h,4.2,c);
+    const rearHouse=b(q.x+dx,h/2,q.z+dz,w,h,4.2,c);
+    if(gl)woonFinish(T,mat,rearHouse,c,'baksteen');
+    if(gl)for(let j=0;j<2;j++)for(const s of [-1,1]){
+     const p={trim:'#d3c3a8',frame:'#d9d0ba',glass:'#566e70',linen:'#bdb39c'};
+     hofglas.windowAt(q.x+dx+s*.77,1.39+j*1.84,q.z+dz-2.114,Math.PI,.77,1.04,p);
+     hofglas.windowAt(q.x+dx+s*(w/2+.021),1.43+j*1.84,q.z+dz-.185,s*Math.PI/2,.91,1.13,p);
+    }
     b(q.x+dx,h+.12,q.z+dz,w+.15,.27,4.36,'#6f756c');
     for(let n=0;n<2;n++)for(const px of [-.79,.79]){
      b(q.x+dx+px,n*1.72+1.47,q.z+dz+2.114,.70,.96,.04,'#c7bba4');
@@ -500,6 +554,8 @@ export function mountCanal({T,scene,box,sign,mat,loadModel,gl,brickMat}){
     }
    }
   }
+  if(index<3)district.hofgroen=hoftuinen(area,{T,group,owned,mat,b,gl,loadModel,reduced,hofglas});
+  hofglas.mount();
   // Low wall and raised plants at the far edge. The two entries remain open.
 
   for(const side of [-1,1]){
@@ -546,7 +602,7 @@ export function mountCanal({T,scene,box,sign,mat,loadModel,gl,brickMat}){
    for(const d of active.values()){
     if(d.group.userData.garden)animate(d.group,x,z,t,gl);
     for(const shop of d.bouwdoos??[])shop.object.update(1/(gl?24:10),Math.hypot(shop.x-x,shop.z-z));
-    d.factory?.animate(t,x,z);d.dutch?.animate(t);d.waterlint?.animate(t,x,z);d.parklus?.animate(x,z,t);d.lindengracht?.animate(x,z,t);d.paris?.animate(x,z,t,yaw);
+    d.factory?.animate(t,x,z);d.dutch?.animate(t);d.waterlint?.animate(t,x,z);d.parklus?.animate(x,z,t);d.hofgroen?.animate(x,z,t);d.lindengracht?.animate(x,z,t);d.paris?.animate(x,z,t,yaw);
    }
    if(gl)for(const m of woonWaterMaterial(T,mat))m.value=t;
    seine?.update(t);dutchWater?.update(t);

@@ -1,0 +1,477 @@
+{
+  "schema": "sleutelstad.straatrecepten/1",
+  "base": "2b742147f9137ff3cd0ff8b57bf5c7c5fe6888f1",
+  "units": "m",
+  "axes": "+Y omhoog, +Z lokale voorzijde. Wereldrecepten volgen de kaart.",
+  "notes": "Afmetingen zijn ontwerpwaarden. Null betekent niet afzonderlijk gemeten of niet van toepassing. Bytes en hashes gelden voor hele bronmodules. PreviewEvidence verwijst naar het lokale testrapport. Catalogusthumbnails en losse exports ontbreken.",
+  "reuses": [
+    "lantaarn",
+    "bank",
+    "mus",
+    "atalanta",
+    "gras",
+    "salie",
+    "margriet",
+    "linde",
+    "plataan-lite",
+    "berm",
+    "lavendel"
+  ],
+  "sources": {
+    "dist/straatdieren.js": {
+      "bytes": 6070,
+      "sha256": "771fb56d309cd38ec64d4cd57a62fcc3217d1b24a26885985e6dc1bc542516f7"
+    },
+    "dist/stadsstraat.js": {
+      "bytes": 4465,
+      "sha256": "b9654c1a712d14487a5e7b3568081a69468b4df80b62004257bfaa31e71096b5"
+    },
+    "dist/leessteeg.js": {
+      "bytes": 6710,
+      "sha256": "27c01e4fef7a88eb59e59f34e0c6e42e6c05384363e2fb71700526686bb7e12c"
+    },
+    "dist/world.js": {
+      "bytes": 30006,
+      "sha256": "b92572076b709195639c3092fed66939e5dc98b025712603fc029d541e893818"
+    },
+    "dist/werkplaats.js": {
+      "bytes": 2865,
+      "sha256": "6bd848c89d9dd92954f4342ef5f408881918454a70af19e0755306c54f2743d4"
+    },
+    "dist/canal-layout.js": {
+      "bytes": 9601,
+      "sha256": "bee875f03034a0e482cbf01d828996c12b9c6b1e2cb231680959a4f6b1ebe7bb"
+    },
+    "dist/hoftuinen.js": {
+      "bytes": 5260,
+      "sha256": "140c69e8461a88e6ddf7eb04ec6e7b131df63c36803967b93481f88501ea5d29"
+    },
+    "dist/canal-scene.js": {
+      "bytes": 37563,
+      "sha256": "8b6d1d1d0c854f80b90a02525e6eb307adcdb67d69454273beb7cc980a4e79c1"
+    }
+  },
+  "items": [
+    {
+      "id": "stad-hofhond",
+      "name": "Hofhond",
+      "family": "dieren",
+      "version": "1.0.0",
+      "origin": "runtime",
+      "source": "dist/straatdieren.js",
+      "generator": "pet(true)",
+      "nominal": {
+        "scale": 1.17
+      },
+      "pivot": "voet middelpunt",
+      "sockets": "grond",
+      "collision": "decor",
+      "materials": "kastanjebruin, ivoor, petroleumband, messing",
+      "animation": "kop en staart",
+      "previewEvidence": "Hond",
+      "preview": null,
+      "variants": [],
+      "glb": null,
+      "lite": null,
+      "triangles": null,
+      "qa": "Lokale proef. Individuele cataloguscontrole open."
+    },
+    {
+      "id": "stad-muurkat",
+      "name": "Kademuurkat",
+      "family": "dieren",
+      "version": "1.0.0",
+      "origin": "runtime",
+      "source": "dist/straatdieren.js",
+      "generator": "pet(false)",
+      "nominal": {
+        "scale": 0.84
+      },
+      "pivot": "voet middelpunt",
+      "sockets": "muurkop",
+      "collision": "decor",
+      "materials": "grijs, ivoor, donkere tekening",
+      "animation": "kop en staart",
+      "previewEvidence": "Kat",
+      "preview": null,
+      "variants": [],
+      "glb": null,
+      "lite": null,
+      "triangles": null,
+      "qa": "Lokale proef. Individuele cataloguscontrole open."
+    },
+    {
+      "id": "stad-steegrat",
+      "name": "Steegrat",
+      "family": "dieren",
+      "version": "1.0.0",
+      "origin": "runtime",
+      "source": "dist/straatdieren.js",
+      "generator": "straatdieren",
+      "nominal": null,
+      "pivot": "voet middelpunt",
+      "sockets": "grond",
+      "collision": "decor",
+      "materials": "grijsbruin en roze",
+      "animation": "korte verplaatsing",
+      "previewEvidence": "Rat",
+      "preview": null,
+      "variants": [],
+      "glb": null,
+      "lite": null,
+      "triangles": null,
+      "qa": "Lokale proef. Individuele cataloguscontrole open."
+    },
+    {
+      "id": "stad-mieren",
+      "name": "Mierenspoor",
+      "family": "dieren",
+      "version": "1.0.0",
+      "origin": "runtime",
+      "source": "dist/straatdieren.js",
+      "generator": "straatdieren",
+      "nominal": {
+        "span": 1.246
+      },
+      "pivot": "wereldcoördinaten",
+      "sockets": "bakrand",
+      "collision": "decor",
+      "materials": "donkerbruin",
+      "animation": "WebGL, nabij",
+      "previewEvidence": null,
+      "preview": null,
+      "variants": [],
+      "glb": null,
+      "lite": null,
+      "triangles": null,
+      "qa": "Lokale proef. Individuele cataloguscontrole open."
+    },
+    {
+      "id": "stad-afvalbak",
+      "name": "Gietijzeren afvalbak",
+      "family": "straat",
+      "version": "1.0.0",
+      "origin": "runtime",
+      "source": "dist/straatdieren.js",
+      "generator": "rings",
+      "nominal": {
+        "diameter": 0.434,
+        "height": 0.862
+      },
+      "pivot": "voet middelpunt",
+      "sockets": "wandzone",
+      "collision": null,
+      "materials": "groen gietijzer en messing",
+      "animation": null,
+      "previewEvidence": "Achterom",
+      "preview": null,
+      "variants": [],
+      "glb": null,
+      "lite": null,
+      "triangles": null,
+      "qa": "Lokale proef. Individuele cataloguscontrole open."
+    },
+    {
+      "id": "stad-straatbak",
+      "name": "Stenen bloembak",
+      "family": "straat",
+      "version": "1.0.0",
+      "origin": "runtime",
+      "source": "dist/stadsstraat.js",
+      "generator": "pot",
+      "nominal": {
+        "footprints": [
+          [
+            1.4,
+            0.72
+          ],
+          [
+            0.415,
+            0.46
+          ]
+        ],
+        "rim": 0.419
+      },
+      "pivot": "voet middelpunt",
+      "sockets": "maaiveld",
+      "collision": "bestaande botsing",
+      "materials": "natuursteen en teelaarde",
+      "animation": "wind",
+      "previewEvidence": "Entree",
+      "preview": null,
+      "variants": [],
+      "glb": null,
+      "lite": null,
+      "triangles": null,
+      "qa": "Lokale proef. Individuele cataloguscontrole open."
+    },
+    {
+      "id": "stad-bibliotheek",
+      "name": "Leeszaal en trapgevel",
+      "family": "gebouwen",
+      "version": "1.0.0",
+      "origin": "runtime",
+      "source": "dist/leessteeg.js",
+      "generator": "leessteeg",
+      "nominal": {
+        "shell": [
+          7.97,
+          2.48,
+          8.93
+        ]
+      },
+      "pivot": "wereldcoördinaten",
+      "sockets": "dak op y=3.42",
+      "collision": "bestaande botsing",
+      "materials": "hout, metselwerk, natuursteen, glas",
+      "animation": null,
+      "previewEvidence": "Entree",
+      "preview": null,
+      "variants": [],
+      "glb": null,
+      "lite": null,
+      "triangles": null,
+      "qa": "Lokale proef. Individuele cataloguscontrole open."
+    },
+    {
+      "id": "stad-leeskast",
+      "name": "Open boekenkast",
+      "family": "binnen",
+      "version": "1.0.0",
+      "origin": "runtime",
+      "source": "dist/world.js",
+      "generator": "makeWorld",
+      "nominal": {
+        "footprint": [
+          0.48,
+          3
+        ]
+      },
+      "pivot": "wereldcoördinaten",
+      "sockets": "leeszaalvloer",
+      "collision": "bestaande botsing",
+      "materials": "eiken en gekleurde boekruggen",
+      "animation": null,
+      "previewEvidence": "Binnen",
+      "preview": null,
+      "variants": [],
+      "glb": null,
+      "lite": null,
+      "triangles": null,
+      "qa": "Lokale proef. Individuele cataloguscontrole open."
+    },
+    {
+      "id": "stad-remise",
+      "name": "Tramwerkplaats",
+      "family": "gebouwen",
+      "version": "1.0.0",
+      "origin": "runtime",
+      "source": "dist/werkplaats.js",
+      "generator": "werkplaats",
+      "nominal": {
+        "bay": 6,
+        "bays": 3
+      },
+      "pivot": "wereldcoördinaten",
+      "sockets": "spoorcentrum",
+      "collision": "bestaande botsing",
+      "materials": "baksteen, staal en glas",
+      "animation": null,
+      "previewEvidence": "Remise",
+      "preview": null,
+      "variants": [],
+      "glb": null,
+      "lite": null,
+      "triangles": null,
+      "qa": "Lokale proef. Individuele cataloguscontrole open."
+    },
+    {
+      "id": "stad-oostwand",
+      "name": "Oostelijke straatwand",
+      "family": "gebouwen",
+      "version": "1.0.0",
+      "origin": "runtime",
+      "source": "dist/leessteeg.js",
+      "generator": "leessteeg",
+      "nominal": {
+        "length": 45.3
+      },
+      "pivot": "wereldcoördinaten",
+      "sockets": "buiten loopgebied",
+      "collision": "decor",
+      "materials": "hout, metselwerk, natuursteen, glas",
+      "animation": null,
+      "previewEvidence": "Winkel",
+      "preview": null,
+      "variants": [],
+      "glb": null,
+      "lite": null,
+      "triangles": null,
+      "qa": "Lokale proef. Individuele cataloguscontrole open."
+    },
+    {
+      "id": "stad-omloop",
+      "name": "Rondje leessteeg",
+      "family": "straat",
+      "version": "1.0.0",
+      "origin": "runtime",
+      "source": "dist/leessteeg.js",
+      "generator": "LEESLUS",
+      "nominal": {
+        "length": 50.1
+      },
+      "pivot": "wereldcoördinaten",
+      "sockets": [
+        -8.1,
+        4.7
+      ],
+      "collision": "bestaande loopruimte",
+      "materials": "straatsteen",
+      "animation": null,
+      "previewEvidence": "Achterom",
+      "preview": null,
+      "variants": [],
+      "glb": null,
+      "lite": null,
+      "triangles": null,
+      "qa": "Lokale proef. Individuele cataloguscontrole open."
+    },
+    {
+      "id": "stad-hofpad-0",
+      "name": "Molenpad",
+      "family": "straat",
+      "version": "1.0.0",
+      "origin": "runtime",
+      "source": "dist/canal-layout.js",
+      "generator": "achterpad",
+      "nominal": {
+        "width": 1.8,
+        "length": 21.056
+      },
+      "pivot": "wereldcoördinaten",
+      "sockets": {
+        "steeg": 19,
+        "laan": 17
+      },
+      "collision": "beloopbaar",
+      "materials": "klinker en stenen band",
+      "animation": null,
+      "previewEvidence": "Molenpad",
+      "preview": null,
+      "variants": [],
+      "glb": null,
+      "lite": null,
+      "triangles": null,
+      "qa": "Lokale proef. Individuele cataloguscontrole open."
+    },
+    {
+      "id": "stad-hofpad-1",
+      "name": "Drukkerspad",
+      "family": "straat",
+      "version": "1.0.0",
+      "origin": "runtime",
+      "source": "dist/canal-layout.js",
+      "generator": "achterpad",
+      "nominal": {
+        "width": 1.8,
+        "length": 22.533
+      },
+      "pivot": "wereldcoördinaten",
+      "sockets": {
+        "steeg": 19,
+        "laan": 39
+      },
+      "collision": "beloopbaar",
+      "materials": "klinker en stenen band",
+      "animation": null,
+      "previewEvidence": "Drukkerspad",
+      "preview": null,
+      "variants": [],
+      "glb": null,
+      "lite": null,
+      "triangles": null,
+      "qa": "Lokale proef. Individuele cataloguscontrole open."
+    },
+    {
+      "id": "stad-hofpad-2",
+      "name": "Rozenpad",
+      "family": "straat",
+      "version": "1.0.0",
+      "origin": "runtime",
+      "source": "dist/canal-layout.js",
+      "generator": "achterpad",
+      "nominal": {
+        "width": 1.8,
+        "length": 16.496
+      },
+      "pivot": "wereldcoördinaten",
+      "sockets": {
+        "steeg": 19,
+        "laan": 38
+      },
+      "collision": "beloopbaar",
+      "materials": "klinker en stenen band",
+      "animation": null,
+      "previewEvidence": "Rozenpad",
+      "preview": null,
+      "variants": [],
+      "glb": null,
+      "lite": null,
+      "triangles": null,
+      "qa": "Lokale proef. Individuele cataloguscontrole open."
+    },
+    {
+      "id": "stad-hoftuin",
+      "name": "Achtertuin en kopgevel",
+      "family": "gebouwen",
+      "version": "1.0.0",
+      "origin": "runtime",
+      "source": "dist/hoftuinen.js",
+      "generator": "hoftuinen",
+      "nominal": {
+        "facades": [
+          5.1,
+          5.4,
+          3.96
+        ]
+      },
+      "pivot": "wereldcoördinaten",
+      "sockets": "hofpad",
+      "collision": "decor",
+      "materials": "hout, metselwerk, natuursteen, glas",
+      "animation": "groen op afstand",
+      "previewEvidence": "MolenpadMidden",
+      "preview": null,
+      "variants": [],
+      "glb": null,
+      "lite": null,
+      "triangles": null,
+      "qa": "Lokale proef. Individuele cataloguscontrole open."
+    },
+    {
+      "id": "stad-hofachterzijde",
+      "name": "Servicegevel",
+      "family": "gevels",
+      "version": "1.0.0",
+      "origin": "runtime",
+      "source": "dist/canal-scene.js",
+      "generator": "mountCanal",
+      "nominal": {
+        "width": 2.4,
+        "storey": 3.2
+      },
+      "pivot": "wereldcoördinaten",
+      "sockets": "hofpand achterzijde",
+      "collision": "decor",
+      "materials": "hout, metselwerk, natuursteen, glas",
+      "animation": null,
+      "previewEvidence": "MolenpadMidden",
+      "preview": null,
+      "variants": [],
+      "glb": null,
+      "lite": null,
+      "triangles": null,
+      "qa": "Lokale proef. Individuele cataloguscontrole open."
+    }
+  ]
+}

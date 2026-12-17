@@ -4,6 +4,7 @@ import {finishRelief} from './como-finishes.js';
 export function woonSurface(s,index){
  if(s.waterlint)return {klinker:'straatsteen',achterstraat:'cement',tuin:'ground',band:'flagstone',border:'ground',brug:'wood'}[s.kind]??null;
  if(s.park)return {parkgras:'ground',achterstraat:s.layer===19?'grind':s.layer===18?'straatsteen':'flagstone',brug:'wood'}[s.kind]??null;
+ if(s.kind==='achterstraat'&&s.layer>=6&&s.layer<=9.2)return [7,8.7,9.2].includes(s.layer)?'straatsteen':'flagstone';
  if(index===0&&s.layer<=5)return {kade:'flagstone',klinker:'straatsteen',band:'flagstone',hof:'straatsteen',brug:'wood'}[s.kind]??null;
  return null;
 }

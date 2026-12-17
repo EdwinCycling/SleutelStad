@@ -1,3 +1,4 @@
+import {roadRibbonFaces} from './world-junction.js';
 import {planParisSlice,parisDistrictAt} from './paris-layout.js';
 import {planParklusSlice} from './parklus.js';
 import {planWaterlint} from './waterlint.js';
@@ -113,7 +114,22 @@ export function canalChunk(index){
  if(parklus){surfaces.push(...parklus.surfaces);parcels.push(...parklus.parcels);}
  const paris=planParisSlice(spine.at(-1)[0],spine[0][0]);
  if(paris)surfaces.push(...paris.surfaces);
+ const path=achterpad(index,quarter,network);
+ if(path){network.push(path);surfaces.push(...path.surfaces);}
  return {index,spine,bridges,surfaces,parcels,plaza,quarter,quay,network,gardens,factory,waterlint,parklus,paris};
+}
+
+export function achterpad(index,q,network){
+ if(index>2)return null;
+ const start=network.find(r=>r.kind==='steeg').points[19];
+ const end=network.find(r=>r.kind==='laan').points[[17,39,38][index]];
+ const back=q.z-q.depth-4.91, width=.9;
+ const line=[start,[start[0]-2.55,back-1.40],[q.x+2.6,back-1.84],[q.x-1.46,back-1.72],[end[0]+.1,back-3.1],end];
+ const ribbon=roadRibbonFaces(line,width,.082,null,10);
+ const surfaces=[],fill=(faces,color,y,layer)=>{for(const f of faces)surfaces.push({kind:'achterstraat',color,y,layer,points:f.map(([x,,z])=>[x,z])});};
+ fill(ribbon.faces,'#bbaa91',.082,9.1);
+ fill(roadRibbonFaces(line,.724,.085,null,10).faces,['#ad795f','#9b7965','#9b8e75'][index],.085,9.2);
+ return {id:'hofpad-'+index,name:['Molenpad','Drukkerspad','Rozenpad'][index],kind:'hofpad',points:ribbon.points,surfaces,back,width};
 }
 
 const cache=new Map();
